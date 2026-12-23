@@ -622,20 +622,24 @@ def psiMCoordR {k : ℕ} (m : ℕ) (u : F) (r : RightVertex F k) (i : ℕ) : F :
     else if i ≥ m + 6 ∧ (i - m) % 2 = 0 then r.get i + u * r.get (i - m - 3)
     else r.get i
 
-def psiM {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F) : GraphEndo F k where
-  mapL l := mkLeft (psiMCoordL m u l) (fun h2 => by
+def psiMMapL {k : ℕ} (m : ℕ) (hm : 2 ≤ m) (u : F) (l : LeftVertex F k) : LeftVertex F k :=
+  mkLeft (psiMCoordL m u l) (fun h2 => by
     unfold psiMCoordL
     by_cases hm2 : m = 2
     · subst hm2; simp [l.get_one_eq_two h2]
     · have hm3 : 3 ≤ m := by omega
-      split_ifs <;> try omega
-      all_goals exact l.get_one_eq_two h2)
-  mapR r := mkRight (psiMCoordR m u r) (fun h1 => by
+      split_ifs <;> first | exact l.get_one_eq_two h2 | contradiction | omega)
+
+def psiMMapR {k : ℕ} (m : ℕ) (hm : 2 ≤ m) (u : F) (r : RightVertex F k) : RightVertex F k :=
+  mkRight (psiMCoordR m u r) (fun h1 => by
     unfold psiMCoordR
-    split_ifs <;> try omega
-    all_goals exact r.get_one_eq_zero h1)
-  map_adj := by
-    intro l r hadj i hi2 hik
+    split_ifs <;> first | exact r.get_one_eq_zero h1 | contradiction | omega)
+
+private lemma psiM_map_adj {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F)
+    {l : LeftVertex F k} {r : RightVertex F k} (hadj : Adj l r) :
+    Adj (psiMMapL m hm u l) (psiMMapR m hm u r) := by
+    intro i hi2 hik
+    dsimp only [psiMMapL, psiMMapR]
     rw [mkLeft_get _ _ hik, mkRight_get _ _ hik,
         mkLeft_get _ _ (by omega), mkRight_get _ _ (by omega),
         mkLeft_get _ _ (by omega), mkRight_get _ _ (by omega)]
@@ -922,13 +926,15 @@ def psiM {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F) : GraphEndo F
               · have hcond' : ¬((i - m - 3) % 4 = 2 ∨ (i - m - 3) % 4 = 3) := mt hmod_eq.mpr hcond
                 simp only [hcond, hcond', ↓reduceIte] at ei e_shift ⊢
                 linear_combination ei + u * e_shift
-  injL := by
+private lemma psiM_injL {k : ℕ} (m : ℕ) (hm : 2 ≤ m) (u : F) :
+    Function.Injective (psiMMapL (k := k) m hm u) := by
     intro l₁ l₂ h
     apply LeftVertex.ext_get
     intro i hik
     induction i using Nat.strong_induction_on with
     | ind i ih =>
       have hi := congrArg (fun v => v.get i) h
+      dsimp only [psiMMapL] at hi
       rw [mkLeft_get _ _ hik, mkLeft_get _ _ hik] at hi
       by_cases hm2 : m = 2
       · simp only [psiMCoordL, hm2, ↓reduceIte] at hi
@@ -952,13 +958,16 @@ def psiM {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F) : GraphEndo F
           · rw [hm4_eq]; have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
           · have hsub := ih (i - m - 3) (by omega) (by omega); rw [hsub] at hi; linear_combination hi
           · exact hi
-  injR := by
+
+private lemma psiM_injR {k : ℕ} (m : ℕ) (hm : 2 ≤ m) (u : F) :
+    Function.Injective (psiMMapR (k := k) m hm u) := by
     intro r₁ r₂ h
     apply RightVertex.ext_get
     intro i hik
     induction i using Nat.strong_induction_on with
     | ind i ih =>
       have hi := congrArg (fun v => v.get i) h
+      dsimp only [psiMMapR] at hi
       rw [mkRight_get _ _ hik, mkRight_get _ _ hik] at hi
       by_cases hm2 : m = 2
       · simp only [psiMCoordR, hm2, ↓reduceIte] at hi
@@ -982,6 +991,13 @@ def psiM {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F) : GraphEndo F
           · rw [hm4_eq]; have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
           · have hsub := ih (i - m - 3) (by omega) (by omega); rw [hsub] at hi; linear_combination hi
           · exact hi
+
+def psiM {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F) : GraphEndo F k where
+  mapL := psiMMapL m hm u
+  mapR := psiMMapR m hm u
+  map_adj := fun hadj => psiM_map_adj hk m hm u hadj
+  injL := psiM_injL m hm u
+  injR := psiM_injR m hm u
 
 /-- **Edge-Transitivity of `Λ_{k, F}` over Every Field `F`**:
 Given any adjacent pair `[a] ~ ⟨b⟩` in `Λ_{k, F}` (`k ≥ 2`), there exists an injective
@@ -1025,16 +1041,16 @@ theorem exists_endo_to_origin {k : ℕ} (hk : 2 ≤ k) {a : LeftVertex F k} {b :
         let b' := ψ.mapR (φ₀.mapR b)
         let step := psiM hk (t + 1) (by omega) (-(a'.get (t + 1)))
         refine ⟨step.comp ψ, ?_, ?_, ?_⟩
-        · simp only [GraphEndo.comp, Function.comp_apply, step, psiM]
+        · simp only [GraphEndo.comp, Function.comp_apply, step, psiM, psiMMapL]
           rw [mkLeft_get _ _ (Nat.zero_le k)]
           unfold psiMCoordL
           split_ifs <;> first | exact hψ0L | contradiction | omega
-        · simp only [GraphEndo.comp, Function.comp_apply, step, psiM]
+        · simp only [GraphEndo.comp, Function.comp_apply, step, psiM, psiMMapR]
           rw [mkRight_get _ _ (Nat.zero_le k)]
           unfold psiMCoordR
           split_ifs <;> first | exact hψ0R | contradiction | omega
         · intro i hi2 hit
-          simp only [GraphEndo.comp, Function.comp_apply, step, psiM]
+          simp only [GraphEndo.comp, Function.comp_apply, step, psiM, psiMMapL]
           rw [mkLeft_get _ _ (by omega)]
           unfold psiMCoordL
           by_cases hit' : i = t + 1
