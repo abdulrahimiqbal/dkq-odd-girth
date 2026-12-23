@@ -349,7 +349,7 @@ theorem U_tilde_conj_block (h2 : (2 : F) ≠ 0) {r : F} (hr1 : 1 + r ≠ 0) :
         C ((2 * (1 + r)⁻¹ * r) * (4 : F)⁻¹ * (2 * (4 : F)⁻¹ + (1 - 2 * (4 : F)⁻¹)) + (2 * (1 + r)⁻¹) * (4 : F)⁻¹ * 2) * X ^ 2 +
         C ((2 * (1 + r)⁻¹ * r) * (1 - 2 * (4 : F)⁻¹) * (4 : F)⁻¹) := by
       simp only [map_add, map_sub, map_mul, map_one, map_ofNat]; ring
-    rw [hLHS, hRHS, hc4, hc2, hc0]
+    rw [hLHS, hRHS, hc2, hc4, hc0]
   · change LH 0 1 = RH 0 1
     simp only [LH, RH, matT, matUtilde, xyPoly, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul,
       Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -459,14 +459,15 @@ theorem half_F_pow_prime_pow {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2) [CharP
     rw [hsplit, commute_add_pow_prime_pow hp (Commute.one_left _), one_pow, smul_pow, hJpow]
     apply Matrix.ext; intro i j; fin_cases i <;> fin_cases j <;> simp [matF]
   have h2pow : (2 : F)⁻¹ ^ (p ^ m) = (2 : F)⁻¹ := by
-    have h2p : (2 : F) ^ (p ^ m) = 2 := by
-      induction m with
+    have h2p_all : ∀ k : ℕ, (2 : F) ^ (p ^ k) = 2 := by
+      intro k
+      induction k with
       | zero => simp
-      | succ m ih =>
+      | succ k ih =>
         rw [pow_succ, pow_mul, ih]
         have h11 := commute_add_pow_prime (S := F) hp (Commute.one_left (1 : F))
         simpa [one_add_one_eq_two] using h11
-    rw [inv_pow, h2p]
+    rw [inv_pow, h2p_all m]
   rw [smul_pow, ← map_pow, h2pow, hFpow]
 
 end UtildeConjugation
@@ -1471,6 +1472,9 @@ def symMidMat : List F → Matrix (Fin 2) (Fin 2) F[X]
   | [s] => !![C s, 0; 0, 1]
   | s :: more => !![C s, 0; 0, 1] * matF X * symMidMat more
 
+private lemma symMidMat_cons_cons (x y : F) (ys : List F) :
+    symMidMat (x :: y :: ys) = !![C x, 0; 0, 1] * matF X * symMidMat (y :: ys) := rfl
+
 lemma matF_transpose {R : Type*} [CommRing R] (z : R) : (matF z)ᵀ = matF z := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [matF]
 
@@ -1494,10 +1498,10 @@ lemma symMidMat_transpose : ∀ (mid : List F), (symMidMat mid)ᵀ = symMidMat m
           | nil => simp [symMidMat]
           | cons y ys =>
             change symMidMat (x :: y :: (ys ++ [a])) = _
-            rw [symMidMat]
+            rw [symMidMat_cons_cons]
             change !![C x, 0; 0, 1] * matF X * symMidMat ((y :: ys) ++ [a]) = _
             rw [ihu a (List.cons_ne_nil _ _)]
-            conv_rhs => rw [symMidMat]
+            conv_rhs => rw [symMidMat_cons_cons]
             simp only [Matrix.mul_assoc]
       have hD_tr : (!![C s, 0; 0, 1] : Matrix (Fin 2) (Fin 2) F[X])ᵀ = !![C s, 0; 0, 1] := by
         apply Matrix.ext; intro i j; fin_cases i <;> fin_cases j <;> simp
@@ -1532,7 +1536,7 @@ lemma matP_AGB_eq_symMid (r0 : F) (mid : List F) (hmid : mid ≠ []) :
       | cons y ys =>
         rw [List.foldl_cons, Matrix.one_mul, hshift (y :: ys) (matMy (C x) X),
             ih (List.cons_ne_nil _ _), hM_split x]
-        conv_rhs => rw [symMidMat]
+        conv_rhs => rw [symMidMat_cons_cons]
         simp only [Matrix.mul_assoc]
   unfold matP_AGB
   have hshift : ∀ (K : List F) (A : Matrix (Fin 2) (Fin 2) F[X]),

@@ -501,12 +501,11 @@ lemma expandEvenOdd_coeff (ε : ℕ) (hε : ε ≤ 1) (p : F[X]) (k : ℕ) :
         intro m
         rw [Polynomial.monomial_comp, coeff_C_mul, ← pow_mul, coeff_X_pow, Polynomial.coeff_monomial]
         by_cases hm : m % 2 = 0
-        · by_cases hdm : m / 2 = d
-          · simp only [Finsupp.single_apply, hm, show (m = 2 * d) ↔ True by omega,
-              show (d = m / 2) ↔ True by omega, ↓reduceIte, mul_one]
-          · simp only [Finsupp.single_apply, hm, show (m = 2 * d) ↔ False by omega,
-              show (d = m / 2) ↔ False by omega, ↓reduceIte, mul_zero]
-        · simp only [hm, show (m = 2 * d) ↔ False by omega, ↓reduceIte, mul_zero]
+        · rw [if_pos hm]
+          by_cases hdm : m / 2 = d
+          · rw [if_pos (show m = 2 * d by omega), if_pos (show d = m / 2 by omega), mul_one]
+          · rw [if_neg (show m ≠ 2 * d by omega), if_neg (show d ≠ m / 2 by omega), mul_zero]
+        · rw [if_neg hm, if_neg (show m ≠ 2 * d by omega), mul_zero]
     rw [hcomp p (k - ε)]
     by_cases hpar : (k - ε) % 2 = 0
     · simp [hk, hpar]
@@ -589,7 +588,8 @@ theorem stieltjes_hankel_general :
             have hB0_ne : Bu.coeff 0 ≠ 0 := hlcB
             rw [mul_comm (Bu.coeff 0), mul_assoc, inv_mul_cancel₀ hB0_ne, mul_one]
           | succ k'' =>
-            rw [coeff_X, if_neg (by omega), mul_zero, mul_zero]
+            rw [coeff_X, show (if (1 : ℕ) = k'' + 1 + 1 then (1 : F) else 0) = 0 from if_neg (by omega),
+              mul_zero, mul_zero]
             split_ifs with hc
             · exact hdegA _ (by omega)
             · rfl
@@ -850,8 +850,8 @@ theorem stieltjes_hankel_general :
         · exact hne_t b hmem, ?_, ?_⟩
       · have hpar_flip1 : 1 - n' % 2 = (n' + 1) % 2 := by omega
         have hpar_flip2 : n' % 2 = 1 - (n' + 1) % 2 := by omega
-        rw [hpar_flip1, hc0_eq] at hR_eq
-        rw [hpar_flip2, hc0_eq] at hB_eq
+        rw [hc0_eq, hpar_flip1] at hR_eq
+        rw [hc0_eq, hpar_flip2] at hB_eq
         have hP00 : prodM (β1 :: β_tail) 0 0 = C β1 * X * prodM β_tail 0 0 + prodM β_tail 1 0 := by
           simp [prodM_cons, matM, Matrix.mul_apply, Fin.sum_univ_two]
         rw [hP00, mul_add]
@@ -860,7 +860,7 @@ theorem stieltjes_hankel_general :
           linear_combination hrem_poly
         rw [h1, hB_eq, hR_eq]; ring
       · have hpar_flip2 : n' % 2 = 1 - (n' + 1) % 2 := by omega
-        rw [hpar_flip2, hc0_eq] at hB_eq
+        rw [hc0_eq, hpar_flip2] at hB_eq
         have hP10 : prodM (β1 :: β_tail) 1 0 = prodM β_tail 0 0 := by
           simp [prodM_cons, matM, Matrix.mul_apply, Fin.sum_univ_two]
         rw [hP10]; exact hB_eq
@@ -1123,7 +1123,7 @@ lemma binom_forward_diff :
       have h1 : a + 1 + s = (a + s) + 1 := by omega
       have h2 : (b - 1) + 1 = b := by omega
       have h3 : Nat.choose (a + s + 1) b = Nat.choose (a + s) (b - 1) + Nat.choose (a + s) b := by
-        rw [← h2, Nat.choose_succ_succ]
+        rw [← h2, Nat.choose_succ_succ]; simp
       rw [h1, h3, Nat.cast_add]; ring
     simp_rw [hpas]
     rw [ih a (b - 1) (by omega), show b - 1 - j = b - (j + 1) by omega]
@@ -1450,16 +1450,20 @@ theorem binomial_hankel_det_ne_zero {F : Type*} [Field F]
       Finset.prod_pos (fun i _ => Nat.mul_pos (Nat.factorial_pos _) (Nat.factorial_pos _))
     exact Nat.cast_ne_zero.mpr (Nat.ne_of_gt hnum_pos) hnumF
   · have hdvd : p ∣ num := (CharP.cast_eq_zero_iff F p num).mp hnumF
-    have hndvd : ¬(p ∣ num) := by
-      unfold num
-      rw [Prime.dvd_finset_prod_iff hp.prime]
-      push_neg
-      intro i hi
-      have hi' := Finset.mem_range.mp hi
-      rw [hp.dvd_mul, hp.dvd_factorial, hp.dvd_factorial]
-      push_neg
-      exact ⟨by omega, by omega⟩
-    exact hndvd hdvd
+    have hdvd_prod : ∀ (s : Finset ℕ) (f : ℕ → ℕ), p ∣ ∏ i ∈ s, f i → ∃ i ∈ s, p ∣ f i := by
+      intro s f
+      induction s using Finset.induction with
+      | empty => simp [hp.not_dvd_one]
+      | insert a s ha ih =>
+        rw [Finset.prod_insert ha, hp.dvd_mul]
+        rintro (h | h)
+        · exact ⟨a, Finset.mem_insert_self a s, h⟩
+        · obtain ⟨i, hi, hid⟩ := ih h
+          exact ⟨i, Finset.mem_insert_of_mem hi, hid⟩
+    obtain ⟨i, hi, hid⟩ := hdvd_prod (Finset.range k) (fun i => (N - 1 + r + i).factorial * i.factorial) hdvd
+    have hi' := Finset.mem_range.mp hi
+    rw [hp.dvd_mul, hp.dvd_factorial, hp.dvd_factorial] at hid
+    omega
 
 end BinomialHankel
 
