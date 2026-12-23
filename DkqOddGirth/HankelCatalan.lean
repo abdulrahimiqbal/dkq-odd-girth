@@ -1,5 +1,4 @@
 import DkqOddGirth.Continuant
-import Mathlib.Combinatorics.Enumerative.Catalan
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.Data.Rat.Cast.CharZero
@@ -1422,6 +1421,19 @@ theorem binomial_hankel_det_ne_zero {F : Type*} [Field F]
 end BinomialHankel
 
 section CatalanIdentity
+
+/-- Catalan numbers defined via Segner's recurrence `C_0 = 1`, `C_{n+1} = ∑_{i=0}^n C_i C_{n-i}`. -/
+def catalan : ℕ → ℕ
+  | 0 => 1
+  | n + 1 => ∑ i : Fin (n + 1), catalan i.1 * catalan (n - i.1)
+decreasing_by
+  all_goals (have := i.isLt; omega)
+
+lemma catalan_zero : catalan 0 = 1 := by simp [catalan]
+
+lemma catalan_succ' (n : ℕ) :
+    catalan (n + 1) = ∑ i : Fin (n + 1), catalan i.1 * catalan (n - i.1) := by
+  simp [catalan]
 
 /-- Truncated Catalan generating polynomial `T_m(X) = ∑_{j=0}^{m-1} C_j X^j ∈ ℤ[X]`. -/
 def catalanPoly (m : ℕ) : ℤ[X] :=
