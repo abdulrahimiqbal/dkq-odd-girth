@@ -1561,8 +1561,9 @@ theorem odd_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 1 ≤
     intro j hj; simp [Au, coeff_C_mul, coeff_map, AuOddZ_u_deg m j hj]
   have hh0_ne : seriesDivUnit (revPoly m Au) (revPoly m Bu) 0 ≠ 0 := by
     have h0 : h_t 0 = (X ^ 2 + 1) * (X ^ 2 - 1) ^ expOdd m := by
-      change (revPolyR m (AuOddZ m)).coeff 0 = _
-      rw [revPolyR_coeff, if_pos (Nat.zero_le m), Nat.sub_zero]
+      have h0' : h_t 0 = P_t.coeff 0 := by simp only [h_t, seriesDivUnit]
+      rw [h0', show P_t = revPolyR m (AuOddZ m) from rfl, revPolyR_coeff,
+        if_pos (Nat.zero_le m), Nat.sub_zero]
       unfold AuOddZ
       rw [coeff_sub, coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one, duOddZ_u_deg m m le_rfl, sub_zero]
     rw [hser_eq]; dsimp only; rw [h0]
@@ -1803,8 +1804,9 @@ theorem even_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 2 �
     intro j hj; simp [Au, coeff_C_mul, coeff_map, AuEvenZ_u_deg m hm j hj]
   have hh0_ne : seriesDivUnit (revPoly m Au) (revPoly r Bu) 0 ≠ 0 := by
     have h0 : h_t 0 = (X ^ 2 - 1) * (X ^ 2 + 1) ^ expEven m := by
-      change (revPolyR m (AuEvenZ m)).coeff 0 = _
-      rw [revPolyR_coeff, if_pos (Nat.zero_le m), Nat.sub_zero]
+      have h0' : h_t 0 = P_t.coeff 0 := by simp only [h_t, seriesDivUnit]
+      rw [h0', show P_t = revPolyR m (AuEvenZ m) from rfl, revPolyR_coeff,
+        if_pos (Nat.zero_le m), Nat.sub_zero]
       unfold AuEvenZ
       rw [coeff_add, coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one, duEvenZ_u_deg m hm m le_rfl, add_zero]
     rw [hser_eq]; dsimp only; rw [h0]
@@ -1867,7 +1869,7 @@ it admits a backtrackless circuit of length `g_k`, and every backtrackless circu
 theorem theorem1_charZero {F : Type*} [Field F] [CharZero F] {k : ℕ} (hk : 2 ≤ k) :
     Nonempty (BacktracklessCircuit F k (gk k / 2)) ∧
     (∀ s, BacktracklessCircuit F k s → gk k ≤ 2 * s) := by
-  haveI : Infinite F := Infinite.of_injective (Nat.cast : ℕ → F) Nat.cast_injective
+  have : Infinite F := Infinite.of_injective (Nat.cast : ℕ → F) Nat.cast_injective
   refine ⟨?_, fun s C => girth_lower_bound hk C⟩
   let n := gk k / 2
   have hn3 : 3 ≤ n := gk_div_two_ge_three hk
