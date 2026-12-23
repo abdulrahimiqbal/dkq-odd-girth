@@ -396,8 +396,8 @@ def tauL {k : ℕ} (hk : 2 ≤ k) (c : F) : GraphEndo F k where
       rw [mkLeft_get _ _ hik, mkLeft_get _ _ hik] at hi
       unfold tauLCoordL at hi
       split_ifs at hi with h0 h4 h6
-      · exact add_right_cancel hi
-      · have h2 := ih 2 (by omega) (by omega)
+      · rw [h0]; exact add_right_cancel hi
+      · rw [h4]; have h2 := ih 2 (by omega) (by omega)
         rw [h2] at hi; exact add_right_cancel hi
       · have hm := ih (i - 3) (by omega) (by omega)
         rw [hm] at hi; exact add_right_cancel hi
@@ -412,12 +412,12 @@ def tauL {k : ℕ} (hk : 2 ≤ k) (c : F) : GraphEndo F k where
       rw [mkRight_get _ _ hik, mkRight_get _ _ hik] at hi
       unfold tauLCoordR at hi
       split_ifs at hi with h2 h4 h5 h0 h1 hm2
-      · have h0' := ih 0 (by omega) (by omega)
+      · rw [h2]; have h0' := ih 0 (by omega) (by omega)
         rw [h0'] at hi; exact add_right_cancel hi
-      · have h0' := ih 0 (by omega) (by omega)
+      · rw [h4]; have h0' := ih 0 (by omega) (by omega)
         have h2' := ih 2 (by omega) (by omega)
         rw [h0', h2'] at hi; linear_combination hi
-      · have h3' := ih 3 (by omega) (by omega)
+      · rw [h5]; have h3' := ih 3 (by omega) (by omega)
         rw [h3'] at hi; exact add_right_cancel hi
       · have h2' := ih (i - 2) (by omega) (by omega)
         have h3' := ih (i - 3) (by omega) (by omega)
@@ -555,11 +555,11 @@ def tauR {k : ℕ} (hk : 2 ≤ k) (d : F) : GraphEndo F k where
       rw [mkLeft_get _ _ hik, mkLeft_get _ _ hik] at hi
       unfold tauRCoordL at hi
       split_ifs at hi with h1 h2 h3 h5 hm1 hm2 hm3
-      · have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; exact add_right_cancel hi
-      · have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; exact add_right_cancel hi
-      · have h0 := ih 0 (by omega) (by omega); have h2' := ih 2 (by omega) (by omega)
+      · rw [h1]; have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; exact add_right_cancel hi
+      · rw [h2]; have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; exact add_right_cancel hi
+      · rw [h3]; have h0 := ih 0 (by omega) (by omega); have h2' := ih 2 (by omega) (by omega)
         rw [h0, h2'] at hi; linear_combination hi
-      · have h4 := ih 4 (by omega) (by omega); rw [h4] at hi; exact add_right_cancel hi
+      · rw [h5]; have h4 := ih 4 (by omega) (by omega); rw [h4] at hi; exact add_right_cancel hi
       · have hm := ih (i - 1) (by omega) (by omega); rw [hm] at hi; exact add_right_cancel hi
       · have hm := ih (i - 2) (by omega) (by omega); rw [hm] at hi; exact add_right_cancel hi
       · have hm1' := ih (i - 1) (by omega) (by omega)
@@ -577,8 +577,8 @@ def tauR {k : ℕ} (hk : 2 ≤ k) (d : F) : GraphEndo F k where
       rw [mkRight_get _ _ hik, mkRight_get _ _ hik] at hi
       unfold tauRCoordR at hi
       split_ifs at hi with h0 h3 h5
-      · exact add_right_cancel hi
-      · have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; exact add_right_cancel hi
+      · rw [h0]; exact add_right_cancel hi
+      · rw [h3]; have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; exact add_right_cancel hi
       · have hm := ih (i - 1) (by omega) (by omega); rw [hm] at hi; exact add_right_cancel hi
       · exact hi
 
@@ -932,24 +932,24 @@ def psiM {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F) : GraphEndo F
       rw [mkLeft_get _ _ hik, mkLeft_get _ _ hik] at hi
       by_cases hm2 : m = 2
       · simp only [psiMCoordL, hm2, ↓reduceIte] at hi
-        split_ifs at hi
+        split_ifs at hi with h12 h4 h5 h6e h6o
         · exact add_right_cancel hi
-        · have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
-        · have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
-        · have h4 := ih (i - 4) (by omega) (by omega); rw [h4] at hi; linear_combination hi
-        · have h4 := ih (i - 4) (by omega) (by omega); rw [h4] at hi; linear_combination hi
+        · rw [h4]; have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
+        · rw [h5]; have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
+        · have h4' := ih (i - 4) (by omega) (by omega); rw [h4'] at hi; linear_combination hi
+        · have h4' := ih (i - 4) (by omega) (by omega); rw [h4'] at hi; linear_combination hi
         · exact hi
       · by_cases hmod : m % 4 = 2 ∨ m % 4 = 3
         · simp only [psiMCoordL, hm2, hmod, ↓reduceIte] at hi
-          split_ifs at hi
-          · exact add_right_cancel hi
-          · have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
+          split_ifs at hi with hm_eq hm2_eq hm4
+          · rw [hm_eq]; exact add_right_cancel hi
+          · rw [hm2_eq]; have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
           · have hsub := ih (i - m - 2) (by omega) (by omega); rw [hsub] at hi; linear_combination hi
           · exact hi
         · simp only [psiMCoordL, hm2, hmod, ↓reduceIte] at hi
-          split_ifs at hi
-          · exact add_right_cancel hi
-          · have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
+          split_ifs at hi with hm_eq hm4_eq hm6
+          · rw [hm_eq]; exact add_right_cancel hi
+          · rw [hm4_eq]; have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
           · have hsub := ih (i - m - 3) (by omega) (by omega); rw [hsub] at hi; linear_combination hi
           · exact hi
   injR := by
@@ -962,24 +962,24 @@ def psiM {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F) : GraphEndo F
       rw [mkRight_get _ _ hik, mkRight_get _ _ hik] at hi
       by_cases hm2 : m = 2
       · simp only [psiMCoordR, hm2, ↓reduceIte] at hi
-        split_ifs at hi
-        · exact sub_left_inj.mp hi
-        · have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
-        · have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
-        · have h4 := ih (i - 4) (by omega) (by omega); rw [h4] at hi; linear_combination hi
-        · have h4 := ih (i - 4) (by omega) (by omega); rw [h4] at hi; linear_combination hi
+        split_ifs at hi with h2 h3 h5 h6e h6o
+        · rw [h2]; exact sub_left_inj.mp hi
+        · rw [h3]; have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
+        · rw [h5]; have h2' := ih 2 (by omega) (by omega); rw [h2'] at hi; linear_combination hi
+        · have h4' := ih (i - 4) (by omega) (by omega); rw [h4'] at hi; linear_combination hi
+        · have h4' := ih (i - 4) (by omega) (by omega); rw [h4'] at hi; linear_combination hi
         · exact hi
       · by_cases hmod : m % 4 = 2 ∨ m % 4 = 3
         · simp only [psiMCoordR, hm2, hmod, ↓reduceIte] at hi
-          split_ifs at hi
-          · exact sub_left_inj.mp hi
+          split_ifs at hi with hm_eq hm4
+          · rw [hm_eq]; exact sub_left_inj.mp hi
           · have hsub := ih (i - m - 2) (by omega) (by omega); rw [hsub] at hi; linear_combination hi
           · exact hi
         · simp only [psiMCoordR, hm2, hmod, ↓reduceIte] at hi
-          split_ifs at hi
-          · exact sub_left_inj.mp hi
-          · have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
-          · have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
+          split_ifs at hi with hm_eq hm2_eq hm4_eq hm6
+          · rw [hm_eq]; exact sub_left_inj.mp hi
+          · rw [hm2_eq]; have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
+          · rw [hm4_eq]; have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
           · have hsub := ih (i - m - 3) (by omega) (by omega); rw [hsub] at hi; linear_combination hi
           · exact hi
 
@@ -1463,6 +1463,10 @@ lemma xct_adj_step (k : ℕ) (ω : List F) (heven : Even ω.length) (a b : F) :
     rw [hdiv, show 2 * (i / 4) + 3 = 2 * (i / 4 + 1) + 1 by omega, hD1 (i / 4 + 1),
         show 2 * (i / 4 + 1) = 2 * (i / 4) + 2 by omega, hy']; ring
 
+private def buildWord {F : Type*} (stepA stepB : ℕ → F) : ℕ → List F
+  | 0 => []
+  | j + 1 => buildWord stepA stepB j ++ [stepA j, stepB j]
+
 /-- **Matrix-Recurrence Proof of the XCT Walk Formula**:
 If a backtrackless circuit `(L, R)` of length `2s` in `Λ_{k, F}` (`k ≥ 2`) starts at
 `L 0 = [0], R 0 = ⟨0⟩`, then there exists a word `ω ∈ (F^*)^{2s}` such that
@@ -1493,19 +1497,17 @@ theorem xct_walk_formula {k s : ℕ} (hk : 2 ≤ k) (C : BacktracklessCircuit F 
     rw [hidx]
     exact right_unique_of_adj hk (by rw [← hidx]; exact C.adj_RL (curIdx j)) (C.adj_LR (nextIdx j))
       (sub_eq_zero.mp h0).symm
-  let rec prefixWord : ℕ → List F
-    | 0 => []
-    | j + 1 => prefixWord j ++ [stepA j, stepB j]
+  let prefixWord : ℕ → List F := buildWord stepA stepB
   have hlen : ∀ j, (prefixWord j).length = 2 * j := by
     intro j; induction j with
     | zero => rfl
-    | succ j ih => simp [prefixWord, ih]; omega
+    | succ j ih => simp [prefixWord, buildWord, ih]; omega
   have hne : ∀ j, ∀ c ∈ prefixWord j, c ≠ 0 := by
     intro j; induction j with
-    | zero => intro c hc; simp [prefixWord] at hc
+    | zero => intro c hc; simp [prefixWord, buildWord] at hc
     | succ j ih =>
       intro c hc
-      simp only [prefixWord, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hc
+      simp only [prefixWord, buildWord, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hc
       rcases hc with h | rfl | rfl
       · exact ih c h
       · exact hstepA_ne j
@@ -1756,7 +1758,8 @@ theorem circuit_of_P_congr_one {n : ℕ} (hn : 3 ≤ n) (ω : List F)
       have hmin : min (2 * j) (2 * n) = 2 * j := Nat.min_eq_left (by omega)
       split_ifs with hlt
       · rfl
-      · have hi_cases : i = 2 * j ∨ i = 2 * j + 1 := by simp [hmin] at hi1 hlt; omega
+      · have hi1' : i < 2 * (j + 1) := by rw [hpref_len (j + 1) (by omega)] at hi1; exact hi1
+        have hi_cases : i = 2 * j ∨ i = 2 * j + 1 := by rw [hmin] at hlt; omega
         rcases hi_cases with rfl | rfl
         · simp [hmin]
         · simp [hmin, show 2 * j + 1 - 2 * j = 1 by omega]
