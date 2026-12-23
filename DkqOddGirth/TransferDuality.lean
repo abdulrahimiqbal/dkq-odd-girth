@@ -298,30 +298,34 @@ theorem U_tilde_conj_block (h2 : (2 : F) ≠ 0) {r : F} (hr1 : 1 + r ≠ 0) :
     rw [sq]
     have hinv : C (2 : F)⁻¹ * C (2 : F)⁻¹ = (C (4 : F)⁻¹ : F[X]) := by
       rw [← map_mul]; congr 1; field_simp [h2, h4]; ring
+    set L : Matrix (Fin 2) (Fin 2) F[X] := (C (2 : F)⁻¹ • matF (X : F[X])) * (C (2 : F)⁻¹ • matF (X : F[X]))
+    set R : Matrix (Fin 2) (Fin 2) F[X] := C (4 : F)⁻¹ • !![1 + X ^ 2, 2 * X; 2 * X, 1 + X ^ 2]
     apply Matrix.ext; intro i j
     fin_cases i <;> fin_cases j
-    · change ((C (2 : F)⁻¹ • matF X) * (C (2 : F)⁻¹ • matF X)) 0 0 = _
-      simp only [matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
+    · change L 0 0 = R 0 0
+      simp only [L, R, matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
         Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
       linear_combination (1 + X ^ 2) * hinv
-    · change ((C (2 : F)⁻¹ • matF X) * (C (2 : F)⁻¹ • matF X)) 0 1 = _
-      simp only [matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
+    · change L 0 1 = R 0 1
+      simp only [L, R, matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
         Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
       linear_combination (2 * X) * hinv
-    · change ((C (2 : F)⁻¹ • matF X) * (C (2 : F)⁻¹ • matF X)) 1 0 = _
-      simp only [matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
+    · change L 1 0 = R 1 0
+      simp only [L, R, matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
         Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
       linear_combination (2 * X) * hinv
-    · change ((C (2 : F)⁻¹ • matF X) * (C (2 : F)⁻¹ • matF X)) 1 1 = _
-      simp only [matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
+    · change L 1 1 = R 1 1
+      simp only [L, R, matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
         Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
       linear_combination (1 + X ^ 2) * hinv
   rw [hF2]
+  set LH : Matrix (Fin 2) (Fin 2) F[X] := matT (C a * xyPoly F) * matT (C b * xyPoly F) * matUtilde F
+  set RH : Matrix (Fin 2) (Fin 2) F[X] :=
+    matUtilde F * (C (2 * (1 + r)⁻¹) • !![C r, 0; 0, 1]) * (C (4 : F)⁻¹ • !![1 + X ^ 2, 2 * X; 2 * X, 1 + X ^ 2])
   apply Matrix.ext; intro i j
   fin_cases i <;> fin_cases j
-  · change (matT (C a * xyPoly F) * matT (C b * xyPoly F) * matUtilde F) 0 0 =
-      (matUtilde F * (C (2 * (1 + r)⁻¹) • !![C r, 0; 0, 1]) * (C (4 : F)⁻¹ • !![1 + X ^ 2, 2 * X; 2 * X, 1 + X ^ 2])) 0 0
-    simp only [matT, matUtilde, xyPoly, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul,
+  · change LH 0 0 = RH 0 0
+    simp only [LH, RH, matT, matUtilde, xyPoly, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul,
       Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.head_cons, mul_one, one_mul, mul_zero, zero_mul, add_zero, zero_add]
     have hc4 : (a * (4 : F)⁻¹) * (2 * (4 : F)⁻¹) =
@@ -346,9 +350,8 @@ theorem U_tilde_conj_block (h2 : (2 : F) ≠ 0) {r : F} (hr1 : 1 + r ≠ 0) :
         C ((2 * (1 + r)⁻¹ * r) * (1 - 2 * (4 : F)⁻¹) * (4 : F)⁻¹) := by
       simp only [map_add, map_sub, map_mul, map_one, map_ofNat]; ring
     rw [hLHS, hRHS, hc4, hc2, hc0]
-  · change (matT (C a * xyPoly F) * matT (C b * xyPoly F) * matUtilde F) 0 1 =
-      (matUtilde F * (C (2 * (1 + r)⁻¹) • !![C r, 0; 0, 1]) * (C (4 : F)⁻¹ • !![1 + X ^ 2, 2 * X; 2 * X, 1 + X ^ 2])) 0 1
-    simp only [matT, matUtilde, xyPoly, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul,
+  · change LH 0 1 = RH 0 1
+    simp only [LH, RH, matT, matUtilde, xyPoly, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul,
       Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.head_cons, mul_one, one_mul, mul_zero, zero_mul, add_zero, zero_add]
     have hc3 : a * (4 : F)⁻¹ + b * (4 : F)⁻¹ =
@@ -366,9 +369,8 @@ theorem U_tilde_conj_block (h2 : (2 : F) ≠ 0) {r : F} (hr1 : 1 + r ≠ 0) :
         C ((2 * (1 + r)⁻¹ * r) * (1 - 2 * (4 : F)⁻¹) * (4 : F)⁻¹ * 2 + (2 * (1 + r)⁻¹) * (4 : F)⁻¹) * X := by
       simp only [map_add, map_sub, map_mul, map_one, map_ofNat]; ring
     rw [hLHS, hRHS, hc3, hc1]
-  · change (matT (C a * xyPoly F) * matT (C b * xyPoly F) * matUtilde F) 1 0 =
-      (matUtilde F * (C (2 * (1 + r)⁻¹) • !![C r, 0; 0, 1]) * (C (4 : F)⁻¹ • !![1 + X ^ 2, 2 * X; 2 * X, 1 + X ^ 2])) 1 0
-    simp only [matT, matUtilde, xyPoly, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul,
+  · change LH 1 0 = RH 1 0
+    simp only [LH, RH, matT, matUtilde, xyPoly, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul,
       Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.head_cons, mul_one, one_mul, mul_zero, zero_mul, add_zero, zero_add]
     have hc2 : 2 * (4 : F)⁻¹ + b * (4 : F)⁻¹ =
@@ -385,9 +387,8 @@ theorem U_tilde_conj_block (h2 : (2 : F) ≠ 0) {r : F} (hr1 : 1 + r ≠ 0) :
         C ((2 * (1 + r)⁻¹ * r) * (4 : F)⁻¹) := by
       simp only [map_add, map_mul, map_ofNat]; ring
     rw [hLHS, hRHS, hc2, hc0]
-  · change (matT (C a * xyPoly F) * matT (C b * xyPoly F) * matUtilde F) 1 1 =
-      (matUtilde F * (C (2 * (1 + r)⁻¹) • !![C r, 0; 0, 1]) * (C (4 : F)⁻¹ • !![1 + X ^ 2, 2 * X; 2 * X, 1 + X ^ 2])) 1 1
-    simp only [matT, matUtilde, xyPoly, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul,
+  · change LH 1 1 = RH 1 1
+    simp only [LH, RH, matT, matUtilde, xyPoly, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul,
       Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.head_cons, mul_one, one_mul, mul_zero, zero_mul, add_zero, zero_add]
     have hc3 : b * (4 : F)⁻¹ = (2 * (1 + r)⁻¹) * (4 : F)⁻¹ := by simp only [b]
@@ -440,7 +441,7 @@ theorem half_F_pow_prime_pow {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2) [CharP
     have := Nat.le_of_dvd (by omega) hdvd; have := hp.two_le; omega
   haveI : CharP F[X] p := Polynomial.charP
   haveI : CharP (Matrix (Fin 2) (Fin 2) F[X]) p := charP_matrix
-  have hsplit : matF (X : F[X]) = (1 : Matrix (Fin 2) (Fin 2) F[X]) + X • !![0, 1; 1, 0] := by
+  have hsplit : matF (X : F[X]) = (1 : Matrix (Fin 2) (Fin 2) F[X]) + (X : F[X]) • !![0, 1; 1, 0] := by
     apply Matrix.ext; intro i j; fin_cases i <;> fin_cases j <;> simp [matF]
   have hJ2 : (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) F[X]) ^ 2 = 1 := by
     rw [sq]; apply Matrix.ext; intro i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
@@ -557,22 +558,24 @@ private lemma diag_mul_half_F (h2 : (2 : F) ≠ 0) {r : F} (hr1 : 1 + r ≠ 0) (
       C (1 + r)⁻¹ • matMy (C r) Z := by
   have h22 : C (2 * (1 + r)⁻¹) * C (2 : F)⁻¹ = (C (1 + r)⁻¹ : F[X]) := by
     rw [← map_mul]; congr 1; field_simp [h2, hr1]
+  set L : Matrix (Fin 2) (Fin 2) F[X] := (C (2 * (1 + r)⁻¹) • !![C r, 0; 0, 1]) * (C (2 : F)⁻¹ • matF Z)
+  set R : Matrix (Fin 2) (Fin 2) F[X] := C (1 + r)⁻¹ • matMy (C r) Z
   apply Matrix.ext; intro i j
   fin_cases i <;> fin_cases j
-  · change ((C (2 * (1 + r)⁻¹) • !![C r, 0; 0, 1]) * (C (2 : F)⁻¹ • matF Z)) 0 0 = _
-    simp only [matMy, matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
+  · change L 0 0 = R 0 0
+    simp only [L, R, matMy, matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
       Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
     linear_combination C r * h22
-  · change ((C (2 * (1 + r)⁻¹) • !![C r, 0; 0, 1]) * (C (2 : F)⁻¹ • matF Z)) 0 1 = _
-    simp only [matMy, matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
+  · change L 0 1 = R 0 1
+    simp only [L, R, matMy, matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
       Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
     linear_combination C r * Z * h22
-  · change ((C (2 * (1 + r)⁻¹) • !![C r, 0; 0, 1]) * (C (2 : F)⁻¹ • matF Z)) 1 0 = _
-    simp only [matMy, matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
+  · change L 1 0 = R 1 0
+    simp only [L, R, matMy, matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
       Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
     linear_combination Z * h22
-  · change ((C (2 * (1 + r)⁻¹) • !![C r, 0; 0, 1]) * (C (2 : F)⁻¹ • matF Z)) 1 1 = _
-    simp only [matMy, matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
+  · change L 1 1 = R 1 1
+    simp only [L, R, matMy, matF, Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_two,
       Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
     linear_combination h22
 
@@ -694,9 +697,53 @@ noncomputable def wordGeneral (p mA mB : ℕ) (rs : List F) (rLast : F) : List F
   (rs.map (fun u => a u :: b u :: List.replicate (p ^ mA - 2) 1)).flatten ++
     (a rLast :: b rLast :: List.replicate (p ^ mB - 2) 1)
 
+private lemma collapsed_step_algebra {R : Type*} [CommRing R]
+    {s c₁ c₂ c₃ : R} (hc : c₁ * c₂ = c₃)
+    {M_ab M_p M_a M_b M_adj M_tail M_U M_r M_rest M_F2 : Matrix (Fin 2) (Fin 2) R}
+    (habs : M_p * M_adj * M_a = s • M_ab)
+    (hrec : s • (M_tail * M_U) = M_b * M_adj * M_U * (c₂ • M_rest) * M_F2)
+    (hsing : M_a * M_b * M_adj * M_U = s • (M_U * (c₁ • M_r))) :
+    s • (s • ((M_ab * M_tail) * M_U)) =
+      s • (M_p * M_adj * M_U * (c₃ • (M_r * M_rest)) * M_F2) := by
+  calc s • (s • ((M_ab * M_tail) * M_U))
+      = (s • M_ab) * (s • (M_tail * M_U)) := by
+        rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc]
+    _ = (M_p * M_adj * M_a) * (M_b * M_adj * M_U * (c₂ • M_rest) * M_F2) := by
+        rw [← habs, hrec]
+    _ = M_p * M_adj * (M_a * M_b * M_adj * M_U) * (c₂ • M_rest) * M_F2 := by
+        simp only [Matrix.mul_assoc]
+    _ = M_p * M_adj * (s • (M_U * (c₁ • M_r))) * (c₂ • M_rest) * M_F2 := by
+        rw [hsing]
+    _ = s • (M_p * M_adj * M_U * ((c₁ * c₂) • (M_r * M_rest)) * M_F2) := by
+        simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, smul_smul]; congr 1; ring
+    _ = s • (M_p * M_adj * M_U * (c₃ • (M_r * M_rest)) * M_F2) := by rw [hc]
+
+private lemma collapsed_init_algebra {R : Type*} [CommRing R]
+    {s c₁ c₂ c₃ : R} (hc : c₁ * c₂ = c₃)
+    {M_a M_b M_adj M_tail M_U M_r M_rest M_F2 : Matrix (Fin 2) (Fin 2) R}
+    (hrec : s • (M_tail * M_U) = M_b * M_adj * M_U * (c₂ • M_rest) * M_F2)
+    (hsing : M_a * M_b * M_adj * M_U = s • (M_U * (c₁ • M_r))) :
+    s • ((M_a * M_tail) * M_U) =
+      s • (M_U * (c₃ • (M_r * M_rest)) * M_F2) := by
+  calc s • ((M_a * M_tail) * M_U)
+      = M_a * (s • (M_tail * M_U)) := by rw [Matrix.mul_assoc, Matrix.mul_smul]
+    _ = M_a * (M_b * M_adj * M_U * (c₂ • M_rest) * M_F2) := by rw [hrec]
+    _ = (M_a * M_b * M_adj * M_U) * (c₂ • M_rest) * M_F2 := by simp only [Matrix.mul_assoc]
+    _ = (s • (M_U * (c₁ • M_r))) * (c₂ • M_rest) * M_F2 := by rw [hsing]
+    _ = s • (M_U * ((c₁ * c₂) • (M_r * M_rest)) * M_F2) := by
+        simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, smul_smul]; congr 1; ring
+    _ = s • (M_U * (c₃ • (M_r * M_rest)) * M_F2) := by rw [hc]
+
+private lemma trace_cyc_six {R : Type*} [CommRing R]
+    (A B C D₁ D₂ E : Matrix (Fin 2) (Fin 2) R) :
+    ((A * B * C) * (D₁ * D₂ * E)).trace = ((C * D₁) * D₂ * (E * A * B)).trace := by
+  have h1 : (A * B * C) * (D₁ * D₂ * E) = (A * B) * (C * D₁ * D₂ * E) := by simp only [Matrix.mul_assoc]
+  have h2 : (C * D₁ * D₂ * E) * (A * B) = (C * D₁) * D₂ * (E * A * B) := by simp only [Matrix.mul_assoc]
+  rw [h1, Matrix.trace_mul_comm, h2]
+
+set_option maxHeartbeats 400000 in
 /-- Helper: exact conjugation of the collapsed prefix `collapsedInsertPrefix rs rLast`!
 Specifically, `Q(collapsedInsertPrefix rs rLast) * Ũ = Ũ * (∏ (1+r_i)⁻¹ • P(y)) * (½ F(y))² * 2`! -/
-set_option maxHeartbeats 400000 in
 lemma collapsedInsertPrefix_conj (h2 : (2 : F) ≠ 0) :
     ∀ (rs : List F) (rLast : F),
       (∀ r ∈ rs, 1 + r ≠ 0) → 1 + rLast ≠ 0 →
@@ -760,33 +807,12 @@ lemma collapsedInsertPrefix_conj (h2 : (2 : F) ≠ 0) :
         | cons x xs ihx =>
           intro M; simp only [List.foldl_cons, Matrix.one_mul]
           rw [ihx (M * matMy (C x) X), ihx (matMy (C x) X), Matrix.mul_assoc]
-      rw [hfold_shift more (matMy (C r) X)]
+      rw [hfold_shift more (matMy (C r) X), Matrix.mul_assoc (matMy (C r) X)]
       apply hcancel_x
-      calc (-xyPoly F) • ((-xyPoly F) • (matT (C (prevB * a r) * xyPoly F) *
-            ((collapsedInsertGo rLast (b r) more).map (fun c => matT (C c * xyPoly F))).prod * matUtilde F))
-          = ((-xyPoly F) • matT (C (prevB * a r) * xyPoly F)) *
-            ((-xyPoly F) • (((collapsedInsertGo rLast (b r) more).map (fun c => matT (C c * xyPoly F))).prod * matUtilde F)) := by
-              rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc]
-        _ = (matT (C prevB * xyPoly F) * adj2 (matAy F) * matT (C (a r) * xyPoly F)) *
-            (matT (C (b r) * xyPoly F) * adj2 (matAy F) * matUtilde F *
-              (C (2 * ((more.map (1 + ·)).prod * (1 + rLast))⁻¹) •
-                (more.foldl (fun M u => M * matMy (C u) X) 1 * !![C rLast, 0; 0, 1])) *
-              (C (2 : F)⁻¹ • matF (X : F[X])) ^ 2) := by
-              rw [hstep_abs r prevB 1, ← hrec]
-        _ = matT (C prevB * xyPoly F) * adj2 (matAy F) *
-            (matT (C (a r) * xyPoly F) * matT (C (b r) * xyPoly F) * adj2 (matAy F) * matUtilde F) *
-            (C (2 * ((more.map (1 + ·)).prod * (1 + rLast))⁻¹) •
-              (more.foldl (fun M u => M * matMy (C u) X) 1 * !![C rLast, 0; 0, 1])) *
-            (C (2 : F)⁻¹ • matF (X : F[X])) ^ 2 := by
-              simp only [Matrix.mul_assoc]
-        _ = (-xyPoly F) • (matT (C prevB * xyPoly F) * adj2 (matAy F) * matUtilde F *
-              (C (2 * (((1 + r) * (more.map (1 + ·)).prod) * (1 + rLast))⁻¹) •
-                (matMy (C r) X * (more.foldl (fun M u => M * matMy (C u) X) 1 * !![C rLast, 0; 0, 1]))) *
-              (C (2 : F)⁻¹ • matF (X : F[X])) ^ 2) := by
-              rw [hsingle r hr]
-              simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, smul_smul, ← map_mul]
-              congr 4; congr 1
-              rw [mul_inv, mul_inv, mul_inv]; ring
+      have hc : (C (1 + r)⁻¹ : F[X]) * C (2 * ((more.map (1 + ·)).prod * (1 + rLast))⁻¹) =
+          C (2 * (((1 + r) * (more.map (1 + ·)).prod) * (1 + rLast))⁻¹) := by
+        rw [← map_mul]; congr 1; rw [mul_inv, mul_inv, mul_inv]; ring
+      exact collapsed_step_algebra hc (hstep_abs r prevB 1) hrec (hsingle r hr)
   intro rs rLast hrs hrL
   cases rs with
   | nil =>
@@ -808,29 +834,11 @@ lemma collapsedInsertPrefix_conj (h2 : (2 : F) ≠ 0) :
     apply hcancel_x
     simp only [collapsedInsertPrefix, List.map_cons, List.prod_cons, matP_AGB, List.foldl_cons,
       Matrix.one_mul]
-    rw [hfold_shift rest (matMy (C r0) X)]
-    calc (-xyPoly F) • (matT (C (a r0) * xyPoly F) *
-          ((collapsedInsertGo rLast (b r0) rest).map (fun c => matT (C c * xyPoly F))).prod * matUtilde F)
-        = matT (C (a r0) * xyPoly F) *
-          ((-xyPoly F) • (((collapsedInsertGo rLast (b r0) rest).map (fun c => matT (C c * xyPoly F))).prod * matUtilde F)) := by
-            rw [Matrix.mul_assoc, Matrix.mul_smul]
-      _ = matT (C (a r0) * xyPoly F) *
-          (matT (C (b r0) * xyPoly F) * adj2 (matAy F) * matUtilde F *
-            (C (2 * ((rest.map (1 + ·)).prod * (1 + rLast))⁻¹) •
-              (rest.foldl (fun M u => M * matMy (C u) X) 1 * !![C rLast, 0; 0, 1])) *
-            (C (2 : F)⁻¹ • matF (X : F[X])) ^ 2) := by rw [hrec]
-      _ = (matT (C (a r0) * xyPoly F) * matT (C (b r0) * xyPoly F) * adj2 (matAy F) * matUtilde F) *
-          (C (2 * ((rest.map (1 + ·)).prod * (1 + rLast))⁻¹) •
-            (rest.foldl (fun M u => M * matMy (C u) X) 1 * !![C rLast, 0; 0, 1])) *
-          (C (2 : F)⁻¹ • matF (X : F[X])) ^ 2 := by simp only [Matrix.mul_assoc]
-      _ = (-xyPoly F) • (matUtilde F *
-            (C (2 * (((1 + r0) * (rest.map (1 + ·)).prod) * (1 + rLast))⁻¹) •
-              (matMy (C r0) X * rest.foldl (fun M u => M * matMy (C u) X) 1 * !![C rLast, 0; 0, 1])) *
-            (C (2 : F)⁻¹ • matF (X : F[X])) ^ 2) := by
-            rw [hsingle r0 hr0]
-            simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc, smul_smul, ← map_mul]
-            congr 4; congr 1
-            rw [mul_inv, mul_inv, mul_inv]; ring
+    rw [hfold_shift rest (matMy (C r0) X), Matrix.mul_assoc (matMy (C r0) X)]
+    have hc : (C (1 + r0)⁻¹ : F[X]) * C (2 * ((rest.map (1 + ·)).prod * (1 + rLast))⁻¹) =
+        C (2 * (((1 + r0) * (rest.map (1 + ·)).prod) * (1 + rLast))⁻¹) := by
+      rw [← map_mul]; congr 1; rw [mul_inv, mul_inv, mul_inv]; ring
+    exact collapsed_init_algebra hc hrec (hsingle r0 hr0)
 
 /-- Helper: trace of `P(y^{p^{m_A}}) * F(y^{p^{m_B}})` equals `∏ (1 + r_i)` for any `ValidAGBSol`! -/
 lemma trace_AGB_substituted {p : ℕ} (S : ValidAGBSol F) (mA mB : ℕ) :
@@ -1133,9 +1141,9 @@ theorem forward_transfer_duality_general {p : ℕ} (hp : Nat.Prime p) (hp2 : p �
     nlinarith
   exact good_word_gives_circuit hN3 W hlen_W hne_W hgood_W
 
+set_option maxHeartbeats 400000 in
 /-- **Forward Transfer Duality Theorem II (`G * p^r + 1`)**:
 The EXACT dual length `N = p^t * (G * p^r + 1)` from the SAME `ValidAGBSol` `S`! -/
-set_option maxHeartbeats 400000 in
 theorem forward_transfer_duality_Gpr_plus_1 {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2) [CharP F p]
     (S : ValidAGBSol F) {r : ℕ} (hr : 1 ≤ r) (t : ℕ) :
     let N := p ^ t * (S.rs.length * p ^ r + 1)
@@ -1216,15 +1224,7 @@ theorem forward_transfer_duality_Gpr_plus_1 {p : ℕ} (hp : Nat.Prime p) (hp2 : 
           (matT (C (b r0) * xyPoly F) * ((List.replicate (p ^ r - 2) (1 : F)).map (fun c => matT (C c * xyPoly F))).prod) := by
         simp [Bmat, blk, a, b, Matrix.mul_assoc]
       rw [hB0]
-      have h1 : (matT (C (b S.rLast) * xyPoly F) * adj2 (matAy F) * matT (C (a r0) * xyPoly F) *
-          (matT (C (b r0) * xyPoly F) * ((List.replicate (p ^ r - 2) (1 : F)).map (fun c => matT (C c * xyPoly F))).prod *
-            restMat * matT (C (a S.rLast) * xyPoly F))) =
-          (matT (C (b S.rLast) * xyPoly F) * adj2 (matAy F)) *
-          ((matT (C (a r0) * xyPoly F) * (matT (C (b r0) * xyPoly F) *
-            ((List.replicate (p ^ r - 2) (1 : F)).map (fun c => matT (C c * xyPoly F))).prod) * restMat) *
-            matT (C (a S.rLast) * xyPoly F)) := by simp only [Matrix.mul_assoc]
-      rw [h1, Matrix.trace_mul_comm]
-      congr 1; simp only [Matrix.mul_assoc]
+      exact trace_cyc_six _ _ _ _ _ _
     -- Now conjugate the RHS by `Ũ`!
     have hrest_conj : ∀ (L : List F), (∀ u ∈ L, 1 + u ≠ 0) →
         ((L.map blk).flatten.map (fun c => matT (C c * xyPoly F))).prod * matUtilde F =
@@ -1493,8 +1493,12 @@ lemma symMidMat_transpose : ∀ (mid : List F), (symMidMat mid)ᵀ = symMidMat m
           cases xs with
           | nil => simp [symMidMat]
           | cons y ys =>
-            show symMidMat (x :: ((y :: ys) ++ [a])) = _
-            simp only [symMidMat, ihu a (List.cons_ne_nil _ _), Matrix.mul_assoc]
+            change symMidMat (x :: y :: (ys ++ [a])) = _
+            rw [symMidMat]
+            change !![C x, 0; 0, 1] * matF X * symMidMat ((y :: ys) ++ [a]) = _
+            rw [ihu a (List.cons_ne_nil _ _)]
+            conv_rhs => rw [symMidMat]
+            simp only [Matrix.mul_assoc]
       have hD_tr : (!![C s, 0; 0, 1] : Matrix (Fin 2) (Fin 2) F[X])ᵀ = !![C s, 0; 0, 1] := by
         apply Matrix.ext; intro i j; fin_cases i <;> fin_cases j <;> simp
       conv_rhs => rw [List.reverse_cons]
@@ -1527,7 +1531,8 @@ lemma matP_AGB_eq_symMid (r0 : F) (mid : List F) (hmid : mid ≠ []) :
       | nil => simp [symMidMat, hM_split]
       | cons y ys =>
         rw [List.foldl_cons, Matrix.one_mul, hshift (y :: ys) (matMy (C x) X),
-            ih (List.cons_ne_nil _ _), symMidMat, hM_split x]
+            ih (List.cons_ne_nil _ _), hM_split x]
+        conv_rhs => rw [symMidMat]
         simp only [Matrix.mul_assoc]
   unfold matP_AGB
   have hshift : ∀ (K : List F) (A : Matrix (Fin 2) (Fin 2) F[X]),
@@ -1580,7 +1585,7 @@ theorem completeness_G3 {r0 s1 s2 : F} (hr0 : r0 ≠ 0)
         Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.head_cons, map_neg, map_mul, map_sub]
       ring
-    rw [hEq]; simp [coeff_add, coeff_C_mul, coeff_X, coeff_X_pow]
+    rw [hEq, coeff_add, coeff_C_mul, coeff_C_mul, coeff_X, coeff_X_pow]; simp
   rw [hoff, coeff_zero] at hexp
   exact sub_eq_zero.mp ((mul_eq_zero.mp hexp.symm).resolve_left hr0)
 
@@ -1598,7 +1603,7 @@ theorem completeness_G4 {r0 s1 s2 s3 : F} (hr0 : r0 ≠ 0) (hs2 : 1 + s2 ≠ 0)
         Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.head_cons, map_neg, map_mul, map_add, map_sub, map_one]
       ring
-    rw [hEq]; simp [coeff_add, coeff_C_mul, coeff_X, coeff_X_pow]
+    rw [hEq, coeff_add, coeff_C_mul, coeff_C_mul, coeff_X, coeff_X_pow]; simp
   rw [hoff, coeff_zero] at hexp
   exact sub_eq_zero.mp ((mul_eq_zero.mp hexp.symm).resolve_left (mul_ne_zero hr0 hs2))
 
