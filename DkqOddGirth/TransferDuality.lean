@@ -27,9 +27,9 @@ This module formalizes the full algebraic core of **Theorem 3**:
    **Exact Completeness (`completeness_G3`, `completeness_G4`)** for `G = 3, 4`!
 -/
 
-namespace DkqOddGirth
-
 noncomputable section
+
+namespace DkqOddGirth
 
 open Polynomial Matrix Finset
 

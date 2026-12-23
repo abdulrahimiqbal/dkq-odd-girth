@@ -18,9 +18,9 @@ backtrackless circuits in `Λ_{2n-4, F}`:
    backtrackless `2n`-circuit in `Λ_{2n-4, F}`!
 -/
 
-namespace DkqOddGirth
-
 noncomputable section
+
+namespace DkqOddGirth
 
 open Polynomial Matrix
 

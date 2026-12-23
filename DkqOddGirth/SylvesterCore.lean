@@ -22,9 +22,9 @@ This module formalizes the complete algebraic and combinatorial core of **Theore
    produces a backtrackless `2n`-circuit in `Λ_{2n - 4, F}` (and `Λ_{2n - 5, F}` when `n ≥ 4`).
 -/
 
-namespace DkqOddGirth
-
 noncomputable section
+
+namespace DkqOddGirth
 
 open Polynomial Matrix Finset
 

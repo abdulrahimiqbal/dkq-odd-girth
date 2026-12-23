@@ -22,9 +22,9 @@ This module supplies the three algebraic pillars for Breakthrough A1 (and A2):
    In `ℤ[X]`, `(1 - 2 X ∑_{j=0}^{m-1} C_j X^j)² ≡ 1 - 4 X (mod X^{m+1})`.
 -/
 
-namespace DkqOddGirth
-
 noncomputable section
+
+namespace DkqOddGirth
 
 open Polynomial Matrix Finset
 

@@ -21,9 +21,9 @@ This module proves **Theorem 1** completely end-to-end in Lean 4:
      backtrackless circuit of length `g_k` and no shorter circuit!
 -/
 
-namespace DkqOddGirth
-
 noncomputable section
+
+namespace DkqOddGirth
 
 open Polynomial Matrix Finset
 

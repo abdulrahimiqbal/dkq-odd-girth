@@ -25,9 +25,9 @@ Over an arbitrary field `F` and integer `k ≥ 2`, we define the algebraic bipar
    admits a backtrackless circuit of length `2n` (and `Λ_{k, F}` does for all `2 ≤ k ≤ 2n-4`).
 -/
 
-namespace DkqOddGirth
-
 noncomputable section
+
+namespace DkqOddGirth
 
 open Polynomial Matrix
 
@@ -335,61 +335,63 @@ def tauL {k : ℕ} (hk : 2 ≤ k) (c : F) : GraphEndo F k where
         have hsub : (i - 3) % 4 = 1 := by omega
         simp only [hr, hsub, show ¬(0 = 2 ∨ 0 = 3) by omega, show ¬(1 = 2 ∨ 1 = 3) by omega,
           ↓reduceIte] at ei eim3 ⊢
-        simp only [tauLCoordL, tauLCoordR, show i ≠ 0 by omega, show i ≠ 4 by omega,
-          show i ≥ 6 ∧ i % 2 = 0 by omega, show i ≠ 2 by omega, show i ≠ 5 by omega,
-          show i ≥ 6 ∧ i % 4 = 0 by omega, show ¬(i - 2 = 2) by omega, show ¬(i - 2 = 4) by omega,
-          show ¬(i - 2 = 5) by omega, show ¬(i - 2 ≥ 6 ∧ (i - 2) % 4 = 0) by omega,
-          show ¬(i - 2 ≥ 6 ∧ (i - 2) % 4 = 1) by omega,
-          show i - 2 ≥ 6 ∧ (i - 2) % 4 = 2 by omega,
-          show (0 : ℕ) = 0 from rfl, ↓reduceIte]
+        have hLi : tauLCoordL c l i = l.get i + c * l.get (i - 3) := by
+          unfold tauLCoordL; split_ifs <;> first | rfl | omega
+        have hL0 : tauLCoordL c l 0 = l.get 0 + c := by simp [tauLCoordL]
+        have hRi : tauLCoordR c r i =
+            r.get i + c * r.get (i - 2) + c * r.get (i - 3) + c ^ 2 * r.get (i - 5) := by
+          unfold tauLCoordR; split_ifs <;> first | rfl | omega
+        have hRm : tauLCoordR c r (i - 2) = r.get (i - 2) + c * r.get (i - 2 - 3) := by
+          unfold tauLCoordR; split_ifs <;> first | rfl | omega
+        rw [hLi, hL0, hRi, hRm]
         have hidx1 : i - 2 - 3 = i - 5 := by omega
         have hidx2 : i - 3 - 2 = i - 5 := by omega
         rw [hidx1]; rw [hidx2] at eim3
         linear_combination ei + c * eim3
       · have ei := hadj i (by omega) hik
         simp only [hr, show ¬(1 = 2 ∨ 1 = 3) by omega, ↓reduceIte] at ei ⊢
-        simp only [tauLCoordL, tauLCoordR, show i ≠ 0 by omega, show i ≠ 4 by omega,
-          show ¬(i ≥ 6 ∧ i % 2 = 0) by omega, show i ≠ 2 by omega, show i ≠ 5 by omega,
-          show ¬(i ≥ 6 ∧ i % 4 = 0) by omega, show i ≥ 6 ∧ i % 4 = 1 by omega,
-          show ¬(i - 2 = 2) by omega, show ¬(i - 2 = 4) by omega, show ¬(i - 2 = 5) by omega,
-          show ¬(i - 2 ≥ 6 ∧ (i - 2) % 4 = 0) by omega,
-          show ¬(i - 2 ≥ 6 ∧ (i - 2) % 4 = 1) by omega,
-          show ¬(i - 2 ≥ 6 ∧ (i - 2) % 4 = 2) by omega,
-          show (0 : ℕ) = 0 from rfl, ↓reduceIte]
+        have hLi : tauLCoordL c l i = l.get i := by
+          unfold tauLCoordL; split_ifs <;> first | rfl | omega
+        have hL0 : tauLCoordL c l 0 = l.get 0 + c := by simp [tauLCoordL]
+        have hRi : tauLCoordR c r i = r.get i + c * r.get (i - 2) := by
+          unfold tauLCoordR; split_ifs <;> first | rfl | omega
+        have hRm : tauLCoordR c r (i - 2) = r.get (i - 2) := by
+          unfold tauLCoordR; split_ifs <;> first | rfl | omega
+        rw [hLi, hL0, hRi, hRm]
         linear_combination ei
       · have ei := hadj i (by omega) hik
         have eim3 := hadj (i - 3) (by omega) (by omega)
         have hsub : (i - 3) % 4 = 3 := by omega
         simp only [hr, hsub, true_or, or_true, ↓reduceIte] at ei eim3 ⊢
-        simp only [tauLCoordL, tauLCoordR, show i ≠ 0 by omega, show i ≠ 4 by omega,
-          show i ≥ 6 ∧ i % 2 = 0 by omega, show i ≠ 2 by omega, show i ≠ 5 by omega,
-          show ¬(i ≥ 6 ∧ i % 4 = 0) by omega, show ¬(i ≥ 6 ∧ i % 4 = 1) by omega,
-          show i ≥ 6 ∧ i % 4 = 2 by omega, show ¬(i - 2 = 0) by omega, show ¬(i - 2 = 4) by omega,
-          show i - 2 ≥ 6 ∧ (i - 2) % 2 = 0 by omega,
-          show (0 : ℕ) ≠ 2 by omega, show (0 : ℕ) ≠ 4 by omega, show (0 : ℕ) ≠ 5 by omega,
-          show ¬(0 ≥ 6 ∧ 0 % 4 = 0) by omega, show ¬(0 ≥ 6 ∧ 0 % 4 = 1) by omega,
-          show ¬(0 ≥ 6 ∧ 0 % 4 = 2) by omega, ↓reduceIte]
+        have hLi : tauLCoordL c l i = l.get i + c * l.get (i - 3) := by
+          unfold tauLCoordL; split_ifs <;> first | rfl | omega
+        have hRi : tauLCoordR c r i = r.get i + c * r.get (i - 3) := by
+          unfold tauLCoordR; split_ifs <;> first | rfl | omega
+        have hR0 : tauLCoordR c r 0 = r.get 0 := by simp [tauLCoordR]
+        have hLm : tauLCoordL c l (i - 2) = l.get (i - 2) + c * l.get (i - 2 - 3) := by
+          unfold tauLCoordL; split_ifs <;> first | rfl | omega
+        rw [hLi, hRi, hR0, hLm]
         have hidx1 : i - 2 - 3 = i - 5 := by omega
         have hidx2 : i - 3 - 2 = i - 5 := by omega
         rw [hidx1]; rw [hidx2] at eim3
         linear_combination ei + c * eim3
       · have ei := hadj i (by omega) hik
         simp only [hr, or_true, ↓reduceIte] at ei ⊢
-        simp only [tauLCoordL, tauLCoordR, show i ≠ 0 by omega, show i ≠ 4 by omega,
-          show ¬(i ≥ 6 ∧ i % 2 = 0) by omega, show i ≠ 2 by omega, show i ≠ 5 by omega,
-          show ¬(i ≥ 6 ∧ i % 4 = 0) by omega, show ¬(i ≥ 6 ∧ i % 4 = 1) by omega,
-          show ¬(i ≥ 6 ∧ i % 4 = 2) by omega, show ¬(i - 2 = 0) by omega, show ¬(i - 2 = 4) by omega,
-          show ¬(i - 2 ≥ 6 ∧ (i - 2) % 2 = 0) by omega,
-          show (0 : ℕ) ≠ 2 by omega, show (0 : ℕ) ≠ 4 by omega, show (0 : ℕ) ≠ 5 by omega,
-          show ¬(0 ≥ 6 ∧ 0 % 4 = 0) by omega, show ¬(0 ≥ 6 ∧ 0 % 4 = 1) by omega,
-          show ¬(0 ≥ 6 ∧ 0 % 4 = 2) by omega, ↓reduceIte]
+        have hLi : tauLCoordL c l i = l.get i := by
+          unfold tauLCoordL; split_ifs <;> first | rfl | omega
+        have hRi : tauLCoordR c r i = r.get i := by
+          unfold tauLCoordR; split_ifs <;> first | rfl | omega
+        have hR0 : tauLCoordR c r 0 = r.get 0 := by simp [tauLCoordR]
+        have hLm : tauLCoordL c l (i - 2) = l.get (i - 2) := by
+          unfold tauLCoordL; split_ifs <;> first | rfl | omega
+        rw [hLi, hRi, hR0, hLm]
         exact ei
   injL := by
     intro l₁ l₂ h
     apply LeftVertex.ext_get
     intro i hik
     induction i using Nat.strong_induction_on with
-    | h i ih =>
+    | ind i ih =>
       have hi := congrArg (fun v => v.get i) h
       rw [mkLeft_get _ _ hik, mkLeft_get _ _ hik] at hi
       unfold tauLCoordL at hi
@@ -405,7 +407,7 @@ def tauL {k : ℕ} (hk : 2 ≤ k) (c : F) : GraphEndo F k where
     apply RightVertex.ext_get
     intro i hik
     induction i using Nat.strong_induction_on with
-    | h i ih =>
+    | ind i ih =>
       have hi := congrArg (fun v => v.get i) h
       rw [mkRight_get _ _ hik, mkRight_get _ _ hik] at hi
       unfold tauLCoordR at hi
@@ -469,7 +471,7 @@ def tauR {k : ℕ} (hk : 2 ≤ k) (d : F) : GraphEndo F k where
       have h12 := l.get_one_eq_two hk
       simp only [show 3 % 4 = 3 by omega, show 2 % 4 = 2 by omega, true_or, or_true, ↓reduceIte,
         Nat.sub_self] at e3 e2 ⊢
-      simp [tauRCoordL, tauRCoordR]; linear_combination e3 + d * e2 + d * h12
+      simp [tauRCoordL, tauRCoordR]; linear_combination e3 + d * e2 - d * h12
     · have e4 := hadj 4 (by omega) hik
       simp only [show 4 % 4 = 0 by omega, show ¬(0 = 2 ∨ 0 = 3) by omega, ↓reduceIte] at e4 ⊢
       simp [tauRCoordL, tauRCoordR]; exact e4
@@ -489,54 +491,56 @@ def tauR {k : ℕ} (hk : 2 ≤ k) (d : F) : GraphEndo F k where
       rcases hres with hr | hr | hr | hr
       · have ei := hadj i (by omega) hik
         simp only [hr, show ¬(0 = 2 ∨ 0 = 3) by omega, ↓reduceIte] at ei ⊢
-        simp only [tauRCoordL, tauRCoordR, show i ≠ 1 by omega, show i ≠ 2 by omega,
-          show i ≠ 3 by omega, show i ≠ 5 by omega, show ¬(i ≥ 6 ∧ i % 4 = 1) by omega,
-          show ¬(i ≥ 6 ∧ i % 4 = 2) by omega, show ¬(i ≥ 6 ∧ i % 4 = 3) by omega,
-          show i ≠ 0 by omega, show ¬(i ≥ 5 ∧ i % 2 = 1) by omega,
-          show ¬(i - 2 = 0) by omega, show ¬(i - 2 = 3) by omega,
-          show ¬(i - 2 ≥ 5 ∧ (i - 2) % 2 = 1) by omega,
-          show (0 : ℕ) ≠ 1 by omega, show (0 : ℕ) ≠ 2 by omega, show (0 : ℕ) ≠ 3 by omega,
-          show (0 : ℕ) ≠ 5 by omega, show ¬(0 ≥ 6 ∧ 0 % 4 = 1) by omega,
-          show ¬(0 ≥ 6 ∧ 0 % 4 = 2) by omega, show ¬(0 ≥ 6 ∧ 0 % 4 = 3) by omega, ↓reduceIte]
+        have hLi : tauRCoordL d l i = l.get i := by
+          unfold tauRCoordL; split_ifs <;> first | rfl | omega
+        have hRi : tauRCoordR d r i = r.get i := by
+          unfold tauRCoordR; split_ifs <;> first | rfl | omega
+        have hL0 : tauRCoordL d l 0 = l.get 0 := by simp [tauRCoordL]
+        have hRm : tauRCoordR d r (i - 2) = r.get (i - 2) := by
+          unfold tauRCoordR; split_ifs <;> first | rfl | omega
+        rw [hLi, hRi, hL0, hRm]
         exact ei
       · have ei := hadj i (by omega) hik
         have eim1 := hadj (i - 1) (by omega) (by omega)
         have hsub : (i - 1) % 4 = 0 := by omega
         simp only [hr, hsub, show ¬(1 = 2 ∨ 1 = 3) by omega, show ¬(0 = 2 ∨ 0 = 3) by omega,
           ↓reduceIte] at ei eim1 ⊢
-        simp only [tauRCoordL, tauRCoordR, show i ≠ 1 by omega, show i ≠ 2 by omega,
-          show i ≠ 3 by omega, show i ≠ 5 by omega, show i ≥ 6 ∧ i % 4 = 1 by omega,
-          show i ≠ 0 by omega, show i ≥ 5 ∧ i % 2 = 1 by omega,
-          show ¬(i - 2 = 0) by omega, show ¬(i - 2 = 3) by omega,
-          show i - 2 ≥ 5 ∧ (i - 2) % 2 = 1 by omega,
-          show (0 : ℕ) ≠ 1 by omega, show (0 : ℕ) ≠ 2 by omega, show (0 : ℕ) ≠ 3 by omega,
-          show (0 : ℕ) ≠ 5 by omega, show ¬(0 ≥ 6 ∧ 0 % 4 = 1) by omega,
-          show ¬(0 ≥ 6 ∧ 0 % 4 = 2) by omega, show ¬(0 ≥ 6 ∧ 0 % 4 = 3) by omega, ↓reduceIte]
+        have hLi : tauRCoordL d l i = l.get i + d * l.get (i - 1) := by
+          unfold tauRCoordL; split_ifs <;> first | rfl | omega
+        have hRi : tauRCoordR d r i = r.get i + d * r.get (i - 1) := by
+          unfold tauRCoordR; split_ifs <;> first | rfl | omega
+        have hL0 : tauRCoordL d l 0 = l.get 0 := by simp [tauRCoordL]
+        have hRm : tauRCoordR d r (i - 2) = r.get (i - 2) + d * r.get (i - 2 - 1) := by
+          unfold tauRCoordR; split_ifs <;> first | rfl | omega
+        rw [hLi, hRi, hL0, hRm]
         have hidx1 : i - 2 - 1 = i - 3 := by omega
         have hidx2 : i - 1 - 2 = i - 3 := by omega
         rw [hidx1]; rw [hidx2] at eim1
         linear_combination ei + d * eim1
       · have ei := hadj i (by omega) hik
         simp only [hr, true_or, ↓reduceIte] at ei ⊢
-        simp only [tauRCoordL, tauRCoordR, show i ≠ 1 by omega, show i ≠ 2 by omega,
-          show i ≠ 3 by omega, show i ≠ 5 by omega, show ¬(i ≥ 6 ∧ i % 4 = 1) by omega,
-          show i ≥ 6 ∧ i % 4 = 2 by omega, show i ≠ 0 by omega, show ¬(i ≥ 5 ∧ i % 2 = 1) by omega,
-          show ¬(i - 2 = 1) by omega, show ¬(i - 2 = 2) by omega, show ¬(i - 2 = 3) by omega,
-          show ¬(i - 2 = 5) by omega, show ¬(i - 2 ≥ 6 ∧ (i - 2) % 4 = 1) by omega,
-          show ¬(i - 2 ≥ 6 ∧ (i - 2) % 4 = 2) by omega, show ¬(i - 2 ≥ 6 ∧ (i - 2) % 4 = 3) by omega,
-          show (0 : ℕ) = 0 from rfl, ↓reduceIte]
+        have hLi : tauRCoordL d l i = l.get i + d * l.get (i - 2) := by
+          unfold tauRCoordL; split_ifs <;> first | rfl | omega
+        have hRi : tauRCoordR d r i = r.get i := by
+          unfold tauRCoordR; split_ifs <;> first | rfl | omega
+        have hR0 : tauRCoordR d r 0 = r.get 0 + d := by simp [tauRCoordR]
+        have hLm : tauRCoordL d l (i - 2) = l.get (i - 2) := by
+          unfold tauRCoordL; split_ifs <;> first | rfl | omega
+        rw [hLi, hRi, hR0, hLm]
         linear_combination ei
       · have ei := hadj i (by omega) hik
         have eim1 := hadj (i - 1) (by omega) (by omega)
         have hsub : (i - 1) % 4 = 2 := by omega
         simp only [hr, hsub, true_or, or_true, ↓reduceIte] at ei eim1 ⊢
-        simp only [tauRCoordL, tauRCoordR, show i ≠ 1 by omega, show i ≠ 2 by omega,
-          show i ≠ 3 by omega, show i ≠ 5 by omega, show ¬(i ≥ 6 ∧ i % 4 = 1) by omega,
-          show ¬(i ≥ 6 ∧ i % 4 = 2) by omega, show i ≥ 6 ∧ i % 4 = 3 by omega,
-          show i ≠ 0 by omega, show i ≥ 5 ∧ i % 2 = 1 by omega,
-          show ¬(i - 2 = 1) by omega, show ¬(i - 2 = 2) by omega, show ¬(i - 2 = 3) by omega,
-          show ¬(i - 2 = 5) by omega, show i - 2 ≥ 6 ∧ (i - 2) % 4 = 1 by omega,
-          show (0 : ℕ) = 0 from rfl, ↓reduceIte]
+        have hLi : tauRCoordL d l i =
+            l.get i + d * l.get (i - 1) + d * l.get (i - 2) + d ^ 2 * l.get (i - 3) := by
+          unfold tauRCoordL; split_ifs <;> first | rfl | omega
+        have hRi : tauRCoordR d r i = r.get i + d * r.get (i - 1) := by
+          unfold tauRCoordR; split_ifs <;> first | rfl | omega
+        have hR0 : tauRCoordR d r 0 = r.get 0 + d := by simp [tauRCoordR]
+        have hLm : tauRCoordL d l (i - 2) = l.get (i - 2) + d * l.get (i - 2 - 1) := by
+          unfold tauRCoordL; split_ifs <;> first | rfl | omega
+        rw [hLi, hRi, hR0, hLm]
         have hidx1 : i - 2 - 1 = i - 3 := by omega
         have hidx2 : i - 1 - 2 = i - 3 := by omega
         rw [hidx1]; rw [hidx2] at eim1
@@ -546,7 +550,7 @@ def tauR {k : ℕ} (hk : 2 ≤ k) (d : F) : GraphEndo F k where
     apply LeftVertex.ext_get
     intro i hik
     induction i using Nat.strong_induction_on with
-    | h i ih =>
+    | ind i ih =>
       have hi := congrArg (fun v => v.get i) h
       rw [mkLeft_get _ _ hik, mkLeft_get _ _ hik] at hi
       unfold tauRCoordL at hi
@@ -568,7 +572,7 @@ def tauR {k : ℕ} (hk : 2 ≤ k) (d : F) : GraphEndo F k where
     apply RightVertex.ext_get
     intro i hik
     induction i using Nat.strong_induction_on with
-    | h i ih =>
+    | ind i ih =>
       have hi := congrArg (fun v => v.get i) h
       rw [mkRight_get _ _ hik, mkRight_get _ _ hik] at hi
       unfold tauRCoordR at hi
@@ -636,11 +640,9 @@ def psiM {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F) : GraphEndo F
         mkLeft_get _ _ (by omega), mkRight_get _ _ (by omega),
         mkLeft_get _ _ (by omega), mkRight_get _ _ (by omega)]
     have h0L : psiMCoordL m u l 0 = l.get 0 := by
-      unfold psiMCoordL; split_ifs <;> try omega
-      all_goals rfl
+      unfold psiMCoordL; split_ifs <;> first | rfl | contradiction | omega
     have h0R : psiMCoordR m u r 0 = r.get 0 := by
-      unfold psiMCoordR; split_ifs <;> try omega
-      all_goals rfl
+      unfold psiMCoordR; split_ifs <;> first | rfl | contradiction | omega
     rw [h0L, h0R]
     by_cases hm2 : m = 2
     · subst hm2
@@ -676,82 +678,101 @@ def psiM {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F) : GraphEndo F
           have e4 := hadj (i - 4) (by omega) (by omega)
           have hsub : (i - 4) % 4 = 0 := by omega
           simp only [hr, hsub, show ¬(0 = 2 ∨ 0 = 3) by omega, ↓reduceIte] at ei e4 ⊢
-          simp only [psiMCoordL, psiMCoordR, ↓reduceIte, show ¬(i = 1 ∨ i = 2) by omega,
-            show i ≠ 2 by omega, show i ≠ 3 by omega, show i ≠ 4 by omega, show i ≠ 5 by omega,
-            show i ≥ 6 ∧ i % 2 = 0 by omega, show ¬(i - 2 = 2) by omega, show ¬(i - 2 = 3) by omega,
-            show ¬(i - 2 = 5) by omega, show i - 2 ≥ 6 ∧ (i - 2) % 2 = 0 by omega]
+          have hLi : psiMCoordL 2 u l i = l.get i - u * l.get (i - 4) := by
+            simp only [psiMCoordL, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          have hRi : psiMCoordR 2 u r i = r.get i - u * r.get (i - 4) := by
+            simp only [psiMCoordR, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          have hRm : psiMCoordR 2 u r (i - 2) = r.get (i - 2) - u * r.get (i - 2 - 4) := by
+            simp only [psiMCoordR, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          rw [hLi, hRi, hRm]
           have hidx : i - 2 - 4 = i - 4 - 2 := by omega
           rw [hidx]; linear_combination ei - u * e4
         · have ei := hadj i (by omega) hik
           have e4 := hadj (i - 4) (by omega) (by omega)
           have hsub : (i - 4) % 4 = 1 := by omega
           simp only [hr, hsub, show ¬(1 = 2 ∨ 1 = 3) by omega, ↓reduceIte] at ei e4 ⊢
-          simp only [psiMCoordL, psiMCoordR, ↓reduceIte, show ¬(i = 1 ∨ i = 2) by omega,
-            show i ≠ 2 by omega, show i ≠ 3 by omega, show i ≠ 4 by omega, show i ≠ 5 by omega,
-            show ¬(i ≥ 6 ∧ i % 2 = 0) by omega, show i ≥ 6 ∧ i % 2 = 1 by omega,
-            show ¬(i - 2 = 2) by omega, show ¬(i - 2 = 3) by omega, show ¬(i - 2 = 5) by omega,
-            show ¬(i - 2 ≥ 6 ∧ (i - 2) % 2 = 0) by omega, show i - 2 ≥ 6 ∧ (i - 2) % 2 = 1 by omega]
+          have hLi : psiMCoordL 2 u l i = l.get i + u * l.get (i - 4) := by
+            simp only [psiMCoordL, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          have hRi : psiMCoordR 2 u r i = r.get i + u * r.get (i - 4) := by
+            simp only [psiMCoordR, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          have hRm : psiMCoordR 2 u r (i - 2) = r.get (i - 2) + u * r.get (i - 2 - 4) := by
+            simp only [psiMCoordR, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          rw [hLi, hRi, hRm]
           have hidx : i - 2 - 4 = i - 4 - 2 := by omega
           rw [hidx]; linear_combination ei + u * e4
         · have ei := hadj i (by omega) hik
           have e4 := hadj (i - 4) (by omega) (by omega)
           have hsub : (i - 4) % 4 = 2 := by omega
           simp only [hr, hsub, true_or, ↓reduceIte] at ei e4 ⊢
-          simp only [psiMCoordL, psiMCoordR, ↓reduceIte, show ¬(i = 1 ∨ i = 2) by omega,
-            show i ≠ 2 by omega, show i ≠ 3 by omega, show i ≠ 4 by omega, show i ≠ 5 by omega,
-            show i ≥ 6 ∧ i % 2 = 0 by omega, show ¬(i - 2 = 1 ∨ i - 2 = 2) by omega,
-            show ¬(i - 2 = 4) by omega, show ¬(i - 2 = 5) by omega,
-            show i - 2 ≥ 6 ∧ (i - 2) % 2 = 0 by omega]
+          have hLi : psiMCoordL 2 u l i = l.get i - u * l.get (i - 4) := by
+            simp only [psiMCoordL, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          have hRi : psiMCoordR 2 u r i = r.get i - u * r.get (i - 4) := by
+            simp only [psiMCoordR, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          have hLm : psiMCoordL 2 u l (i - 2) = l.get (i - 2) - u * l.get (i - 2 - 4) := by
+            simp only [psiMCoordL, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          rw [hLi, hRi, hLm]
           have hidx : i - 2 - 4 = i - 4 - 2 := by omega
           rw [hidx]; linear_combination ei - u * e4
         · have ei := hadj i (by omega) hik
           have e4 := hadj (i - 4) (by omega) (by omega)
           have hsub : (i - 4) % 4 = 3 := by omega
           simp only [hr, hsub, or_true, ↓reduceIte] at ei e4 ⊢
-          simp only [psiMCoordL, psiMCoordR, ↓reduceIte, show ¬(i = 1 ∨ i = 2) by omega,
-            show i ≠ 2 by omega, show i ≠ 3 by omega, show i ≠ 4 by omega, show i ≠ 5 by omega,
-            show ¬(i ≥ 6 ∧ i % 2 = 0) by omega, show i ≥ 6 ∧ i % 2 = 1 by omega,
-            show ¬(i - 2 = 1 ∨ i - 2 = 2) by omega, show ¬(i - 2 = 4) by omega,
-            show ¬(i - 2 = 5) by omega, show ¬(i - 2 ≥ 6 ∧ (i - 2) % 2 = 0) by omega,
-            show i - 2 ≥ 6 ∧ (i - 2) % 2 = 1 by omega]
+          have hLi : psiMCoordL 2 u l i = l.get i + u * l.get (i - 4) := by
+            simp only [psiMCoordL, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          have hRi : psiMCoordR 2 u r i = r.get i + u * r.get (i - 4) := by
+            simp only [psiMCoordR, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          have hLm : psiMCoordL 2 u l (i - 2) = l.get (i - 2) + u * l.get (i - 2 - 4) := by
+            simp only [psiMCoordL, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          rw [hLi, hRi, hLm]
           have hidx : i - 2 - 4 = i - 4 - 2 := by omega
           rw [hidx]; linear_combination ei + u * e4
     · have hm3 : 3 ≤ m := by omega
       have ei := hadj i hi2 hik
       by_cases hmod : m % 4 = 2 ∨ m % 4 = 3
       · by_cases hi_lt : i < m
-        · have hL : psiMCoordL m u l i = l.get i := by unfold psiMCoordL; split_ifs <;> omega
-          have hR : psiMCoordR m u r i = r.get i := by unfold psiMCoordR; split_ifs <;> omega
-          have hLm : psiMCoordL m u l (i - 2) = l.get (i - 2) := by unfold psiMCoordL; split_ifs <;> omega
-          have hRm : psiMCoordR m u r (i - 2) = r.get (i - 2) := by unfold psiMCoordR; split_ifs <;> omega
+        · have hL : psiMCoordL m u l i = l.get i := by
+            simp only [psiMCoordL, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          have hR : psiMCoordR m u r i = r.get i := by
+            simp only [psiMCoordR, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          have hLm : psiMCoordL m u l (i - 2) = l.get (i - 2) := by
+            simp only [psiMCoordL, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          have hRm : psiMCoordR m u r (i - 2) = r.get (i - 2) := by
+            simp only [psiMCoordR, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
           rw [hL, hR, hLm, hRm]; exact ei
         · by_cases hpar : (i - m) % 2 = 1
-          · have hL : psiMCoordL m u l i = l.get i := by unfold psiMCoordL; split_ifs <;> omega
-            have hR : psiMCoordR m u r i = r.get i := by unfold psiMCoordR; split_ifs <;> omega
-            have hLm : psiMCoordL m u l (i - 2) = l.get (i - 2) := by unfold psiMCoordL; split_ifs <;> omega
-            have hRm : psiMCoordR m u r (i - 2) = r.get (i - 2) := by unfold psiMCoordR; split_ifs <;> omega
+          · have hL : psiMCoordL m u l i = l.get i := by
+              simp only [psiMCoordL, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
+            have hR : psiMCoordR m u r i = r.get i := by
+              simp only [psiMCoordR, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
+            have hLm : psiMCoordL m u l (i - 2) = l.get (i - 2) := by
+              simp only [psiMCoordL, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
+            have hRm : psiMCoordR m u r (i - 2) = r.get (i - 2) := by
+              simp only [psiMCoordR, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
             rw [hL, hR, hLm, hRm]; exact ei
           · have hcases : i = m ∨ i = m + 2 ∨ i = m + 4 ∨ i ≥ m + 6 := by omega
-            rcases hcases with rfl | rfl | rfl | hi6
-            · have hL : psiMCoordL m u l m = l.get m + u := by
+            rcases hcases with him | rfl | rfl | hi6
+            · rw [him] at ei ⊢
+              have hL : psiMCoordL m u l m = l.get m + u := by
                 unfold psiMCoordL; simp [hm2, hmod]
               have hR : psiMCoordR m u r m = r.get m - u := by
                 unfold psiMCoordR; simp [hm2, hmod]
               have hLm : psiMCoordL m u l (m - 2) = l.get (m - 2) := by
-                unfold psiMCoordL; split_ifs <;> omega
+                simp only [psiMCoordL, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
               have hRm : psiMCoordR m u r (m - 2) = r.get (m - 2) := by
-                unfold psiMCoordR; split_ifs <;> omega
+                simp only [psiMCoordR, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
               rw [hL, hR, hLm, hRm]; linear_combination ei
             · have hL : psiMCoordL m u l (m + 2) = l.get (m + 2) - u * l.get 0 := by
                 unfold psiMCoordL; simp [hm2, hmod]
               have hR : psiMCoordR m u r (m + 2) = r.get (m + 2) := by
-                unfold psiMCoordR; split_ifs <;> omega
+                simp only [psiMCoordR, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
               have hRm : psiMCoordR m u r (m + 2 - 2) = r.get m - u := by
-                have : m + 2 - 2 = m := by omega
-                rw [this]; unfold psiMCoordR; simp [hm2, hmod]
+                have hsub : m + 2 - 2 = m := by omega
+                rw [hsub]; unfold psiMCoordR; simp [hm2, hmod]
               have hni : ¬((m + 2) % 4 = 2 ∨ (m + 2) % 4 = 3) := by omega
               simp only [hni, ↓reduceIte] at ei ⊢
-              rw [hL, hR, hRm]; have : m + 2 - 2 = m := by omega; rw [this] at ei
+              have hsub : m + 2 - 2 = m := by omega
+              rw [hL, hR, hRm]
+              rw [hsub] at ei
               linear_combination ei
             · have e2 := hadj 2 (by omega) (by omega)
               have hL : psiMCoordL m u l (m + 4) = l.get (m + 4) - u * l.get 2 := by
@@ -759,11 +780,13 @@ def psiM {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F) : GraphEndo F
               have hR : psiMCoordR m u r (m + 4) = r.get (m + 4) - u * r.get 2 := by
                 unfold psiMCoordR; simp [hm2, hmod]
               have hLm : psiMCoordL m u l (m + 4 - 2) = l.get (m + 2) - u * l.get 0 := by
-                have : m + 4 - 2 = m + 2 := by omega
-                rw [this]; unfold psiMCoordL; simp [hm2, hmod]
+                have hsub : m + 4 - 2 = m + 2 := by omega
+                rw [hsub]; unfold psiMCoordL; simp [hm2, hmod]
               have hi4 : (m + 4) % 4 = 2 ∨ (m + 4) % 4 = 3 := by omega
               simp only [hi4, show 2 % 4 = 2 by omega, true_or, ↓reduceIte, Nat.sub_self] at ei e2 ⊢
-              rw [hL, hR, hLm]; have : m + 4 - 2 = m + 2 := by omega; rw [this] at ei
+              have hsub : m + 4 - 2 = m + 2 := by omega
+              rw [hL, hR, hLm]
+              rw [hsub] at ei
               linear_combination ei - u * e2
             · have e_shift := hadj (i - m - 2) (by omega) (by omega)
               have hL : psiMCoordL m u l i = l.get i - u * l.get (i - m - 2) := by
@@ -797,38 +820,49 @@ def psiM {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F) : GraphEndo F
       · -- Case `m ≥ 4` and `m % 4 = 0 ∨ m % 4 = 1`
         have hm4 : 4 ≤ m := by omega
         by_cases hi_lt : i < m
-        · have hL : psiMCoordL m u l i = l.get i := by unfold psiMCoordL; split_ifs <;> omega
-          have hR : psiMCoordR m u r i = r.get i := by unfold psiMCoordR; split_ifs <;> omega
-          have hLm : psiMCoordL m u l (i - 2) = l.get (i - 2) := by unfold psiMCoordL; split_ifs <;> omega
-          have hRm : psiMCoordR m u r (i - 2) = r.get (i - 2) := by unfold psiMCoordR; split_ifs <;> omega
+        · have hL : psiMCoordL m u l i = l.get i := by
+            simp only [psiMCoordL, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          have hR : psiMCoordR m u r i = r.get i := by
+            simp only [psiMCoordR, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          have hLm : psiMCoordL m u l (i - 2) = l.get (i - 2) := by
+            simp only [psiMCoordL, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
+          have hRm : psiMCoordR m u r (i - 2) = r.get (i - 2) := by
+            simp only [psiMCoordR, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
           rw [hL, hR, hLm, hRm]; exact ei
         · by_cases hpar : (i - m) % 2 = 1
-          · have hL : psiMCoordL m u l i = l.get i := by unfold psiMCoordL; split_ifs <;> omega
-            have hR : psiMCoordR m u r i = r.get i := by unfold psiMCoordR; split_ifs <;> omega
-            have hLm : psiMCoordL m u l (i - 2) = l.get (i - 2) := by unfold psiMCoordL; split_ifs <;> omega
-            have hRm : psiMCoordR m u r (i - 2) = r.get (i - 2) := by unfold psiMCoordR; split_ifs <;> omega
+          · have hL : psiMCoordL m u l i = l.get i := by
+              simp only [psiMCoordL, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
+            have hR : psiMCoordR m u r i = r.get i := by
+              simp only [psiMCoordR, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
+            have hLm : psiMCoordL m u l (i - 2) = l.get (i - 2) := by
+              simp only [psiMCoordL, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
+            have hRm : psiMCoordR m u r (i - 2) = r.get (i - 2) := by
+              simp only [psiMCoordR, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
             rw [hL, hR, hLm, hRm]; exact ei
           · have hcases : i = m ∨ i = m + 2 ∨ i = m + 4 ∨ i = m + 6 ∨ i ≥ m + 8 := by omega
-            rcases hcases with rfl | rfl | rfl | rfl | hi8
-            · have hL : psiMCoordL m u l m = l.get m + u := by
+            rcases hcases with him | rfl | rfl | rfl | hi8
+            · rw [him] at ei ⊢
+              have hL : psiMCoordL m u l m = l.get m + u := by
                 unfold psiMCoordL; simp [hm2, hmod]
               have hR : psiMCoordR m u r m = r.get m - u := by
                 unfold psiMCoordR; simp [hm2, hmod]
               have hLm : psiMCoordL m u l (m - 2) = l.get (m - 2) := by
-                unfold psiMCoordL; split_ifs <;> omega
+                simp only [psiMCoordL, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
               have hRm : psiMCoordR m u r (m - 2) = r.get (m - 2) := by
-                unfold psiMCoordR; split_ifs <;> omega
+                simp only [psiMCoordR, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
               rw [hL, hR, hLm, hRm]; linear_combination ei
             · have hL : psiMCoordL m u l (m + 2) = l.get (m + 2) := by
-                unfold psiMCoordL; split_ifs <;> omega
+                simp only [psiMCoordL, hm2, hmod, ↓reduceIte]; split_ifs <;> first | rfl | omega
               have hR : psiMCoordR m u r (m + 2) = r.get (m + 2) + u * r.get 0 := by
                 unfold psiMCoordR; simp [hm2, hmod]
               have hLm : psiMCoordL m u l (m + 2 - 2) = l.get m + u := by
-                have : m + 2 - 2 = m := by omega
-                rw [this]; unfold psiMCoordL; simp [hm2, hmod]
+                have hsub : m + 2 - 2 = m := by omega
+                rw [hsub]; unfold psiMCoordL; simp [hm2, hmod]
               have hi2' : (m + 2) % 4 = 2 ∨ (m + 2) % 4 = 3 := by omega
               simp only [hi2', ↓reduceIte] at ei ⊢
-              rw [hL, hR, hLm]; have : m + 2 - 2 = m := by omega; rw [this] at ei
+              have hsub : m + 2 - 2 = m := by omega
+              rw [hL, hR, hLm]
+              rw [hsub] at ei
               linear_combination ei
             · have e2 := hadj 2 (by omega) (by omega)
               have hL : psiMCoordL m u l (m + 4) = l.get (m + 4) + u * l.get 2 := by
@@ -836,11 +870,13 @@ def psiM {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F) : GraphEndo F
               have hR : psiMCoordR m u r (m + 4) = r.get (m + 4) + u * r.get 2 := by
                 unfold psiMCoordR; simp [hm2, hmod]
               have hRm : psiMCoordR m u r (m + 4 - 2) = r.get (m + 2) + u * r.get 0 := by
-                have : m + 4 - 2 = m + 2 := by omega
-                rw [this]; unfold psiMCoordR; simp [hm2, hmod]
+                have hsub : m + 4 - 2 = m + 2 := by omega
+                rw [hsub]; unfold psiMCoordR; simp [hm2, hmod]
               have hni : ¬((m + 4) % 4 = 2 ∨ (m + 4) % 4 = 3) := by omega
               simp only [hni, show 2 % 4 = 2 by omega, true_or, ↓reduceIte, Nat.sub_self] at ei e2 ⊢
-              rw [hL, hR, hRm]; have : m + 4 - 2 = m + 2 := by omega; rw [this] at ei
+              have hsub : m + 4 - 2 = m + 2 := by omega
+              rw [hL, hR, hRm]
+              rw [hsub] at ei
               linear_combination ei + u * e2
             · have e3 := hadj 3 (by omega) (by omega)
               have h12 := l.get_one_eq_two hk
@@ -849,11 +885,13 @@ def psiM {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F) : GraphEndo F
               have hR : psiMCoordR m u r (m + 6) = r.get (m + 6) + u * r.get 3 := by
                 unfold psiMCoordR; simp [hm2, hmod]
               have hLm : psiMCoordL m u l (m + 6 - 2) = l.get (m + 4) + u * l.get 2 := by
-                have : m + 6 - 2 = m + 4 := by omega
-                rw [this]; unfold psiMCoordL; simp [hm2, hmod]
+                have hsub : m + 6 - 2 = m + 4 := by omega
+                rw [hsub]; unfold psiMCoordL; simp [hm2, hmod]
               have hi6' : (m + 6) % 4 = 2 ∨ (m + 6) % 4 = 3 := by omega
               simp only [hi6', show 3 % 4 = 3 by omega, or_true, ↓reduceIte] at ei e3 ⊢
-              rw [hL, hR, hLm]; have : m + 6 - 2 = m + 4 := by omega; rw [this] at ei
+              have hsub : m + 6 - 2 = m + 4 := by omega
+              rw [hL, hR, hLm]
+              rw [hsub] at ei
               linear_combination ei + u * e3 + u * r.get 0 * h12
             · have e_shift := hadj (i - m - 3) (by omega) (by omega)
               have hL : psiMCoordL m u l i = l.get i + u * l.get (i - m - 3) := by
@@ -889,41 +927,61 @@ def psiM {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F) : GraphEndo F
     apply LeftVertex.ext_get
     intro i hik
     induction i using Nat.strong_induction_on with
-    | h i ih =>
+    | ind i ih =>
       have hi := congrArg (fun v => v.get i) h
       rw [mkLeft_get _ _ hik, mkLeft_get _ _ hik] at hi
-      unfold psiMCoordL at hi
-      split_ifs at hi
-      all_goals try exact add_right_cancel hi
-      all_goals try exact hi
-      · have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
-      · have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
-      · have h4 := ih (i - 4) (by omega) (by omega); rw [h4] at hi; linear_combination hi
-      · have h4 := ih (i - 4) (by omega) (by omega); rw [h4] at hi; linear_combination hi
-      · have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
-      · have hsub := ih (i - m - 2) (by omega) (by omega); rw [hsub] at hi; linear_combination hi
-      · have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
-      · have hsub := ih (i - m - 3) (by omega) (by omega); rw [hsub] at hi; linear_combination hi
+      by_cases hm2 : m = 2
+      · simp only [psiMCoordL, hm2, ↓reduceIte] at hi
+        split_ifs at hi
+        · exact add_right_cancel hi
+        · have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
+        · have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
+        · have h4 := ih (i - 4) (by omega) (by omega); rw [h4] at hi; linear_combination hi
+        · have h4 := ih (i - 4) (by omega) (by omega); rw [h4] at hi; linear_combination hi
+        · exact hi
+      · by_cases hmod : m % 4 = 2 ∨ m % 4 = 3
+        · simp only [psiMCoordL, hm2, hmod, ↓reduceIte] at hi
+          split_ifs at hi
+          · exact add_right_cancel hi
+          · have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
+          · have hsub := ih (i - m - 2) (by omega) (by omega); rw [hsub] at hi; linear_combination hi
+          · exact hi
+        · simp only [psiMCoordL, hm2, hmod, ↓reduceIte] at hi
+          split_ifs at hi
+          · exact add_right_cancel hi
+          · have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
+          · have hsub := ih (i - m - 3) (by omega) (by omega); rw [hsub] at hi; linear_combination hi
+          · exact hi
   injR := by
     intro r₁ r₂ h
     apply RightVertex.ext_get
     intro i hik
     induction i using Nat.strong_induction_on with
-    | h i ih =>
+    | ind i ih =>
       have hi := congrArg (fun v => v.get i) h
       rw [mkRight_get _ _ hik, mkRight_get _ _ hik] at hi
-      unfold psiMCoordR at hi
-      split_ifs at hi
-      all_goals try exact sub_left_inj.mp hi
-      all_goals try exact hi
-      · have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
-      · have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
-      · have h4 := ih (i - 4) (by omega) (by omega); rw [h4] at hi; linear_combination hi
-      · have h4 := ih (i - 4) (by omega) (by omega); rw [h4] at hi; linear_combination hi
-      · have hsub := ih (i - m - 2) (by omega) (by omega); rw [hsub] at hi; linear_combination hi
-      · have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
-      · have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
-      · have hsub := ih (i - m - 3) (by omega) (by omega); rw [hsub] at hi; linear_combination hi
+      by_cases hm2 : m = 2
+      · simp only [psiMCoordR, hm2, ↓reduceIte] at hi
+        split_ifs at hi
+        · exact sub_left_inj.mp hi
+        · have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
+        · have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
+        · have h4 := ih (i - 4) (by omega) (by omega); rw [h4] at hi; linear_combination hi
+        · have h4 := ih (i - 4) (by omega) (by omega); rw [h4] at hi; linear_combination hi
+        · exact hi
+      · by_cases hmod : m % 4 = 2 ∨ m % 4 = 3
+        · simp only [psiMCoordR, hm2, hmod, ↓reduceIte] at hi
+          split_ifs at hi
+          · exact sub_left_inj.mp hi
+          · have hsub := ih (i - m - 2) (by omega) (by omega); rw [hsub] at hi; linear_combination hi
+          · exact hi
+        · simp only [psiMCoordR, hm2, hmod, ↓reduceIte] at hi
+          split_ifs at hi
+          · exact sub_left_inj.mp hi
+          · have h0 := ih 0 (by omega) (by omega); rw [h0] at hi; linear_combination hi
+          · have h2 := ih 2 (by omega) (by omega); rw [h2] at hi; linear_combination hi
+          · have hsub := ih (i - m - 3) (by omega) (by omega); rw [hsub] at hi; linear_combination hi
+          · exact hi
 
 /-- **Edge-Transitivity of `Λ_{k, F}` over Every Field `F`**:
 Given any adjacent pair `[a] ~ ⟨b⟩` in `Λ_{k, F}` (`k ≥ 2`), there exists an injective
@@ -948,11 +1006,7 @@ theorem exists_endo_to_origin {k : ℕ} (hk : 2 ≤ k) {a : LeftVertex F k} {b :
     unfold tauRCoordR
     simp only [↓reduceIte]
     rw [mkRight_get _ _ (Nat.zero_le k)]
-    unfold tauLCoordR
-    simp only [show (0 : ℕ) ≠ 2 by omega, show (0 : ℕ) ≠ 4 by omega, show (0 : ℕ) ≠ 5 by omega,
-      show ¬(0 ≥ 6 ∧ 0 % 4 = 0) by omega, show ¬(0 ≥ 6 ∧ 0 % 4 = 1) by omega,
-      show ¬(0 ≥ 6 ∧ 0 % 4 = 2) by omega, ↓reduceIte]
-    ring
+    simp [tauLCoordR]
   -- Step 2: by induction on `t`, clear coordinates `0, 2, 3, ..., t` of `a'` (and `b'` follows by `Adj`)
   have hclear : ∀ t, 1 ≤ t → t ≤ k →
       ∃ ψ : GraphEndo F k,
@@ -974,13 +1028,11 @@ theorem exists_endo_to_origin {k : ℕ} (hk : 2 ≤ k) {a : LeftVertex F k} {b :
         · simp only [GraphEndo.comp, Function.comp_apply, step, psiM]
           rw [mkLeft_get _ _ (Nat.zero_le k)]
           unfold psiMCoordL
-          split_ifs <;> try omega
-          all_goals exact hψ0L
+          split_ifs <;> first | exact hψ0L | contradiction | omega
         · simp only [GraphEndo.comp, Function.comp_apply, step, psiM]
           rw [mkRight_get _ _ (Nat.zero_le k)]
           unfold psiMCoordR
-          split_ifs <;> try omega
-          all_goals exact hψ0R
+          split_ifs <;> first | exact hψ0R | contradiction | omega
         · intro i hi2 hit
           simp only [GraphEndo.comp, Function.comp_apply, step, psiM]
           rw [mkLeft_get _ _ (by omega)]
@@ -994,8 +1046,10 @@ theorem exists_endo_to_origin {k : ℕ} (hk : 2 ≤ k) {a : LeftVertex F k} {b :
               · simp [hm2, hmod, a']
           · have hlt : i ≤ t := by omega
             have hzero := hψ i hi2 hlt
-            split_ifs <;> try omega
-            all_goals exact hzero
+            by_cases hm2 : t + 1 = 2
+            · omega
+            · simp only [hm2, ↓reduceIte]
+              split_ifs <;> first | exact hzero | contradiction | omega
   obtain ⟨ψ, hψ0L, hψ0R, hψL⟩ := hclear k (by omega) le_rfl
   refine ⟨ψ.comp φ₀, ?_, ?_⟩
   · have hL : (ψ.comp φ₀).mapL a = zeroL k := by
@@ -1024,7 +1078,7 @@ theorem exists_endo_to_origin {k : ℕ} (hk : 2 ≤ k) {a : LeftVertex F k} {b :
           exact hψL 2 (by omega) hk
         · exact hψL i (by omega) hik
     rw [hL] at hadj'
-    exact right_unique_of_adj hk hadj' (adj_zero k) (by simpa [zeroR_get] using hψ0R)
+    exact right_unique_of_adj hk hadj' (adj_zero k) (by simpa [GraphEndo.comp, zeroR_get] using hψ0R)
 
 /-! ### Continuant Matrices `P_ω(t)` and the Matrix Proof of the XCT Walk Formula -/
 
@@ -1167,7 +1221,7 @@ lemma prodM_leading_and_deg (ω : List F) (hpos : ∀ c ∈ ω, c ≠ 0) :
   induction ω with
   | nil =>
     refine ⟨by simp [prodM], ?_, ?_, ?_, ?_⟩
-    · intro d hd; simp [prodM, coeff_one, Nat.ne_of_gt hd]
+    · intro d hd; simp only [List.length_nil] at hd; simp [prodM, coeff_one, show d ≠ 0 by omega]
     · intro d _; simp [prodM]
     · intro d _; simp [prodM]
     · intro h; exact absurd rfl h
@@ -1290,7 +1344,7 @@ lemma xct_l1_eq_l2 (ω : List F) (heven : Even ω.length) :
   have hm1 : (prodM ω 0 0 * prodM ω 1 1).coeff 2 =
       (prodM ω 0 0).coeff 2 + (prodM ω 1 1).coeff 2 := by
     rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a b => (prodM ω 0 0).coeff a * (prodM ω 1 1).coeff b)]
-    simp [Finset.sum_range_succ, hc0.1, hc0.2, h00_1, h11_1]
+    simp [Finset.sum_range_succ, hc0.1, hc0.2, h00_1, h11_1]; ring
   have hm2 : (prodM ω 0 1 * prodM ω 1 0).coeff 2 =
       (prodM ω 0 1).coeff 1 * (prodM ω 1 0).coeff 1 := by
     rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a b => (prodM ω 0 1).coeff a * (prodM ω 1 0).coeff b)]
@@ -1312,14 +1366,16 @@ def xctRight (k : ℕ) (ω : List F) : RightVertex F k :=
 lemma xctLeft_nil (k : ℕ) : xctLeft (F := F) k [] ⟨0, rfl⟩ = zeroL k := by
   apply LeftVertex.ext_get
   intro i hik
-  rw [zeroL_get, xctLeft, mkLeft_get _ _ hik]
+  dsimp only [xctLeft]
+  rw [zeroL_get, mkLeft_get _ _ hik]
   unfold xctLeftCoord nabla delta
   split_ifs <;> simp [prodM, coeff_one]
 
 lemma xctRight_nil (k : ℕ) : xctRight (F := F) k [] = zeroR k := by
   apply RightVertex.ext_get
   intro i hik
-  rw [zeroR_get, xctRight, mkRight_get _ _ hik]
+  dsimp only [xctRight]
+  rw [zeroR_get, mkRight_get _ _ hik]
   unfold xctRightCoord nabla delta
   split_ifs <;> simp [prodM, coeff_one]
 
@@ -1327,7 +1383,8 @@ lemma xctRight_nil (k : ℕ) : xctRight (F := F) k [] = zeroR k := by
 lemma xct_adj_same (k : ℕ) (ω : List F) (heven : Even ω.length) :
     Adj (xctLeft k ω heven) (xctRight k ω) := by
   intro i hi2 hik
-  rw [xctLeft, xctRight, mkLeft_get _ _ hik, mkRight_get _ _ hik,
+  dsimp only [xctLeft, xctRight]
+  rw [mkLeft_get _ _ hik, mkRight_get _ _ hik,
       mkLeft_get _ _ (by omega), mkRight_get _ _ (by omega),
       mkLeft_get _ _ (by omega), mkRight_get _ _ (by omega)]
   have hres : i % 4 = 0 ∨ i % 4 = 1 ∨ i % 4 = 2 ∨ i % 4 = 3 := by omega
@@ -1335,24 +1392,25 @@ lemma xct_adj_same (k : ℕ) (ω : List F) (heven : Even ω.length) :
   · simp only [hr, show ¬(0 = 2 ∨ 0 = 3) by omega, ↓reduceIte, xctLeftCoord, xctRightCoord,
       show i ≠ 0 by omega, show i ≠ 1 by omega, show (0 : ℕ) % 4 = 0 by omega,
       show (0 : ℕ) / 4 = 0 by omega, show i - 2 ≠ 0 by omega, show i - 2 ≠ 1 by omega,
-      show (i - 2) % 4 = 2 by omega, show ¬((2 : ℕ) = 0) by omega, show ¬((2 : ℕ) = 1) by omega]
+      show (i - 2) % 4 = 2 by omega, show (2 : ℕ) ≠ 0 by omega, show (2 : ℕ) ≠ 1 by omega]
     have hdiv : 2 * ((i - 2) / 4) + 2 = 2 * (i / 4) := by omega
     rw [hdiv]; ring
   · simp only [hr, show ¬(1 = 2 ∨ 1 = 3) by omega, ↓reduceIte, xctLeftCoord, xctRightCoord,
       show i ≠ 0 by omega, show i ≠ 1 by omega, show (0 : ℕ) % 4 = 0 by omega,
       show (0 : ℕ) / 4 = 0 by omega, show i - 2 ≠ 0 by omega, show i - 2 ≠ 1 by omega,
-      show (i - 2) % 4 = 3 by omega, show ¬((3 : ℕ) = 0) by omega, show ¬((3 : ℕ) = 1) by omega,
-      show ¬((3 : ℕ) = 2) by omega]
+      show (i - 2) % 4 = 3 by omega, show (1 : ℕ) ≠ 0 by omega,
+      show (3 : ℕ) ≠ 0 by omega, show (3 : ℕ) ≠ 1 by omega, show (3 : ℕ) ≠ 2 by omega]
     have hdiv : 2 * ((i - 2) / 4) + 3 = 2 * (i / 4) + 1 := by omega
     rw [hdiv]; ring
   · simp only [hr, true_or, ↓reduceIte, xctLeftCoord, xctRightCoord,
-      show i ≠ 0 by omega, show i ≠ 1 by omega, show (0 : ℕ) = 0 from rfl,
-      show (i - 2) % 4 = 0 by omega]
+      show i ≠ 0 by omega, show i ≠ 1 by omega,
+      show (i - 2) % 4 = 0 by omega, show (2 : ℕ) ≠ 0 by omega, show (2 : ℕ) ≠ 1 by omega]
     have hdiv : (i - 2) / 4 = i / 4 := by omega
     rw [hdiv]; ring
   · simp only [hr, or_true, ↓reduceIte, xctLeftCoord, xctRightCoord,
-      show i ≠ 0 by omega, show i ≠ 1 by omega, show (0 : ℕ) = 0 from rfl,
-      show (i - 2) % 4 = 1 by omega]
+      show i ≠ 0 by omega, show i ≠ 1 by omega,
+      show (i - 2) % 4 = 1 by omega, show (1 : ℕ) ≠ 0 by omega,
+      show (3 : ℕ) ≠ 0 by omega, show (3 : ℕ) ≠ 1 by omega, show (3 : ℕ) ≠ 2 by omega]
     have hdiv : (i - 2) / 4 = i / 4 := by omega
     rw [hdiv]; ring
 
@@ -1373,7 +1431,8 @@ lemma xct_adj_step (k : ℕ) (ω : List F) (heven : Even ω.length) (a b : F) :
   have hy' : delta (ω ++ [a, b]) 1 = b + delta ω 1 := by
     have := hD1 0; simp [hD0'] at this; exact this
   intro i hi2 hik
-  rw [xctLeft, xctRight, mkLeft_get _ _ hik, mkRight_get _ _ hik,
+  dsimp only [xctLeft, xctRight]
+  rw [mkLeft_get _ _ hik, mkRight_get _ _ hik,
       mkLeft_get _ _ (by omega), mkRight_get _ _ (by omega),
       mkLeft_get _ _ (by omega), mkRight_get _ _ (by omega)]
   have hres : i % 4 = 0 ∨ i % 4 = 1 ∨ i % 4 = 2 ∨ i % 4 = 3 := by omega
@@ -1381,26 +1440,28 @@ lemma xct_adj_step (k : ℕ) (ω : List F) (heven : Even ω.length) (a b : F) :
   · simp only [hr, show ¬(0 = 2 ∨ 0 = 3) by omega, ↓reduceIte, xctLeftCoord, xctRightCoord,
       show i ≠ 0 by omega, show i ≠ 1 by omega, show (0 : ℕ) % 4 = 0 by omega,
       show (0 : ℕ) / 4 = 0 by omega, show i - 2 ≠ 0 by omega, show i - 2 ≠ 1 by omega,
-      show (i - 2) % 4 = 2 by omega, show ¬((2 : ℕ) = 0) by omega, show ¬((2 : ℕ) = 1) by omega]
+      show (i - 2) % 4 = 2 by omega, show (2 : ℕ) ≠ 0 by omega, show (2 : ℕ) ≠ 1 by omega]
     have hdiv : 2 * ((i - 2) / 4) + 2 = 2 * (i / 4) := by omega
     rw [hdiv, hN1 (i / 4), hx']; ring
   · simp only [hr, show ¬(1 = 2 ∨ 1 = 3) by omega, ↓reduceIte, xctLeftCoord, xctRightCoord,
       show i ≠ 0 by omega, show i ≠ 1 by omega, show (0 : ℕ) % 4 = 0 by omega,
       show (0 : ℕ) / 4 = 0 by omega, show i - 2 ≠ 0 by omega, show i - 2 ≠ 1 by omega,
-      show (i - 2) % 4 = 3 by omega, show ¬((3 : ℕ) = 0) by omega, show ¬((3 : ℕ) = 1) by omega,
-      show ¬((3 : ℕ) = 2) by omega]
+      show (i - 2) % 4 = 3 by omega, show (1 : ℕ) ≠ 0 by omega,
+      show (3 : ℕ) ≠ 0 by omega, show (3 : ℕ) ≠ 1 by omega, show (3 : ℕ) ≠ 2 by omega]
     have hdiv : 2 * ((i - 2) / 4) + 3 = 2 * (i / 4) + 1 := by omega
     rw [hdiv, hD2 (i / 4), hx']; ring
   · simp only [hr, true_or, ↓reduceIte, xctLeftCoord, xctRightCoord,
-      show i ≠ 0 by omega, show i ≠ 1 by omega, show (0 : ℕ) = 0 from rfl,
-      show (i - 2) % 4 = 0 by omega]
+      show i ≠ 0 by omega, show i ≠ 1 by omega,
+      show (i - 2) % 4 = 0 by omega, show (2 : ℕ) ≠ 0 by omega, show (2 : ℕ) ≠ 1 by omega]
     have hdiv : (i - 2) / 4 = i / 4 := by omega
     rw [hdiv, hN2 (i / 4), hy']; ring
   · simp only [hr, or_true, ↓reduceIte, xctLeftCoord, xctRightCoord,
-      show i ≠ 0 by omega, show i ≠ 1 by omega, show (0 : ℕ) = 0 from rfl,
-      show (i - 2) % 4 = 1 by omega]
+      show i ≠ 0 by omega, show i ≠ 1 by omega,
+      show (i - 2) % 4 = 1 by omega, show (1 : ℕ) ≠ 0 by omega,
+      show (3 : ℕ) ≠ 0 by omega, show (3 : ℕ) ≠ 1 by omega, show (3 : ℕ) ≠ 2 by omega]
     have hdiv : (i - 2) / 4 = i / 4 := by omega
-    rw [hdiv, hD1 (i / 4 + 1), hy']; ring
+    rw [hdiv, show 2 * (i / 4) + 3 = 2 * (i / 4 + 1) + 1 by omega, hD1 (i / 4 + 1),
+        show 2 * (i / 4 + 1) = 2 * (i / 4) + 2 by omega, hy']; ring
 
 /-- **Matrix-Recurrence Proof of the XCT Walk Formula**:
 If a backtrackless circuit `(L, R)` of length `2s` in `Λ_{k, F}` (`k ≥ 2`) starts at
@@ -1409,7 +1470,7 @@ If a backtrackless circuit `(L, R)` of length `2s` in `Λ_{k, F}` (`k ≥ 2`) st
 theorem xct_walk_formula {k s : ℕ} (hk : 2 ≤ k) (C : BacktracklessCircuit F k s)
     (hL0 : C.L ⟨0, by have := C.hs; omega⟩ = zeroL k)
     (hR0 : C.R ⟨0, by have := C.hs; omega⟩ = zeroR k) :
-    ∃ ω : List F, ω.length = 2 * s ∧ (∀ c ∈ ω, c ≠ 0) ∧
+    ∃ (ω : List F) (hlen : ω.length = 2 * s), (∀ c ∈ ω, c ≠ 0) ∧
       xctLeft k ω ⟨s, by omega⟩ = zeroL k ∧ xctRight k ω = zeroR k := by
   have hs := C.hs
   let nextIdx (j : ℕ) : Fin s := ⟨(j + 1) % s, Nat.mod_lt _ (by omega)⟩
@@ -1432,7 +1493,7 @@ theorem xct_walk_formula {k s : ℕ} (hk : 2 ≤ k) (C : BacktracklessCircuit F 
     rw [hidx]
     exact right_unique_of_adj hk (by rw [← hidx]; exact C.adj_RL (curIdx j)) (C.adj_LR (nextIdx j))
       (sub_eq_zero.mp h0).symm
-  let prefixWord : ℕ → List F
+  let rec prefixWord : ℕ → List F
     | 0 => []
     | j + 1 => prefixWord j ++ [stepA j, stepB j]
   have hlen : ∀ j, (prefixWord j).length = 2 * j := by
@@ -1473,14 +1534,16 @@ theorem xct_walk_formula {k s : ℕ} (hk : 2 ≤ k) (C : BacktracklessCircuit F 
       have hD0' : delta (prefixWord (j + 1)) 0 = 1 := by
         simp [delta, (prodM_even_coeff_zero (prefixWord (j + 1)) hheven').2]
       have hL0_eq : (xctLeft k (prefixWord (j + 1)) hheven').get 0 = (C.L (curIdx (j + 1))).get 0 := by
-        rw [xctLeft, mkLeft_get _ _ (Nat.zero_le k)]
+        dsimp only [xctLeft]
+        rw [mkLeft_get _ _ (Nat.zero_le k)]
         simp only [xctLeftCoord, show (0 : ℕ) % 4 = 0 by omega, show (0 : ℕ) / 4 = 0 by omega,
           ↓reduceIte]
         have hN1 := (nabla_delta_append_two (prefixWord j) (stepA j) (stepB j)).1 0
         simp only [mul_zero, zero_add, hN0, mul_one] at hN1
         have hprev : nabla (prefixWord j) 1 = (C.L (curIdx j)).get 0 := by
           have := congrArg (fun v => v.get 0) ihL
-          rw [xctLeft, mkLeft_get _ _ (Nat.zero_le k)] at this
+          dsimp only [xctLeft] at this
+          rw [mkLeft_get _ _ (Nat.zero_le k)] at this
           simpa [xctLeftCoord] using this
         have hnext_eq : nextIdx j = curIdx (j + 1) := by ext; simp [nextIdx, curIdx]
         change nabla (prefixWord j ++ [stepA j, stepB j]) 1 = _
@@ -1493,7 +1556,8 @@ theorem xct_walk_formula {k s : ℕ} (hk : 2 ≤ k) (C : BacktracklessCircuit F 
         rw [← hL_eq]; exact xct_adj_same k (prefixWord (j + 1)) hheven'
       have hadjR2 : Adj (C.L (curIdx (j + 1))) (C.R (curIdx (j + 1))) := C.adj_LR (curIdx (j + 1))
       have hR0_eq : (xctRight k (prefixWord (j + 1))).get 0 = (C.R (curIdx (j + 1))).get 0 := by
-        rw [xctRight, mkRight_get _ _ (Nat.zero_le k)]
+        dsimp only [xctRight]
+        rw [mkRight_get _ _ (Nat.zero_le k)]
         simp only [xctRightCoord, ↓reduceIte]
         have hD1 := (nabla_delta_append_two (prefixWord j) (stepA j) (stepB j)).2.2.2 0
         simp only [mul_zero, zero_add] at hD1
@@ -1501,7 +1565,8 @@ theorem xct_walk_formula {k s : ℕ} (hk : 2 ≤ k) (C : BacktracklessCircuit F 
         rw [hD0_eq, mul_one] at hD1
         have hprev : delta (prefixWord j) 1 = (C.R (curIdx j)).get 0 := by
           have := congrArg (fun v => v.get 0) ihR
-          rw [xctRight, mkRight_get _ _ (Nat.zero_le k)] at this
+          dsimp only [xctRight] at this
+          rw [mkRight_get _ _ (Nat.zero_le k)] at this
           simpa [xctRightCoord] using this
         have hnext_eq : nextIdx j = curIdx (j + 1) := by ext; simp [nextIdx, curIdx]
         change delta (prefixWord j ++ [stepA j, stepB j]) 1 = _
@@ -1511,7 +1576,8 @@ theorem xct_walk_formula {k s : ℕ} (hk : 2 ≤ k) (C : BacktracklessCircuit F 
       exact ⟨hL_eq, right_unique_of_adj hk hadjR1 hadjR2 hR0_eq⟩
   obtain ⟨hLs, hRs⟩ := hmatch s
   have hcs : curIdx s = ⟨0, by omega⟩ := by ext; simp [curIdx]
-  rw [hcs, hL0, hR0] at hLs hRs
+  rw [hcs, hL0] at hLs
+  rw [hcs, hR0] at hRs
   exact ⟨prefixWord s, hlen s, hne s, hLs, hRs⟩
 
 /-! ### 5-Line Self-Contained Proof of the Girth Lower Bound `g(Λ_{k, F}) ≥ g_k` -/
@@ -1531,37 +1597,42 @@ theorem girth_lower_bound {k s : ℕ} (hk : 2 ≤ k) (C : BacktracklessCircuit F
   -- Extract vanishing of `∇_m`, `Δ_m` from `xctLeft = [0]` and `xctRight = ⟨0⟩`
   have hy0 : delta ω 1 = 0 := by
     have := congrArg (fun v => v.get 0) hR_end
-    rw [xctRight, mkRight_get _ _ (Nat.zero_le k), zeroR_get] at this
+    dsimp only [xctRight] at this
+    rw [mkRight_get _ _ (Nat.zero_le k), zeroR_get] at this
     simpa [xctRightCoord] using this
   have hN_odd : ∀ j, 4 * j ≤ k → nabla ω (2 * j + 1) = 0 := by
     intro j hj
     have := congrArg (fun v => v.get (4 * j)) hL_end
-    rw [xctLeft, mkLeft_get _ _ hj, zeroL_get] at this
+    dsimp only [xctLeft] at this
+    rw [mkLeft_get _ _ hj, zeroL_get] at this
     simpa [xctLeftCoord, show (4 * j) % 4 = 0 by omega, show (4 * j) / 4 = j by omega] using this
   have hD_even : ∀ j, 4 * j + 1 ≤ k → delta ω (2 * j + 2) = 0 := by
     intro j hj
     have := congrArg (fun v => v.get (4 * j + 1)) hL_end
-    rw [xctLeft, mkLeft_get _ _ hj, zeroL_get] at this
+    dsimp only [xctLeft] at this
+    rw [mkLeft_get _ _ hj, zeroL_get] at this
     simpa [xctLeftCoord, show (4 * j + 1) % 4 = 1 by omega, show (4 * j + 1) / 4 = j by omega] using this
   have hN_even : ∀ j, 4 * j + 2 ≤ k → nabla ω (2 * j + 2) = 0 := by
     intro j hj
     have := congrArg (fun v => v.get (4 * j + 2)) hL_end
-    rw [xctLeft, mkLeft_get _ _ hj, zeroL_get] at this
+    dsimp only [xctLeft] at this
+    rw [mkLeft_get _ _ hj, zeroL_get] at this
     simp only [xctLeftCoord, show (4 * j + 2) % 4 = 2 by omega, show (4 * j + 2) / 4 = j by omega,
-      hy0, zero_mul, zero_sub, ↓reduceIte, show ¬((2 : ℕ) = 0) by omega,
-      show ¬((2 : ℕ) = 1) by omega] at this
+      hy0, zero_mul, zero_sub, ↓reduceIte, show (2 : ℕ) ≠ 0 by omega,
+      show (2 : ℕ) ≠ 1 by omega] at this
     exact neg_eq_zero.mp this
   have hD_odd : ∀ j, 4 * j + 3 ≤ k → delta ω (2 * j + 3) = 0 := by
     intro j hj
     have := congrArg (fun v => v.get (4 * j + 3)) hL_end
-    rw [xctLeft, mkLeft_get _ _ hj, zeroL_get] at this
+    dsimp only [xctLeft] at this
+    rw [mkLeft_get _ _ hj, zeroL_get] at this
     simp only [xctLeftCoord, show (4 * j + 3) % 4 = 3 by omega, show (4 * j + 3) / 4 = j by omega,
-      hy0, zero_mul, zero_sub, ↓reduceIte, show ¬((3 : ℕ) = 0) by omega,
-      show ¬((3 : ℕ) = 1) by omega, show ¬((3 : ℕ) = 2) by omega] at this
+      hy0, zero_mul, zero_sub, ↓reduceIte, show (3 : ℕ) ≠ 0 by omega,
+      show (3 : ℕ) ≠ 1 by omega, show (3 : ℕ) ≠ 2 by omega] at this
     exact neg_eq_zero.mp this
   -- Write `P_ω(t) = [[1 + A₁, B], [C, 1 + D₁]]`; show `coeff (2*s)` of `A₁ * D₁ - B * C` is `0` when `2*s < g_k`!
   by_contra hlt
-  push_neg at hlt
+  push Not at hlt
   let A₁ : F[X] := prodM ω 0 0 - 1
   let D₁ : F[X] := prodM ω 1 1 - 1
   let B : F[X] := prodM ω 0 1
@@ -1574,22 +1645,26 @@ theorem girth_lower_bound {k s : ℕ} (hk : 2 ≤ k) (C : BacktracklessCircuit F
     · subst hd0; simp [A₁, hc0.1]
     · by_cases hodd : d % 2 = 1
       · obtain ⟨j, rfl⟩ : ∃ j, d = 2 * j + 1 := ⟨d / 2, by omega⟩
-        simp [A₁, hpar.1 j]
+        simp only [A₁, coeff_sub, coeff_one, show 2 * j + 1 ≠ 0 by omega, ↓reduceIte, sub_zero]
+        exact hpar.1 j
       · obtain ⟨j, rfl⟩ : ∃ j, d = 2 * j + 2 := ⟨d / 2 - 1, by omega⟩
         have h4 : 4 * j + 2 ≤ k := by omega
-        have := hN_even j h4
-        simpa [A₁, nabla, show (2 * j + 2) % 2 = 0 by omega, show (2 * j + 2 : ℕ) ≠ 0 by omega] using this
+        have hne_val := hN_even j h4
+        simp only [A₁, coeff_sub, coeff_one, show 2 * j + 2 ≠ 0 by omega, ↓reduceIte, sub_zero]
+        simpa [nabla, show (2 * j + 2) % 2 = 0 by omega] using hne_val
   have hD1_zero : ∀ d < 2 * ((k - 1) / 4) + 4, D₁.coeff d = 0 := by
     intro d hd
     by_cases hd0 : d = 0
     · subst hd0; simp [D₁, hc0.2]
     · by_cases hodd : d % 2 = 1
       · obtain ⟨j, rfl⟩ : ∃ j, d = 2 * j + 1 := ⟨d / 2, by omega⟩
-        simp [D₁, hpar.2.2.2 j]
+        simp only [D₁, coeff_sub, coeff_one, show 2 * j + 1 ≠ 0 by omega, ↓reduceIte, sub_zero]
+        exact hpar.2.2.2 j
       · obtain ⟨j, rfl⟩ : ∃ j, d = 2 * j + 2 := ⟨d / 2 - 1, by omega⟩
         have h4 : 4 * j + 1 ≤ k := by omega
-        have := hD_even j h4
-        simpa [D₁, delta, show (2 * j + 2) % 2 = 0 by omega, show (2 * j + 2 : ℕ) ≠ 0 by omega] using this
+        have hde_val := hD_even j h4
+        simp only [D₁, coeff_sub, coeff_one, show 2 * j + 2 ≠ 0 by omega, ↓reduceIte, sub_zero]
+        simpa [delta, show (2 * j + 2) % 2 = 0 by omega] using hde_val
   have hB_zero : ∀ d < 2 * (k / 4) + 3, B.coeff d = 0 := by
     intro d hd
     by_cases hodd : d % 2 = 0
@@ -1643,13 +1718,11 @@ theorem girth_lower_bound {k s : ℕ} (hk : 2 ≤ k) (C : BacktracklessCircuit F
   simp only [coeff_sub, coeff_add, coeff_zero, hAD, hBC, add_zero, sub_zero] at hcoeff
   have hlead := prodM_leading_and_deg ω hne
   have hA1_2s : A₁.coeff (2 * s) = ω.prod := by
-    have h2s_ne : 2 * s ≠ 0 := by omega
-    simp only [A₁, coeff_sub, coeff_one, if_neg h2s_ne, sub_zero, ← hlen]
-    exact hlead.1
+    simp only [A₁, coeff_sub, coeff_one, show 2 * s ≠ 0 by omega, ↓reduceIte, sub_zero]
+    rw [← hlen]; exact hlead.1
   have hD1_2s : D₁.coeff (2 * s) = 0 := by
-    have h2s_ne : 2 * s ≠ 0 := by omega
     have hwnil : ω ≠ [] := by intro h; rw [h] at hlen; simp at hlen; omega
-    simp only [D₁, coeff_sub, coeff_one, if_neg h2s_ne, sub_zero]
+    simp only [D₁, coeff_sub, coeff_one, show 2 * s ≠ 0 by omega, ↓reduceIte, sub_zero]
     exact hlead.2.2.2.2 hwnil (2 * s) (by omega)
   rw [hA1_2s, hD1_2s, add_zero] at hcoeff
   have hprod_ne : ω.prod ≠ 0 := List.prod_ne_zero (fun h => hne 0 h rfl)
@@ -1673,7 +1746,8 @@ theorem circuit_of_P_congr_one {n : ℕ} (hn : 3 ≤ n) (ω : List F)
   have hpref_len : ∀ j ≤ n, (pref j).length = 2 * j := by
     intro j hj; simp [pref, hlen]; omega
   have hpref_even : ∀ j ≤ n, Even (pref j).length := fun j hj => ⟨j, by rw [hpref_len j hj]; omega⟩
-  have hpref_step : ∀ j < n, pref (j + 1) = pref j ++ [ω.get ⟨2 * j, by omega⟩, ω.get ⟨2 * j + 1, by omega⟩] := by
+  have hpref_step : ∀ (j : ℕ) (hj : j < n),
+      pref (j + 1) = pref j ++ [ω.get ⟨2 * j, by rw [hlen]; omega⟩, ω.get ⟨2 * j + 1, by rw [hlen]; omega⟩] := by
     intro j hj
     apply List.ext_getElem
     · simp [pref, hlen]; omega
@@ -1691,7 +1765,8 @@ theorem circuit_of_P_congr_one {n : ℕ} (hn : 3 ≤ n) (ω : List F)
   have hEndL : xctLeft k ω (by rw [hlen]; exact ⟨n, by omega⟩) = zeroL k := by
     apply LeftVertex.ext_get
     intro i hik
-    rw [zeroL_get, xctLeft, mkLeft_get _ _ hik]
+    dsimp only [xctLeft]
+    rw [zeroL_get, mkLeft_get _ _ hik]
     unfold xctLeftCoord nabla delta
     have hD1 : (prodM ω 1 0).coeff 1 = 0 := h10 1 (by omega)
     have hres : i % 4 = 0 ∨ i % 4 = 1 ∨ i % 4 = 2 ∨ i % 4 = 3 := by omega
@@ -1710,7 +1785,8 @@ theorem circuit_of_P_congr_one {n : ℕ} (hn : 3 ≤ n) (ω : List F)
     have hadj_end : Adj (zeroL k) (xctRight k ω) := by
       rw [← hEndL]; exact xct_adj_same k ω (by rw [hlen]; exact ⟨n, by omega⟩)
     have h0 : (xctRight k ω).get 0 = 0 := by
-      rw [xctRight, mkRight_get _ _ (Nat.zero_le k)]
+      dsimp only [xctRight]
+      rw [mkRight_get _ _ (Nat.zero_le k)]
       simp only [xctRightCoord, ↓reduceIte, delta, show (1 : ℕ) % 2 = 1 by omega,
         show (1 : ℕ) ≠ 0 by omega]
       exact h10 1 (by omega)
@@ -1722,18 +1798,18 @@ theorem circuit_of_P_congr_one {n : ℕ} (hn : 3 ≤ n) (ω : List F)
     adj_LR := fun j => xct_adj_same k (pref j.1) (hpref_even j.1 (Nat.le_of_lt j.2))
     adj_RL := fun j => by
       by_cases hlast : j.1 + 1 = n
-      · have hmod : (j.1 + 1) % n = 0 := by rw [hlast, Nat.mod_self]
-        have hL_eq : xctLeft k (pref ((j.1 + 1) % n)) (hpref_even _ (Nat.le_of_lt (Nat.mod_lt _ (by omega)))) =
+      · have hL_eq : xctLeft k (pref ((j.1 + 1) % n)) (hpref_even _ (Nat.le_of_lt (Nat.mod_lt _ (by omega)))) =
             xctLeft k (pref (j.1 + 1)) (hpref_even (j.1 + 1) (by omega)) := by
-          simp only [hmod, pref, mul_zero, List.take_zero, hlast, hpref_n]
+          simp only [hlast, Nat.mod_self, hpref_n]
+          simp only [pref, mul_zero, List.take_zero]
           rw [xctLeft_nil, hEndL]
         rw [hL_eq]
         have := xct_adj_step k (pref j.1) (hpref_even j.1 (Nat.le_of_lt j.2))
-          (ω.get ⟨2 * j.1, by omega⟩) (ω.get ⟨2 * j.1 + 1, by omega⟩)
+          (ω.get ⟨2 * j.1, by rw [hlen]; omega⟩) (ω.get ⟨2 * j.1 + 1, by rw [hlen]; omega⟩)
         simpa [hpref_step j.1 j.2] using this
       · have hmod : (j.1 + 1) % n = j.1 + 1 := Nat.mod_eq_of_lt (by omega)
         have := xct_adj_step k (pref j.1) (hpref_even j.1 (Nat.le_of_lt j.2))
-          (ω.get ⟨2 * j.1, by omega⟩) (ω.get ⟨2 * j.1 + 1, by omega⟩)
+          (ω.get ⟨2 * j.1, by rw [hlen]; omega⟩) (ω.get ⟨2 * j.1 + 1, by rw [hlen]; omega⟩)
         simpa [hmod, hpref_step j.1 j.2] using this
     ne_L := fun j hEq => by
       have h0 := congrArg (fun v => v.get 0) hEq
@@ -1741,46 +1817,48 @@ theorem circuit_of_P_congr_one {n : ℕ} (hn : 3 ≤ n) (ω : List F)
           (hpref_even _ (Nat.le_of_lt (Nat.mod_lt _ (by omega))))).get 0 =
           (xctLeft k (pref (j.1 + 1)) (hpref_even (j.1 + 1) (by omega))).get 0 := by
         by_cases hlast : j.1 + 1 = n
-        · have hmod : (j.1 + 1) % n = 0 := by rw [hlast, Nat.mod_self]
-          simp only [hmod, pref, mul_zero, List.take_zero, hlast, hpref_n]
+        · simp only [hlast, Nat.mod_self, hpref_n]
+          simp only [pref, mul_zero, List.take_zero]
           rw [xctLeft_nil, hEndL]
         · have hmod : (j.1 + 1) % n = j.1 + 1 := Nat.mod_eq_of_lt (by omega)
           simp only [hmod]
       rw [hL_next] at h0
-      rw [xctLeft, xctLeft, mkLeft_get _ _ (Nat.zero_le k), mkLeft_get _ _ (Nat.zero_le k)] at h0
+      dsimp only [xctLeft] at h0
+      rw [mkLeft_get _ _ (Nat.zero_le k), mkLeft_get _ _ (Nat.zero_le k)] at h0
       simp only [xctLeftCoord, show (0 : ℕ) % 4 = 0 by omega, show (0 : ℕ) / 4 = 0 by omega,
         ↓reduceIte] at h0
       rw [hpref_step j.1 j.2] at h0
-      have hN1 := (nabla_delta_append_two (pref j.1) (ω.get ⟨2 * j.1, by omega⟩)
-        (ω.get ⟨2 * j.1 + 1, by omega⟩)).1 0
+      have hN1 := (nabla_delta_append_two (pref j.1) (ω.get ⟨2 * j.1, by rw [hlen]; omega⟩)
+        (ω.get ⟨2 * j.1 + 1, by rw [hlen]; omega⟩)).1 0
       have hN0 : nabla (pref j.1) 0 = 1 := by
         simp [nabla, (prodM_even_coeff_zero (pref j.1) (hpref_even j.1 (Nat.le_of_lt j.2))).1]
       simp only [mul_zero, zero_add, hN0, mul_one] at hN1
       rw [hN1] at h0
-      have hcz : ω.get ⟨2 * j.1, by omega⟩ = 0 := by linear_combination -h0
+      have hcz : ω.get ⟨2 * j.1, by rw [hlen]; omega⟩ = 0 := by linear_combination -h0
       exact hne _ (List.get_mem _ _) hcz
     ne_R := fun j hEq => by
       have h0 := congrArg (fun v => v.get 0) hEq
       have hR_next : (xctRight k (pref ((j.1 + 1) % n))).get 0 =
           (xctRight k (pref (j.1 + 1))).get 0 := by
         by_cases hlast : j.1 + 1 = n
-        · have hmod : (j.1 + 1) % n = 0 := by rw [hlast, Nat.mod_self]
-          simp only [hmod, pref, mul_zero, List.take_zero, hlast, hpref_n]
+        · simp only [hlast, Nat.mod_self, hpref_n]
+          simp only [pref, mul_zero, List.take_zero]
           rw [xctRight_nil, hEndR]
         · have hmod : (j.1 + 1) % n = j.1 + 1 := Nat.mod_eq_of_lt (by omega)
           simp only [hmod]
       rw [hR_next] at h0
-      rw [xctRight, xctRight, mkRight_get _ _ (Nat.zero_le k), mkRight_get _ _ (Nat.zero_le k)] at h0
+      dsimp only [xctRight] at h0
+      rw [mkRight_get _ _ (Nat.zero_le k), mkRight_get _ _ (Nat.zero_le k)] at h0
       simp only [xctRightCoord, ↓reduceIte] at h0
       rw [hpref_step j.1 j.2] at h0
-      have hD1 := (nabla_delta_append_two (pref j.1) (ω.get ⟨2 * j.1, by omega⟩)
-        (ω.get ⟨2 * j.1 + 1, by omega⟩)).2.2.2 0
-      have hD0' : delta (pref j.1 ++ [ω.get ⟨2 * j.1, by omega⟩, ω.get ⟨2 * j.1 + 1, by omega⟩]) 0 = 1 := by
+      have hD1 := (nabla_delta_append_two (pref j.1) (ω.get ⟨2 * j.1, by rw [hlen]; omega⟩)
+        (ω.get ⟨2 * j.1 + 1, by rw [hlen]; omega⟩)).2.2.2 0
+      have hD0' : delta (pref j.1 ++ [ω.get ⟨2 * j.1, by rw [hlen]; omega⟩, ω.get ⟨2 * j.1 + 1, by rw [hlen]; omega⟩]) 0 = 1 := by
         rw [← hpref_step j.1 j.2]
         simp [delta, (prodM_even_coeff_zero (pref (j.1 + 1)) (hpref_even (j.1 + 1) (by omega))).2]
       simp only [mul_zero, zero_add, hD0', mul_one] at hD1
       rw [hD1] at h0
-      have hcz : ω.get ⟨2 * j.1 + 1, by omega⟩ = 0 := by linear_combination -h0
+      have hcz : ω.get ⟨2 * j.1 + 1, by rw [hlen]; omega⟩ = 0 := by linear_combination -h0
       exact hne _ (List.get_mem _ _) hcz
   }⟩
 

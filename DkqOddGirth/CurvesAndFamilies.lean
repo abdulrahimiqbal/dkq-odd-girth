@@ -29,9 +29,9 @@ This module completes **Theorem 3 (Breakthrough B)**:
      `C4_circuits_q25`, `C4_circuits_q29`), closing ALL `q ≡ 1 (mod 4)` with `11 ≤ q < 37`!
 -/
 
-namespace DkqOddGirth
-
 noncomputable section
+
+namespace DkqOddGirth
 
 open Polynomial Matrix Finset
 
