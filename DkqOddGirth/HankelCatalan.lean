@@ -1462,8 +1462,18 @@ theorem binomial_hankel_det_ne_zero {F : Type*} [Field F]
           exact ⟨i, Finset.mem_insert_of_mem hi, hid⟩
     obtain ⟨i, hi, hid⟩ := hdvd_prod (Finset.range k) (fun i => (N - 1 + r + i).factorial * i.factorial) hdvd
     have hi' := Finset.mem_range.mp hi
-    rw [hp.dvd_mul, Nat.Prime.dvd_factorial hp, Nat.Prime.dvd_factorial hp] at hid
-    omega
+    have hdvd_fac : ∀ n, p ∣ n.factorial → p ≤ n := by
+      intro n; induction n with
+      | zero => intro h; exact absurd h hp.not_dvd_one
+      | succ n ih =>
+        rw [Nat.factorial_succ, hp.dvd_mul]
+        rintro (h | h)
+        · exact Nat.le_of_dvd (Nat.succ_pos n) h
+        · exact Nat.le_succ_of_le (ih h)
+    rw [hp.dvd_mul] at hid
+    rcases hid with h1 | h2
+    · have := hdvd_fac _ h1; omega
+    · have := hdvd_fac _ h2; omega
 
 end BinomialHankel
 

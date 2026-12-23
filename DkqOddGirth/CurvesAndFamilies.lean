@@ -210,9 +210,16 @@ noncomputable def C4_valid_sol (u v : F)
     htr := by
       have hfactor : (u ^ 2 - 2 * u - 1) * (u ^ 2 + 2 * u - 1) = u ^ 4 - 6 * u ^ 2 + 1 := by ring
       have ht2_eq : t ^ 2 = u * s1 := by
-        simp only [t, s1, ← div_eq_mul_inv]
-        field_simp [hden]
-        linear_combination hcurve
+        apply mul_right_cancel₀ (pow_ne_zero 2 hden)
+        have hs1d : s1 * (u ^ 2 - 2 * u - 1) = -(u ^ 2 + 2 * u - 1) := by
+          simp only [s1, mul_assoc, inv_mul_cancel₀ hden, mul_one]
+        calc t ^ 2 * (u ^ 2 - 2 * u - 1) ^ 2
+            = (t * (u ^ 2 - 2 * u - 1)) ^ 2 := by ring
+          _ = v ^ 2 := by simp only [t, mul_assoc, inv_mul_cancel₀ hden, mul_one]
+          _ = -u * (u ^ 4 - 6 * u ^ 2 + 1) := hcurve
+          _ = u * (-(u ^ 2 + 2 * u - 1) * (u ^ 2 - 2 * u - 1)) := by ring
+          _ = u * s1 * (u ^ 2 - 2 * u - 1) ^ 2 := by
+              linear_combination -u * (u ^ 2 - 2 * u - 1) * hs1d
       have heq4 : s1 ^ 2 - r0 ^ 2 * s2 = 0 := by
         simp only [r0, s2]; field_simp [ht_ne0]; ring
       have heq2 : (s2 + 2 * s1 * s2 + 2 * s1 + s1 ^ 2 * s2) -
@@ -441,27 +448,40 @@ theorem C4_valid_point_exists_mod4_eq3 {F : Type*} [Field F] [Fintype F] [Decida
         exact (mul_eq_zero.mp this).elim id id)
     have hid : 1 + -(u ^ 2 + 2 * u - 1) * (u ^ 2 - 2 * u - 1)⁻¹ =
         (-4 * u) * (u ^ 2 - 2 * u - 1)⁻¹ := by
-      simp only [← div_eq_mul_inv]; field_simp [hden]; ring
+      apply mul_right_cancel₀ hden
+      have hinv : (u ^ 2 - 2 * u - 1)⁻¹ * (u ^ 2 - 2 * u - 1) = 1 := inv_mul_cancel₀ hden
+      linear_combination (-(u ^ 2 + 2 * u - 1) + 4 * u) * hinv
     rw [hid]
     exact mul_ne_zero (mul_ne_zero (neg_ne_zero.mpr h4F) hu0) (inv_ne_zero hden)
   have hs2_neg1 : 1 + (v * (u ^ 2 - 2 * u - 1)⁻¹) ^ 2 ≠ 0 := by
     have hid : 1 + (v * (u ^ 2 - 2 * u - 1)⁻¹) ^ 2 =
         (-(u + 1) * (u ^ 2 + 1)) * (u ^ 2 - 2 * u - 1)⁻¹ := by
-      simp only [← div_eq_mul_inv]
-      field_simp [hden]
-      linear_combination hcurve
+      apply mul_right_cancel₀ (pow_ne_zero 2 hden)
+      have hinv : (u ^ 2 - 2 * u - 1)⁻¹ * (u ^ 2 - 2 * u - 1) = 1 := inv_mul_cancel₀ hden
+      have hinv2 : ((u ^ 2 - 2 * u - 1)⁻¹) ^ 2 * (u ^ 2 - 2 * u - 1) ^ 2 = 1 := by
+        calc _ = ((u ^ 2 - 2 * u - 1)⁻¹ * (u ^ 2 - 2 * u - 1)) ^ 2 := by ring
+          _ = 1 := by rw [hinv, one_pow]
+      linear_combination v ^ 2 * hinv2 + (u + 1) * (u ^ 2 + 1) * (u ^ 2 - 2 * u - 1) * hinv + hcurve
     rw [hid]
     exact mul_ne_zero (mul_ne_zero (neg_ne_zero.mpr hu_ne_neg1) hu2p1) (inv_ne_zero hden)
   set r0 : F := (-(u ^ 2 + 2 * u - 1) * (u ^ 2 - 2 * u - 1)⁻¹) * (v * (u ^ 2 - 2 * u - 1)⁻¹)⁻¹
   have hr0_sq_ne1 : 1 - r0 ^ 2 ≠ 0 := by
+    have hr0_simp : r0 = -(u ^ 2 + 2 * u - 1) * v⁻¹ := by
+      simp only [r0, mul_inv, inv_inv]
+      have hinv : (u ^ 2 - 2 * u - 1)⁻¹ * (u ^ 2 - 2 * u - 1) = 1 := inv_mul_cancel₀ hden
+      linear_combination -(u ^ 2 + 2 * u - 1) * v⁻¹ * hinv
     have hid : 1 - r0 ^ 2 = ((u - 1) * (u ^ 2 + 1)) * (u * (u ^ 2 - 2 * u - 1))⁻¹ := by
-      simp only [r0, ← div_eq_mul_inv]
-      have hne_t : v / (u ^ 2 - 2 * u - 1) ≠ 0 := div_ne_zero hv0 hden
-      field_simp [hu0, hden, hv0, hne_t]
-      have hfac : u ^ 4 - 6 * u ^ 2 + 1 = (u ^ 2 - 2 * u - 1) * (u ^ 2 + 2 * u - 1) := by ring
-      have hv2 : v ^ 2 = -u * (u ^ 2 - 2 * u - 1) * (u ^ 2 + 2 * u - 1) := by
-        rw [hcurve, hfac]; ring
-      rw [hv2]; ring
+      rw [hr0_simp]
+      apply mul_right_cancel₀ (mul_ne_zero (pow_ne_zero 2 hv0) (mul_ne_zero hu0 hden))
+      have hinv_v : (v⁻¹) ^ 2 * v ^ 2 = 1 := by
+        calc _ = (v⁻¹ * v) ^ 2 := by ring
+          _ = 1 := by rw [inv_mul_cancel₀ hv0, one_pow]
+      have hinv_ud : (u * (u ^ 2 - 2 * u - 1))⁻¹ * (u * (u ^ 2 - 2 * u - 1)) = 1 :=
+        inv_mul_cancel₀ (mul_ne_zero hu0 hden)
+      linear_combination (u * (u ^ 2 - 2 * u - 1)) * hcurve -
+        (u ^ 2 + 2 * u - 1) ^ 2 * (u * (u ^ 2 - 2 * u - 1)) * hinv_v -
+        (u - 1) * (u ^ 2 + 1) * v ^ 2 * hinv_ud -
+        ((u - 1) * (u ^ 2 + 1)) * hcurve
     rw [hid]
     exact mul_ne_zero (mul_ne_zero hu_ne1 hu2p1) (inv_ne_zero (mul_ne_zero hu0 hden))
   have hr0_1 : 1 + r0 ≠ 0 := fun h0 => hr0_sq_ne1 (by
@@ -501,10 +521,15 @@ theorem C4_circuits_q13 {r : ℕ} (hr : 1 ≤ r) (t : ℕ) :
     let N2 := 13 ^ t * (4 * 13 ^ r + 1)
     Nonempty (BacktracklessCircuit (ZMod 13) (2 * N1 - 4) N1) ∧
     Nonempty (BacktracklessCircuit (ZMod 13) (2 * N2 - 4) N2) := by
+  have hi1 : ((2 : ZMod 13) ^ 2 - 2 * 2 - 1)⁻¹ = (12 : ZMod 13) :=
+    inv_eq_of_mul_eq_one_right (by decide)
+  have hi2 : ((1 : ZMod 13) * 12)⁻¹ = (12 : ZMod 13) :=
+    inv_eq_of_mul_eq_one_right (by decide)
   exact C4_gives_dual_circuits (F := ZMod 13) (p := 13) (by decide) (by decide)
     (2 : ZMod 13) (1 : ZMod 13)
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hr t
+    (by rw [hi1]; decide) (by rw [hi1]; decide)
+    (by rw [hi1, hi2]; decide) (by rw [hi1, hi2]; decide) hr t
 
 /-- Certified dual circuits over `𝔽₁₇` (`q = 17`), witness `(u, v) = (3, 1)` on `C̃₄(𝔽₁₇)`. -/
 theorem C4_circuits_q17 {r : ℕ} (hr : 1 ≤ r) (t : ℕ) :
@@ -512,10 +537,15 @@ theorem C4_circuits_q17 {r : ℕ} (hr : 1 ≤ r) (t : ℕ) :
     let N2 := 17 ^ t * (4 * 17 ^ r + 1)
     Nonempty (BacktracklessCircuit (ZMod 17) (2 * N1 - 4) N1) ∧
     Nonempty (BacktracklessCircuit (ZMod 17) (2 * N2 - 4) N2) := by
+  have hi1 : ((3 : ZMod 17) ^ 2 - 2 * 3 - 1)⁻¹ = (9 : ZMod 17) :=
+    inv_eq_of_mul_eq_one_right (by decide)
+  have hi2 : ((1 : ZMod 17) * 9)⁻¹ = (2 : ZMod 17) :=
+    inv_eq_of_mul_eq_one_right (by decide)
   exact C4_gives_dual_circuits (F := ZMod 17) (p := 17) (by decide) (by decide)
     (3 : ZMod 17) (1 : ZMod 17)
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hr t
+    (by rw [hi1]; decide) (by rw [hi1]; decide)
+    (by rw [hi1, hi2]; decide) (by rw [hi1, hi2]; decide) hr t
 
 /-- Certified dual circuits over `𝔽₂₉` (`q = 29`), witness `(u, v) = (4, 9)` on `C̃₄(𝔽₂₉)`. -/
 theorem C4_circuits_q29 {r : ℕ} (hr : 1 ≤ r) (t : ℕ) :
@@ -523,10 +553,15 @@ theorem C4_circuits_q29 {r : ℕ} (hr : 1 ≤ r) (t : ℕ) :
     let N2 := 29 ^ t * (4 * 29 ^ r + 1)
     Nonempty (BacktracklessCircuit (ZMod 29) (2 * N1 - 4) N1) ∧
     Nonempty (BacktracklessCircuit (ZMod 29) (2 * N2 - 4) N2) := by
+  have hi1 : ((4 : ZMod 29) ^ 2 - 2 * 4 - 1)⁻¹ = (25 : ZMod 29) :=
+    inv_eq_of_mul_eq_one_right (by decide)
+  have hi2 : ((9 : ZMod 29) * 25)⁻¹ = (4 : ZMod 29) :=
+    inv_eq_of_mul_eq_one_right (by decide)
   exact C4_gives_dual_circuits (F := ZMod 29) (p := 29) (by decide) (by decide)
     (4 : ZMod 29) (9 : ZMod 29)
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hr t
+    (by rw [hi1]; decide) (by rw [hi1]; decide)
+    (by rw [hi1, hi2]; decide) (by rw [hi1, hi2]; decide) hr t
 
 /-- Helper: in any finite field `F` of cardinality `25` and characteristic `5`, `2` is a square! -/
 lemma exists_sqrt_two_of_card_25 {F : Type*} [Field F] [Fintype F] [DecidableEq F]
