@@ -45,7 +45,7 @@ lemma map_hankelDet {S : Type*} [CommRing S] (φ : R →+* S) (h : ℕ → R) (r
     φ (hankelDet h r k) = hankelDet (fun j => φ (h j)) r k := by
   unfold hankelDet hankelMat
   rw [RingHom.map_det]
-  congr 1; ext i j; simp
+  rfl
 
 /-- Scaling a sequence by a constant `c` multiplies `H_k^{(r)}` by `c^k`. -/
 lemma hankelDet_smul (c : R) (h : ℕ → R) (r k : ℕ) :
@@ -75,7 +75,7 @@ lemma det_antiId (R : Type*) [CommRing R] :
         ext i j
         simp only [Matrix.submatrix_apply, antiId, Matrix.of_apply, Fin.succAbove_last,
           Fin.val_castSucc, Fin.val_succ]
-        split_ifs <;> omega
+        split_ifs <;> first | rfl | omega
       rw [hval, hsub, ih, mul_one, Fin.val_last, ← pow_add]
       congr 1
       have htri : n + n * (n - 1) / 2 = (n + 1) * n / 2 := by
@@ -108,10 +108,11 @@ def upperToeplitz (f : ℕ → R) (k : ℕ) : Matrix (Fin k) (Fin k) R :=
 
 lemma det_lowerToeplitzOne (g : ℕ → R) (k : ℕ) :
     (lowerToeplitzOne g k).det = 1 := by
-  have hlt : (lowerToeplitzOne g k).BlockTriangular id := by
+  have hlt : (lowerToeplitzOne g k).IsLowerTriangular := by
     intro i j hij
+    have hij' : i < j := by simpa using hij
     simp only [lowerToeplitzOne, Matrix.of_apply]
-    rw [if_neg (ne_of_lt hij), if_neg (not_lt.mpr (le_of_lt hij))]
+    rw [if_neg (ne_of_lt hij'), if_neg (not_lt.mpr (le_of_lt hij'))]
   rw [Matrix.det_of_lowerTriangular _ hlt]
   apply Finset.prod_eq_one
   intro i _
@@ -119,10 +120,10 @@ lemma det_lowerToeplitzOne (g : ℕ → R) (k : ℕ) :
 
 lemma det_upperToeplitz (f : ℕ → R) (k : ℕ) :
     (upperToeplitz f k).det = f 0 ^ k := by
-  have hut : (upperToeplitz f k).BlockTriangular OrderDual.toDual := by
+  have hut : (upperToeplitz f k).BlockTriangular id := by
     intro i j hij
-    simp only [upperToeplitz, Matrix.of_apply]
     have hlt : j < i := hij
+    simp only [upperToeplitz, Matrix.of_apply]
     rw [if_neg (not_le.mpr hlt)]
   rw [Matrix.det_of_upperTriangular hut]
   simp [upperToeplitz]
@@ -148,13 +149,20 @@ theorem hankelDet_shift_one {f g : ℕ → R}
         rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
         simp only [↓reduceIte, one_mul]
         congr 1
-        rw [← Finset.sum_filter]
-        apply Finset.sum_congr
-        · ext x; simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, and_true, true_and]
-          exact ⟨fun h => ⟨ne_of_lt h, h⟩, fun ⟨_, h⟩ => h⟩
-        · intro x hx
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
-          rw [if_neg (ne_of_gt hx), if_pos hx]
+        have h1 : ∑ x ∈ Finset.univ.erase i,
+            (if i = x then (1 : R) else if x < i then g (i.1 - 1 - x.1) else 0) * f (1 + x.1 + j.1) =
+            ∑ x ∈ (Finset.univ.erase i).filter (fun x : Fin k => x < i),
+              g (i.1 - 1 - x.1) * f (1 + x.1 + j.1) := by
+          rw [Finset.sum_filter]
+          apply Finset.sum_congr rfl
+          intro x hx
+          have hne : i ≠ x := (Finset.mem_erase.mp hx).1.symm
+          rw [if_neg hne]
+          split_ifs <;> simp
+        rw [h1]
+        apply Finset.sum_congr _ (fun _ _ => rfl)
+        ext x; simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, and_true, true_and]
+        exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨ne_of_lt h, h⟩⟩
       rw [hsplit]
       congr 1
       apply Finset.sum_bij (fun x _ => i.1 - 1 - x.1)
@@ -196,7 +204,7 @@ theorem hankelDet_shift_one {f g : ℕ → R}
         (∑ a ∈ Finset.range i.1, g a * f (i.1 + j.1 - a)) +
         ∑ b ∈ Finset.range (j.1 + 1), g (i.1 + b) * f (j.1 - b) := by
       rw [show 1 + i.1 + j.1 = i.1 + (j.1 + 1) by omega, Finset.sum_range_add]
-      congr 1
+      refine congrArg₂ (· + ·) ?_ ?_
       · apply Finset.sum_congr rfl; intro a _; congr 2; omega
       · apply Finset.sum_congr rfl; intro b _; congr 2; omega
     rw [hsplit_range] at hc
@@ -234,13 +242,20 @@ theorem hankelDet_shift_zero {f g : ℕ → R}
         have hf : ∑ x ∈ Finset.univ.erase i,
             (if i = x then (1 : R) else if x < i then g (i.1 - 1 - x.1) else 0) * f x.1 =
             ∑ x ∈ Finset.univ.filter (fun x : Fin (k + 1) => x < i), g (i.1 - 1 - x.1) * f x.1 := by
-          rw [← Finset.sum_filter]
-          apply Finset.sum_congr
-          · ext x; simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, and_true, true_and]
-            exact ⟨fun h => ⟨ne_of_lt h, h⟩, fun ⟨_, h⟩ => h⟩
-          · intro x hx
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
-            rw [if_neg (ne_of_gt hx), if_pos hx]
+          have h1 : ∑ x ∈ Finset.univ.erase i,
+              (if i = x then (1 : R) else if x < i then g (i.1 - 1 - x.1) else 0) * f x.1 =
+              ∑ x ∈ (Finset.univ.erase i).filter (fun x : Fin (k + 1) => x < i),
+                g (i.1 - 1 - x.1) * f x.1 := by
+            rw [Finset.sum_filter]
+            apply Finset.sum_congr rfl
+            intro x hx
+            have hne : i ≠ x := (Finset.mem_erase.mp hx).1.symm
+            rw [if_neg hne]
+            split_ifs <;> simp
+          rw [h1]
+          apply Finset.sum_congr _ (fun _ _ => rfl)
+          ext x; simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, and_true, true_and]
+          exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨ne_of_lt h, h⟩⟩
         rw [hf]
         apply Finset.sum_bij (fun x _ => i.1 - 1 - x.1)
         · intro x hx; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
@@ -256,6 +271,7 @@ theorem hankelDet_shift_zero {f g : ℕ → R}
         · intro x hx
           simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
           congr 2; omega
+      simp only [Fin.val_zero]
       rw [hLHS]
       have hi_pos : 1 ≤ i.1 := Nat.pos_of_ne_zero (fun h => hi (Fin.ext h))
       exact hconv i.1 hi_pos
@@ -276,14 +292,23 @@ theorem hankelDet_shift_zero {f g : ℕ → R}
             f (x.1 + (j.1 + 1)) =
           ∑ x ∈ Finset.univ.filter (fun x : Fin (k + 1) => x < i.succ),
             g (i.1 - x.1) * f (x.1 + j.1 + 1) := by
-        rw [← Finset.sum_filter]
-        apply Finset.sum_congr
-        · ext x; simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, and_true, true_and]
-          exact ⟨fun h => ⟨ne_of_lt h, h⟩, fun ⟨_, h⟩ => h⟩
-        · intro x hx
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
-          rw [if_neg (ne_of_gt hx), if_pos hx]
-          congr 2 <;> omega
+        have h1 : ∑ x ∈ Finset.univ.erase i.succ,
+            (if i.succ = x then (1 : R) else if x < i.succ then g (i.1 + 1 - 1 - x.1) else 0) *
+              f (x.1 + (j.1 + 1)) =
+            ∑ x ∈ (Finset.univ.erase i.succ).filter (fun x : Fin (k + 1) => x < i.succ),
+              g (i.1 - x.1) * f (x.1 + j.1 + 1) := by
+          rw [Finset.sum_filter]
+          apply Finset.sum_congr rfl
+          intro x hx
+          have hne : i.succ ≠ x := (Finset.mem_erase.mp hx).1.symm
+          rw [if_neg hne]
+          split_ifs
+          · congr 2 <;> omega
+          · simp
+        rw [h1]
+        apply Finset.sum_congr _ (fun _ _ => rfl)
+        ext x; simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, and_true, true_and]
+        exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨ne_of_lt h, h⟩⟩
       rw [hf]
       apply Finset.sum_bij (fun x _ => i.1 - x.1)
       · intro x hx; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
@@ -336,7 +361,7 @@ theorem hankelDet_shift_zero {f g : ℕ → R}
   have hdetM1 : M.det = hankelDet f 0 (k + 1) := by
     simp only [M, Matrix.det_mul, det_lowerToeplitzOne, one_mul, hankelDet]
   rw [hdetM1, hsub, Matrix.det_neg, Fintype.card_fin, Matrix.det_mul, det_upperToeplitz] at hdetM
-  unfold hankelDet
+  unfold hankelDet at hdetM ⊢
   rw [hdetM, pow_succ]; ring
 
 /-! ### Formal Power-Series Division `P(w) / Q(w)` Over Any Commutative Ring -/
@@ -355,7 +380,7 @@ lemma seriesDivUnit_conv (P Q : R[X]) (hQ0 : Q.coeff 0 = 1) (j : ℕ) :
     rw [Finset.sum_range_succ', hQ0, one_mul, Nat.sub_zero, seriesDivUnit]
     have hcongr : ∑ x ∈ Finset.range (j' + 1), Q.coeff (x + 1) * seriesDivUnit P Q (j' + 1 - (x + 1)) =
         ∑ x ∈ Finset.range (j' + 1), Q.coeff (x + 1) * seriesDivUnit P Q (j' - x) := by
-      apply Finset.sum_congr rfl; intro x _; congr 2
+      apply Finset.sum_congr rfl; intro x _; congr 2; omega
     rw [hcongr]; ring
 
 /-- Ring-hom functoriality of `seriesDivUnit`. -/
@@ -403,15 +428,16 @@ lemma cauchy_conv_assoc (a b c : ℕ → R) (n : ℕ) :
   apply Finset.sum_bij (fun p _ => ⟨p.1 + p.2, p.1⟩)
   · intro p hp; simp only [Finset.mem_sigma, Finset.mem_range] at hp ⊢; omega
   · intro p₁ _ p₂ _ hEq
-    cases p₁; cases p₂
+    rcases p₁ with ⟨a₁, b₁⟩; rcases p₂ with ⟨a₂, b₂⟩
     simp only [Sigma.mk.inj_iff, heq_eq_eq] at hEq
-    rcases hEq with ⟨h1, h2⟩
-    exact Sigma.ext h2 (heq_of_eq (by omega))
+    rcases hEq with ⟨h1, rfl⟩
+    exact Sigma.ext rfl (heq_of_eq (by omega))
   · intro q hq
+    rcases q with ⟨k, i⟩
     simp only [Finset.mem_sigma, Finset.mem_range] at hq
-    refine ⟨⟨q.2, q.1 - q.2⟩, ?_, ?_⟩
+    refine ⟨⟨i, k - i⟩, ?_, ?_⟩
     · simp only [Finset.mem_sigma, Finset.mem_range]; omega
-    · simp only [Sigma.mk.inj_iff, heq_eq_eq]; exact ⟨by omega, rfl⟩
+    · simp only [show i + (k - i) = k by omega]
   · intro p hp
     simp only [Finset.mem_sigma, Finset.mem_range] at hp
     have h1 : p.1 + p.2 - p.1 = p.2 := by omega
@@ -432,10 +458,17 @@ def expandEvenOdd (ε : ℕ) (p : F[X]) : F[X] :=
 def revPoly (d : ℕ) (p : F[X]) : F[X] :=
   ∑ i ∈ Finset.range (d + 1), C (p.coeff i) * X ^ (d - i)
 
+private lemma coeff_finset_sum' {S : Type*} [Semiring S] {ι : Type*} (s : Finset ι) (f : ι → S[X]) (k : ℕ) :
+    (∑ i ∈ s, f i).coeff k = ∑ i ∈ s, (f i).coeff k := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp
+  | insert a s ha ih => simp [Finset.sum_insert ha, coeff_add, ih]
+
 lemma revPoly_coeff (d : ℕ) (p : F[X]) (j : ℕ) :
     (revPoly d p).coeff j = if j ≤ d then p.coeff (d - j) else 0 := by
   unfold revPoly
-  rw [finset_sum_coeff]
+  rw [coeff_finset_sum']
   by_cases hj : j ≤ d
   · rw [if_pos hj, Finset.sum_eq_single (d - j)]
     · simp [coeff_C_mul, show d - (d - j) = j by omega]
@@ -454,8 +487,9 @@ lemma expandEvenOdd_coeff (ε : ℕ) (hε : ε ≤ 1) (p : F[X]) (k : ℕ) :
       if k ≥ ε ∧ (k - ε) % 2 = 0 then p.coeff ((k - ε) / 2) else 0 := by
   unfold expandEvenOdd
   rw [mul_comm, coeff_mul_X_pow']
-  split_ifs with hk
-  · have hcomp : ∀ (q : F[X]) (m : ℕ),
+  by_cases hk : ε ≤ k
+  · rw [if_pos hk]
+    have hcomp : ∀ (q : F[X]) (m : ℕ),
         (q.comp (X ^ 2)).coeff m = if m % 2 = 0 then q.coeff (m / 2) else 0 := by
       intro q
       induction q using Polynomial.induction_on' with
@@ -464,20 +498,17 @@ lemma expandEvenOdd_coeff (ε : ℕ) (hε : ε ≤ 1) (p : F[X]) (k : ℕ) :
         split_ifs <;> simp
       | monomial d a =>
         intro m
-        rw [Polynomial.monomial_comp, coeff_C_mul, ← pow_mul, coeff_X_pow, coeff_monomial]
+        rw [Polynomial.monomial_comp, coeff_C_mul, ← pow_mul, coeff_X_pow, Polynomial.coeff_monomial]
         by_cases hm : m % 2 = 0
-        · rw [if_pos hm]
-          by_cases hdm : m / 2 = d
-          · rw [if_pos (by omega), if_pos hdm.symm, mul_one]
-          · rw [if_neg (by omega), if_neg (fun h => hdm h.symm), mul_zero]
-        · rw [if_neg hm, if_neg (by omega), mul_zero]
+        · by_cases hdm : m / 2 = d
+          · simp [hm, show m = 2 * d by omega, show d = m / 2 by omega]
+          · simp [hm, show m ≠ 2 * d by omega, show d ≠ m / 2 by omega]
+        · simp [hm, show m ≠ 2 * d by omega]
     rw [hcomp p (k - ε)]
-    split_ifs with hpar h2
-    · rfl
-    · exact absurd ⟨hk, hpar⟩ h2
-    · exact absurd h2.2 hpar
-    · rfl
-  · rw [if_neg (fun h => hk h.1)]
+    by_cases hpar : (k - ε) % 2 = 0
+    · simp [hk, hpar]
+    · simp [hk, hpar]
+  · rw [if_neg hk, if_neg (fun h => hk h.1)]
 
 /-- Formal series `h_j` of `P(w) / Q(w)` over a field `F` when `Q.coeff 0 ≠ 0`. -/
 noncomputable def seriesDivField (P Q : F[X]) : ℕ → F :=
@@ -507,6 +538,7 @@ lemma seriesDivField_eq_unit {P Q : F[X]} (hQ0 : Q.coeff 0 = 1) :
   simp [seriesDivField, hQ0]
 
 /-- **Core Unified Stieltjes–Hankel Induction (`stieltjes_hankel_general`)**. -/
+set_option maxHeartbeats 600000 in
 theorem stieltjes_hankel_general :
     ∀ (n : ℕ), 1 ≤ n →
     ∀ (Au Bu : F[X]),
@@ -534,13 +566,13 @@ theorem stieltjes_hankel_general :
       have hQ0 : (revPoly 0 Bu).coeff 0 = Bu.coeff 0 := by simp [revPoly_coeff]
       have hP0 : (revPoly 0 Au).coeff 0 = Au.coeff 0 := by simp [revPoly_coeff]
       have hconv0 := seriesDivField_conv (P := revPoly 0 Au) (Q := revPoly 0 Bu) (by rw [hQ0]; exact hlcB) 0
-      simp only [Finset.sum_range_one, Nat.sub_zero, hQ0, hP0] at hconv0
+      simp only [Nat.zero_add, Finset.sum_range_one, Nat.sub_zero, hQ0, hP0] at hconv0
       have ha0_ne : Au.coeff 0 ≠ 0 := by
         intro ha0; rw [ha0] at hconv0
         exact hh0 ((mul_eq_zero.mp hconv0).resolve_left hlcB)
       let β1 := Au.coeff 0 * (Bu.coeff 0)⁻¹
       have hβ1_ne : β1 ≠ 0 := mul_ne_zero ha0_ne (inv_ne_zero hlcB)
-      refine ⟨[β1], rfl, fun b hb => by simpa using hb.symm ▸ hβ1_ne, ?_, ?_⟩
+      refine ⟨[β1], rfl, fun b hb => by rw [List.mem_singleton.mp hb]; exact hβ1_ne, ?_, ?_⟩
       · ext k
         rw [expandEvenOdd_coeff 1 (by omega), prodM_cons, prodM_nil, mul_one]
         simp only [matM, Matrix.of_apply, Matrix.cons_val_zero, coeff_C_mul]
@@ -551,10 +583,10 @@ theorem stieltjes_hankel_general :
           | zero =>
             simp only [show (1 : ℕ) ≥ 1 by omega, Nat.sub_self, show (0 : ℕ) % 2 = 0 by omega,
               and_self, ↓reduceIte, Nat.zero_div, coeff_C_mul, coeff_X, mul_one, β1]
-            field_simp [hlcB]
+            have hB0_ne : Bu.coeff 0 ≠ 0 := hlcB
+            rw [mul_comm (Bu.coeff 0), mul_assoc, inv_mul_cancel₀ hB0_ne, mul_one]
           | succ k'' =>
-            have hX : (C β1 * X).coeff (k'' + 2) = 0 := by simp [coeff_C_mul, coeff_X]
-            rw [hX, mul_zero]
+            rw [coeff_C_mul, coeff_X, if_neg (by omega), mul_zero, mul_zero]
             split_ifs with hc
             · exact hdegA _ (by omega)
             · rfl
@@ -574,7 +606,7 @@ theorem stieltjes_hankel_general :
       have hP0 : (revPoly m Au).coeff 0 = Au.coeff m := by simp [revPoly_coeff]
       have hQ0_ne : (revPoly degB Bu).coeff 0 ≠ 0 := by rw [hQ0]; exact hlcB
       have hconv0 := seriesDivField_conv (P := revPoly m Au) (Q := revPoly degB Bu) hQ0_ne 0
-      simp only [Finset.sum_range_one, Nat.sub_zero, hQ0, hP0] at hconv0
+      simp only [Nat.zero_add, Finset.sum_range_one, Nat.sub_zero, hQ0, hP0] at hconv0
       let β1 : F := h 0
       have hβ1_ne : β1 ≠ 0 := hh0
       let Ru : F[X] :=
@@ -622,8 +654,8 @@ theorem stieltjes_hankel_general :
             have hm_pos : 1 ≤ m := by omega
             simp only [Ru, hpar, ↓reduceIte]
             by_cases hj : j' ≤ m - 1
-            · rw [if_pos (by omega), if_pos (by omega), if_pos hj, coeff_sub, coeff_C_mul]
-              congr 2 <;> omega
+            · rw [if_pos (by omega), if_pos (by omega), if_pos hj, coeff_sub, coeff_C_mul,
+                  show m - (j' + 1) = m - 1 - j' by omega, show degB - (j' + 1) = m - 1 - j' by omega]
             · rw [if_neg (by omega), if_neg (by omega), if_neg hj]; ring
           · have hdegB_eq : degB = m - 1 := by omega
             have hm_pos : 1 ≤ m := by omega
@@ -634,7 +666,6 @@ theorem stieltjes_hankel_general :
                 rw [if_pos (by omega), if_neg (by omega), if_pos le_rfl,
                     show m - (m - 1 + 1) = 0 by omega, show m - 1 - (m - 1) = 0 by omega,
                     coeff_sub, mul_assoc, coeff_C_mul, mul_comm X, coeff_mul_X_zero]
-                ring
               · rw [if_pos (by omega), if_pos (by omega), if_pos hj, coeff_sub, mul_assoc,
                     coeff_C_mul, mul_comm X, show m - 1 - j' = (degB - (j' + 1)) + 1 by omega,
                     coeff_mul_X, show m - (j' + 1) = degB - (j' + 1) + 1 by omega]
@@ -660,7 +691,7 @@ theorem stieltjes_hankel_general :
         linear_combination hc + hrev_j
       have hRlc_eq : Ru.coeff (m - 1) = Bu.coeff degB * f 0 := by
         have hc0 := hf_conv 0
-        simp only [Finset.sum_range_one, Nat.sub_zero, hQ0, revPoly_coeff, Nat.zero_le,
+        simp only [Nat.zero_add, Finset.sum_range_one, Nat.sub_zero, hQ0, revPoly_coeff, Nat.zero_le,
           ↓reduceIte] at hc0
         exact hc0.symm
       have hf0_ne : f 0 ≠ 0 := by
@@ -705,7 +736,7 @@ theorem stieltjes_hankel_general :
           have hq := hQ_conv j
           cases j with
           | zero =>
-            simp only [Finset.sum_range_one, Nat.sub_zero, ↓reduceIte] at hq ⊢
+            simp only [Nat.zero_add, Finset.sum_range_one, Nat.sub_zero, ↓reduceIte] at hq ⊢
             apply mul_left_cancel₀ hQ0_ne; rw [mul_one]; exact hq
           | succ j' =>
             simp only [show j' + 1 ≠ 0 by omega, ↓reduceIte]
@@ -806,13 +837,15 @@ theorem stieltjes_hankel_general :
         ih (by omega) Bu Ru
           (by intro j hj; exact hdegB j (by omega))
           (by intro j hj; exact hdegR j (by omega))
-          (by rw [hdegR_eq]; exact hRlc_ne)
+          (by rw [show (n' - 1) / 2 = m - 1 by omega]; exact hRlc_ne)
           hc0'_ne hh'0_ne hH1' hH2'
+      clear hQ0 hP0 hQ0_ne hconv0 hdegR hrev_Ru hf_conv hRlc_eq hf0_ne hRlc_ne hm'_eq hdegR_eq hR0_ne hfh' hh'0_mul hh'0_ne hfg_conv hH1' hH2' hc0'_ne hdegA hdegB hlcB hc0_ne hh0 hH1 hH2
       refine ⟨β1 :: β_tail, by simp [hlen_t], fun b hb => by
         rcases List.mem_cons.mp hb with rfl | hmem
         · exact hβ1_ne
         · exact hne_t b hmem, ?_, ?_⟩
-      · have hpar_flip1 : 1 - n' % 2 = (n' + 1) % 2 := by omega
+      · dsimp only at hB_eq hR_eq ⊢
+        have hpar_flip1 : 1 - n' % 2 = (n' + 1) % 2 := by omega
         have hpar_flip2 : n' % 2 = 1 - (n' + 1) % 2 := by omega
         rw [hpar_flip1, hc0_eq] at hR_eq
         rw [hpar_flip2, hc0_eq] at hB_eq
@@ -823,7 +856,8 @@ theorem stieltjes_hankel_general :
             C β1 * X * expandEvenOdd (1 - (n' + 1) % 2) Bu + expandEvenOdd ((n' + 1) % 2) Ru := by
           linear_combination hrem_poly
         rw [h1, hB_eq, hR_eq]; ring
-      · have hpar_flip2 : n' % 2 = 1 - (n' + 1) % 2 := by omega
+      · dsimp only at hB_eq ⊢
+        have hpar_flip2 : n' % 2 = 1 - (n' + 1) % 2 := by omega
         rw [hpar_flip2, hc0_eq] at hB_eq
         have hP10 : prodM (β1 :: β_tail) 1 0 = prodM β_tail 0 0 := by
           simp [prodM_cons, matM, Matrix.mul_apply, Fin.sum_univ_two]
@@ -902,18 +936,16 @@ lemma seriesDivUnit_one_pow (N : ℕ) (hN : 1 ≤ N) :
     rw [coeff_zero_eq_eval_zero]; simp
   apply eq_seriesDivUnit_of_conv hQ0
   have hpow_coeff : ∀ (M i : ℕ), ((1 + X : ℤ[X]) ^ M).coeff i = (Nat.choose M i : ℤ) := by
-    intro M i
-    rw [add_comm, add_pow]
-    simp only [one_pow, mul_one, finset_sum_coeff, coeff_X_pow_mul_C]
-    rw [Finset.sum_eq_single i]
-    · by_cases hi : i ≤ M
-      · simp [coeff_X_pow, hi]
-      · simp [Nat.choose_eq_zero_of_lt (by omega)]
-    · intro b hb hne; simp [coeff_X_pow, hne.symm]
-    · intro hnot
-      have hgt : M < i := by
-        by_contra hle; exact hnot (Finset.mem_range.mpr (by omega))
-      rw [Nat.choose_eq_zero_of_lt hgt]; simp
+    intro M
+    induction M with
+    | zero => intro i; cases i <;> simp [coeff_one]
+    | succ M ih =>
+      intro i
+      rw [pow_succ, mul_add, mul_one, coeff_add]
+      cases i with
+      | zero => simp [coeff_mul_X_zero, ih 0]
+      | succ i' =>
+        rw [coeff_mul_X, ih (i' + 1), ih i', Nat.choose_succ_succ, Nat.cast_add, add_comm]
   intro j
   simp only [hpow_coeff, coeff_one]
   suffices hgen : ∀ (M : ℕ) (hM : 1 ≤ M) (j : ℕ),
@@ -935,8 +967,8 @@ lemma seriesDivUnit_one_pow (N : ℕ) (hN : 1 ≤ N) :
           apply Finset.sum_eq_zero; intro x _
           rw [Nat.choose_eq_zero_of_lt (by omega)]; simp
         rw [htail, zero_add]
-        simp only [Nat.choose_zero_right, Nat.choose_one_right, Nat.sub_zero,
-          show j' + 1 - 1 = j' by omega, binomNegSeq, Nat.sub_self, Nat.choose_zero_right,
+        simp only [Nat.choose_zero_right, Nat.choose_self, Nat.sub_zero,
+          show j' + 1 - 1 = j' by omega, binomNegSeq, Nat.sub_self,
           Nat.cast_one, mul_one, one_mul, pow_succ, show j' + 1 ≠ 0 by omega, ↓reduceIte]
         ring
     · have hhockey : ∀ k, binomNegSeq (M' + 1) k =
@@ -961,8 +993,9 @@ lemma seriesDivUnit_one_pow (N : ℕ) (hN : 1 ≤ N) :
             have h1 : M' + (k' + 1) = (M' + k') + 1 := by omega
             have h2 : M' = (M' - 1) + 1 := by omega
             have h3 : M' - 1 + (k' + 1) = M' + k' := by omega
+            have h4 : (M' - 1).succ = M' := by omega
             rw [h1, h3]; conv_lhs => rw [h2]
-            rw [Nat.choose_succ_succ, add_comm]
+            rw [Nat.choose_succ_succ, ← h2, h4, add_comm]
           rw [hpas, Nat.cast_add, pow_succ]; ring
       have hhockey' : ∀ k, binomNegSeq (M' + 1) k =
           ∑ r ∈ Finset.range (k + 1), binomNegSeq 1 r * binomNegSeq M' (k - r) := by
@@ -987,7 +1020,7 @@ lemma seriesDivUnit_one_pow (N : ℕ) (hN : 1 ≤ N) :
               (Nat.choose M' x : ℤ) * (Nat.choose 1 (i' + 1 - x) : ℤ) = 0 := by
             apply Finset.sum_eq_zero; intro x hx
             have hx' := Finset.mem_range.mp hx
-            rw [Nat.choose_eq_zero_of_lt (by omega)]; simp
+            rw [Nat.choose_eq_zero_of_lt (show 1 < i' + 1 - x by omega)]; simp
           rw [htail, zero_add]
           simp only [Nat.sub_self, Nat.choose_zero_right, show i' + 1 - i' = 1 by omega,
             Nat.choose_one_right, Nat.cast_one, mul_one]
@@ -1002,10 +1035,10 @@ lemma seriesDivUnit_one_pow (N : ℕ) (hN : 1 ≤ N) :
           have htail : ∑ x ∈ Finset.range k',
               (Nat.choose 1 (x + 1 + 1) : ℤ) * binomNegSeq 1 (k' + 1 - (x + 1 + 1)) = 0 := by
             apply Finset.sum_eq_zero; intro x _
-            rw [Nat.choose_eq_zero_of_lt (by omega)]; simp
+            rw [Nat.choose_eq_zero_of_lt (show 1 < i' + 1 - x by omega)]; simp
           rw [htail, zero_add]
-          simp only [Nat.choose_zero_right, Nat.choose_one_right, Nat.sub_zero,
-            show k' + 1 - 1 = k' by omega, binomNegSeq, Nat.sub_self, Nat.choose_zero_right,
+          simp only [Nat.choose_zero_right, Nat.choose_self, Nat.sub_zero,
+            show k' + 1 - 1 = k' by omega, binomNegSeq, Nat.sub_self,
             Nat.cast_one, mul_one, one_mul, pow_succ, show k' + 1 ≠ 0 by omega, ↓reduceIte]
           ring
       have hinner : ∀ k, ∑ i ∈ Finset.range (k + 1), (Nat.choose (M' + 1) i : ℤ) * binomNegSeq 1 (k - i) =
@@ -1049,7 +1082,7 @@ lemma binom_forward_diff :
           (Nat.choose (a + 1 + s) b : ℚ) =
           ∑ s ∈ Finset.range (j + 2),
             (if 1 ≤ s then (-1 : ℚ) ^ (j + 1 - s) * (Nat.choose j (s - 1) : ℚ) * (Nat.choose (a + s) b : ℚ) else 0) := by
-        rw [Finset.sum_range_succ']
+        conv_rhs => rw [Finset.sum_range_succ']
         simp only [show ¬(1 ≤ (0 : ℕ)) by omega, ↓reduceIte, add_zero]
         apply Finset.sum_congr rfl; intro s _
         simp only [show 1 ≤ s + 1 by omega, ↓reduceIte, Nat.add_sub_cancel]
@@ -1058,7 +1091,7 @@ lemma binom_forward_diff :
           (Nat.choose (a + s) b : ℚ) =
           ∑ s ∈ Finset.range (j + 2),
             (if s ≤ j then (-1 : ℚ) ^ (j - s) * (Nat.choose j s : ℚ) * (Nat.choose (a + s) b : ℚ) else 0) := by
-        rw [Finset.sum_range_succ]
+        conv_rhs => rw [Finset.sum_range_succ]
         simp only [show ¬(j + 1 ≤ j) by omega, ↓reduceIte, add_zero]
         apply Finset.sum_congr rfl; intro s hs
         rw [if_pos (by have := Finset.mem_range.mp hs; omega)]
@@ -1072,7 +1105,8 @@ lemma binom_forward_diff :
         ring
       | succ s' =>
         by_cases htop : s' + 1 = j + 1
-        · subst htop
+        · have hsj : s' = j := by omega
+          subst hsj
           simp only [show 1 ≤ j + 1 by omega, show ¬(j + 1 ≤ j) by omega, ↓reduceIte,
             Nat.add_sub_cancel, Nat.choose_self, Nat.sub_self, pow_zero, sub_zero]
         · have hle : s' + 1 ≤ j := by omega
@@ -1086,8 +1120,9 @@ lemma binom_forward_diff :
       intro s
       have h1 : a + 1 + s = (a + s) + 1 := by omega
       have h2 : b = (b - 1) + 1 := by omega
+      have h2' : (b - 1).succ = b := by omega
       rw [h1]; conv_lhs => rw [h2]; rw [Nat.choose_succ_succ, Nat.cast_add]
-      rw [← h2]; ring
+      rw [h2']; ring
     simp_rw [hpas]
     rw [ih a (b - 1) (by omega), show b - 1 - j = b - (j + 1) by omega]
 
@@ -1102,7 +1137,7 @@ lemma fallPoly_monic (r k d : ℕ) : (fallPoly r k d).Monic := by
 lemma fallPoly_natDegree (r k d : ℕ) : (fallPoly r k d).natDegree = d := by
   unfold fallPoly
   rw [Polynomial.natDegree_prod_of_monic _ _ (fun t _ => Polynomial.monic_X_add_C _)]
-  simp [Polynomial.natDegree_X_add_C]
+  simp only [Polynomial.natDegree_X_add_C, Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one]
 
 lemma fallPoly_eval (r k d i : ℕ) (hd : d ≤ k - 1) (hk : 1 ≤ k) :
     (fallPoly r k d).eval (i : ℚ) =
@@ -1122,10 +1157,11 @@ lemma fallPoly_eval (r k d i : ℕ) (hd : d ≤ k - 1) (hk : 1 ≤ k) :
       conv_lhs => rw [hsub, Nat.factorial_succ, Nat.cast_mul, ← hsub]
     have hsum : (i : ℚ) + ((r + k - 1 - d : ℕ) : ℚ) = ((r + k - 1 + i - d : ℕ) : ℚ) := by
       norm_cast; omega
+    have hne0 : ((r + k - 1 + i - d : ℕ) : ℚ) ≠ 0 := by exact_mod_cast (show r + k - 1 + i - d ≠ 0 by omega)
     have hne1 : ((r + k - 1 + i - d).factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
     have hne2 : ((r + k - 1 + i - (d + 1)).factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
     rw [hsum, hfac]
-    field_simp [hne1, hne2]
+    field_simp [hne0, hne1, hne2]
 
 /-- Vandermonde determinant of `(0, 1, ..., k - 1)` equals `∏_{i=0}^{k-1} i!`. -/
 lemma det_vandermonde_nat (k : ℕ) :
@@ -1220,7 +1256,7 @@ theorem binomial_hankel_det {N r k : ℕ} (hN : 1 ≤ N) (hk1 : 1 ≤ k) (hkN : 
         · simp only [↓reduceIte]; rw [pow_add, pow_add]; ring
         · intro x _ hx; simp [hx.symm]
         · intro h; exact absurd (Finset.mem_univ _) h
-      · intro x _ hx; simp [hx.symm]
+      · intro x _ hx; simp [hx]
       · intro h; exact absurd (Finset.mem_univ _) h
     unfold hankelDet
     rw [hM, Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal, Matrix.det_diagonal]
@@ -1240,7 +1276,7 @@ theorem binomial_hankel_det {N r k : ℕ} (hN : 1 ≤ N) (hk1 : 1 ≤ k) (hkN : 
   let Cmat : Matrix (Fin k) (Fin k) ℚ :=
     Matrix.of fun s j => if s ≤ j then (-1 : ℚ) ^ (j.1 - s.1) * (Nat.choose j.1 s.1 : ℚ) else 0
   have hdetC : Cmat.det = 1 := by
-    have hut : Cmat.BlockTriangular OrderDual.toDual := by
+    have hut : Cmat.BlockTriangular id := by
       intro s j hlt; simp [Cmat, not_le.mpr (show j < s from hlt)]
     rw [Matrix.det_of_upperTriangular hut]
     apply Finset.prod_eq_one; intro j _; simp [Cmat]
@@ -1276,7 +1312,7 @@ theorem binomial_hankel_det {N r k : ℕ} (hN : 1 ≤ N) (hk1 : 1 ≤ k) (hkN : 
   let V : Matrix (Fin k) (Fin k) ℚ := Matrix.vandermonde fun i : Fin k => (i.1 : ℚ)
   let U : Matrix (Fin k) (Fin k) ℚ := Matrix.of fun c d => (fallPoly r k d.1).coeff c.1
   have hdetU : U.det = 1 := by
-    have hut : U.BlockTriangular OrderDual.toDual := by
+    have hut : U.BlockTriangular id := by
       intro c d hlt
       simp only [U, Matrix.of_apply]
       apply Polynomial.coeff_eq_zero_of_natDegree_lt
@@ -1310,10 +1346,12 @@ theorem binomial_hankel_det {N r k : ℕ} (hN : 1 ≤ N) (hk1 : 1 ≤ k) (hkN : 
       rw [Finset.sum_eq_single d]
       · simp only [↓reduceIte]
         rw [Finset.sum_eq_single i]
-        · simp only [↓reduceIte, hVU]
+        · have hVU' := hVU i d
+          simp only [Matrix.mul_apply] at hVU'
+          simp only [↓reduceIte, hVU']
         · intro x _ hx; simp [hx.symm]
         · intro h; exact absurd (Finset.mem_univ _) h
-      · intro x _ hx; simp [hx.symm]
+      · intro x _ hx; simp [hx]
       · intro h; exact absurd (Finset.mem_univ _) h
     rw [hLHS, hRHS, fallPoly_eval r k d.1 i.1 (by omega) hk1]
     -- Compare `C(a, b) = a! / (b! * (a - b)!)` where `a = N - 1 + r + i`, `b = N - 1 - (k - 1 - d)`, `a - b = r + k - 1 + i - d`!
@@ -1338,12 +1376,14 @@ theorem binomial_hankel_det {N r k : ℕ} (hN : 1 ≤ N) (hk1 : 1 ≤ k) (hkN : 
   have hprod_DR : ∏ i : Fin k, (((N - 1 + r + i.1).factorial : ℚ) / ((r + k - 1 + i.1).factorial : ℚ)) =
       (∏ i ∈ Finset.range k, ((N - 1 + r + i).factorial : ℚ)) /
       (∏ i ∈ Finset.range k, ((r + k - 1 + i).factorial : ℚ)) := by
-    rw [Finset.prod_div_distrib, Fin.prod_univ_eq_prod_range, Fin.prod_univ_eq_prod_range]
+    rw [Finset.prod_div_distrib,
+      Fin.prod_univ_eq_prod_range (fun i => ((N - 1 + r + i).factorial : ℚ)),
+      Fin.prod_univ_eq_prod_range (fun i => ((r + k - 1 + i).factorial : ℚ))]
   have hprod_DC : ∏ d : Fin k, ((1 : ℚ) / ((N - 1 - (k - 1 - d.1)).factorial : ℚ)) =
       (1 : ℚ) / (∏ i ∈ Finset.range k, ((N - 1 - i).factorial : ℚ)) := by
     rw [Finset.prod_div_distrib, Finset.prod_const_one]
     congr 1
-    rw [Fin.prod_univ_eq_prod_range]
+    rw [Fin.prod_univ_eq_prod_range (fun d => ((N - 1 - (k - 1 - d)).factorial : ℚ))]
     apply Finset.prod_bij (fun d _ => k - 1 - d)
     · intro d hd; exact Finset.mem_range.mpr (by have := Finset.mem_range.mp hd; omega)
     · intro d₁ hd₁ d₂ hd₂ hEq
@@ -1363,18 +1403,16 @@ theorem binomial_hankel_det {N r k : ℕ} (hN : 1 ≤ N) (hk1 : 1 ≤ k) (hkN : 
       (-1 : ℚ) ^ (k * (k - 1) / 2) *
       (∏ i ∈ Finset.range k, (((N - 1 + r + i).factorial : ℚ) * (i.factorial : ℚ))) := by
     rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib]
-    have hmul := congrArg (fun x => (-1 : ℚ) ^ (k * (k - 1) / 2) *
-      (∏ i ∈ Finset.range k, ((N - 1 - i).factorial : ℚ)) *
-      (∏ i ∈ Finset.range k, ((r + k - 1 + i).factorial : ℚ)) * x) hdet_eq
-    field_simp [hden1, hden2] at hmul
-    calc B.det * ((∏ x ∈ Finset.range k, ((N - 1 - x).factorial : ℚ)) *
-            ∏ x ∈ Finset.range k, ((r + k - 1 + x).factorial : ℚ))
-        = ((-1 : ℚ) ^ (k * (k - 1) / 2) * (-1 : ℚ) ^ (k * (k - 1) / 2)) *
-            B.det * (∏ x ∈ Finset.range k, ((N - 1 - x).factorial : ℚ)) *
-            (∏ x ∈ Finset.range k, ((r + k - 1 + x).factorial : ℚ)) := by rw [hsign_sq]; ring
-      _ = (-1 : ℚ) ^ (k * (k - 1) / 2) *
-            ((∏ x ∈ Finset.range k, ((N - 1 + r + x).factorial : ℚ)) *
-              ∏ x ∈ Finset.range k, (x.factorial : ℚ)) := by linear_combination hmul
+    set s : ℚ := (-1 : ℚ) ^ (k * (k - 1) / 2)
+    set d1 : ℚ := ∏ i ∈ Finset.range k, ((r + k - 1 + i).factorial : ℚ)
+    set d2 : ℚ := ∏ i ∈ Finset.range k, ((N - 1 - i).factorial : ℚ)
+    set n1 : ℚ := ∏ i ∈ Finset.range k, ((N - 1 + r + i).factorial : ℚ)
+    set n2 : ℚ := ∏ i ∈ Finset.range k, (i.factorial : ℚ)
+    have hmul : B.det * s * (d2 * d1) = n1 * n2 := by
+      rw [hdet_eq]; field_simp [hden1, hden2]
+    calc B.det * (d2 * d1) = s * (B.det * s * (d2 * d1)) := by
+          linear_combination -(B.det * (d2 * d1)) * hsign_sq
+      _ = s * (n1 * n2) := by rw [hmul]
   rw [pow_add]
   calc (-1 : ℚ) ^ (k * r) * B.det *
         ∏ i ∈ Finset.range k, (((N - 1 - i).factorial : ℚ) * ((r + k - 1 + i).factorial : ℚ))
@@ -1390,7 +1428,7 @@ theorem binomial_hankel_det_ne_zero {F : Type*} [Field F]
     {N r k : ℕ} (hN : 1 ≤ N) (hk1 : 1 ≤ k) (hkN : k ≤ N)
     (hchar : CharZero F ∨ ∃ p : ℕ, Nat.Prime p ∧ CharP F p ∧ N + r + k - 2 < p) :
     ((hankelDet (binomNegSeq N) r k : ℤ) : F) ≠ 0 := by
-  have hQ := binomial_hankel_det hN hk1 hkN
+  have hQ := binomial_hankel_det (r := r) hN hk1 hkN
   let den : ℕ := ∏ i ∈ Finset.range k, ((N - 1 - i).factorial * (r + k - 1 + i).factorial)
   let num : ℕ := ∏ i ∈ Finset.range k, ((N - 1 + r + i).factorial * i.factorial)
   have hZ : hankelDet (binomNegSeq N) r k * (den : ℤ) =
@@ -1444,7 +1482,7 @@ def catalanPoly (m : ℕ) : ℤ[X] :=
 lemma catalanPoly_coeff (m j : ℕ) :
     (catalanPoly m).coeff j = if j < m then (catalan j : ℤ) else 0 := by
   unfold catalanPoly
-  rw [finset_sum_coeff]
+  rw [coeff_finset_sum']
   by_cases hj : j < m
   · rw [if_pos hj, Finset.sum_eq_single j]
     · simp [coeff_C_mul]
@@ -1485,9 +1523,7 @@ theorem catalan_poly_sq_mod (m : ℕ) :
         have hnat := catalan_succ' k'
         have hcast := congrArg (Nat.cast (R := ℤ)) hnat
         push_cast at hcast
-        rw [hcast]
-        apply Finset.sum_congr rfl; intro i _
-        simp [Fin.rev]
+        exact hcast
       rw [hcs, sub_self]
   cases d with
   | zero => simp [coeff_sub, mul_assoc]
