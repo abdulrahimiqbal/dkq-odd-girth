@@ -27,6 +27,8 @@ Over an arbitrary field `F` and integer `k ≥ 2`, we define the algebraic bipar
 
 namespace DkqOddGirth
 
+noncomputable section
+
 open Polynomial Matrix
 
 /-- The conjectured girth value `g_k = k + 4` (even `k`) or `k + 5` (odd `k`). -/
@@ -38,7 +40,7 @@ lemma gk_even (m : ℕ) : gk (2 * m) = 2 * m + 4 := by
 
 lemma gk_odd (m : ℕ) : gk (2 * m + 1) = 2 * m + 6 := by
   unfold gk; have : (2 * m + 1) % 2 = 1 := by omega
-  simp [this]; omega
+  simp [this]
 
 lemma gk_eq_two_mul (k : ℕ) : gk k = 2 * (gk k / 2) := by
   unfold gk; split_ifs <;> omega
@@ -61,7 +63,7 @@ structure LeftVertex (F : Type*) (k : ℕ) where
 
 /-- Right vertex `⟨r⟩ = (r_0, r_1, ..., r_k) ∈ F^{k+1}` with `r_1 = 0` (when `k ≥ 1`). -/
 @[ext]
-structure RightVertex (F : Type*) (k : ℕ) where
+structure RightVertex (F : Type*) [Zero F] (k : ℕ) where
   coord : Fin (k + 1) → F
   h1 : ∀ h1 : 1 ≤ k, coord ⟨1, by omega⟩ = 0
 
@@ -150,7 +152,7 @@ lemma left_unique_of_adj {k : ℕ} (hk : 2 ≤ k) {l₁ l₂ : LeftVertex F k} {
   apply LeftVertex.ext_get
   intro i hik
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     by_cases hi0 : i = 0
     · subst hi0; exact h0
     · by_cases hi1 : i = 1
@@ -175,7 +177,7 @@ lemma right_unique_of_adj {k : ℕ} (hk : 2 ≤ k) {l : LeftVertex F k} {r₁ r�
   apply RightVertex.ext_get
   intro i hik
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     by_cases hi0 : i = 0
     · subst hi0; exact h0
     · by_cases hi1 : i = 1
@@ -1071,11 +1073,11 @@ lemma prodM_even_parity (ω : List F) (heven : Even ω.length) :
   | zero =>
     have hnil : ω = [] := List.eq_nil_of_length_eq_zero (by omega)
     subst hnil
-    simp [prodM]
+    simp [prodM, coeff_one]
   | succ s ih =>
     rcases ω with _ | ⟨a, _ | ⟨b, rest⟩⟩
     · simp at hs
-    · simp at hs
+    · simp at hs; omega
     · have hrest : rest.length = s + s := by simp at hs; omega
       obtain ⟨h00, h01, h10, h11⟩ := ih rest hrest
       have hmul : prodM (a :: b :: rest) =
@@ -1089,8 +1091,9 @@ lemma prodM_even_parity (ω : List F) (heven : Even ω.length) :
         simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero,
           Matrix.cons_val_one, Matrix.head_cons, coeff_add, coeff_mul_X, coeff_C_mul]
         have h1 : ((C a * C b * X ^ 2 + 1) * prodM rest 0 0).coeff (2 * j + 1) = 0 := by
-          rw [add_mul, one_mul, coeff_add, h00 j, add_zero, mul_assoc, coeff_C_mul, coeff_C_mul,
-              show X ^ 2 * prodM rest 0 0 = prodM rest 0 0 * X ^ 2 by ring]
+          rw [add_mul, one_mul, coeff_add, h00 j, add_zero,
+              show C a * C b * X ^ 2 * prodM rest 0 0 = C a * (C b * (prodM rest 0 0 * X ^ 2)) by ring,
+              coeff_C_mul, coeff_C_mul]
           cases j with
           | zero => simp [coeff_mul_X_pow']
           | succ j' =>
@@ -1103,8 +1106,9 @@ lemma prodM_even_parity (ω : List F) (heven : Even ω.length) :
         simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero,
           Matrix.cons_val_one, Matrix.head_cons, coeff_add]
         have h1 : ((C a * C b * X ^ 2 + 1) * prodM rest 0 1).coeff (2 * j) = 0 := by
-          rw [add_mul, one_mul, coeff_add, h01 j, add_zero, mul_assoc, coeff_C_mul, coeff_C_mul,
-              show X ^ 2 * prodM rest 0 1 = prodM rest 0 1 * X ^ 2 by ring]
+          rw [add_mul, one_mul, coeff_add, h01 j, add_zero,
+              show C a * C b * X ^ 2 * prodM rest 0 1 = C a * (C b * (prodM rest 0 1 * X ^ 2)) by ring,
+              coeff_C_mul, coeff_C_mul]
           cases j with
           | zero => simp [coeff_mul_X_pow']
           | succ j' =>
@@ -1141,7 +1145,7 @@ lemma prodM_even_coeff_zero (ω : List F) (heven : Even ω.length) :
   | succ s ih =>
     rcases ω with _ | ⟨a, _ | ⟨b, rest⟩⟩
     · simp at hs
-    · simp at hs
+    · simp at hs; omega
     · have hrest : rest.length = s + s := by simp at hs; omega
       obtain ⟨h00, h11⟩ := ih rest hrest
       have hmul : prodM (a :: b :: rest) =
@@ -1163,12 +1167,12 @@ lemma prodM_leading_and_deg (ω : List F) (hpos : ∀ c ∈ ω, c ≠ 0) :
   induction ω with
   | nil =>
     refine ⟨by simp [prodM], ?_, ?_, ?_, ?_⟩
-    · intro d hd; simp [prodM, Nat.ne_of_gt hd]
+    · intro d hd; simp [prodM, coeff_one, Nat.ne_of_gt hd]
     · intro d _; simp [prodM]
     · intro d _; simp [prodM]
     · intro h; exact absurd rfl h
   | cons c cs ih =>
-    have hc : c ≠ 0 := hpos c (List.mem_cons_self _ _)
+    have hc : c ≠ 0 := hpos c List.mem_cons_self
     have hcs : ∀ x ∈ cs, x ≠ 0 := fun x hx => hpos x (List.mem_cons_of_mem _ hx)
     obtain ⟨hlead, h00, h01, h10, h11⟩ := ih hcs
     have hmul : ∀ i j, prodM (c :: cs) i j = (matM c * prodM cs) i j := fun _ _ => rfl
@@ -1198,8 +1202,11 @@ lemma prodM_leading_and_deg (ω : List F) (hpos : ∀ c ∈ ω, c ≠ 0) :
           rw [mul_assoc, coeff_C_mul, mul_comm X, coeff_mul_X, h01 d' (by simp at hd; omega), mul_zero]
       have hb : (prodM cs 1 1).coeff d = 0 := by
         cases cs with
-        | nil => simp [prodM] at hd ⊢; omega
-        | cons c' cs' => exact h11 (List.cons_ne_nil _ _) d (by simp at hd; omega)
+        | nil =>
+          simp only [List.length_cons, List.length_nil] at hd
+          simp [prodM, coeff_one, show d ≠ 0 by omega]
+        | cons c' cs' =>
+          exact h11 (List.cons_ne_nil _ _) d (by simp only [List.length_cons] at hd ⊢; omega)
       rw [ha, hb, add_zero]
     · intro d hd
       rw [h10_eq]; exact h00 d (by simp at hd; omega)
@@ -1225,27 +1232,29 @@ lemma nabla_delta_append_two (ω : List F) (a b : F) :
     rw [hP]; simp [Matrix.mul_apply, Fin.sum_univ_two]
   have h00 : prodM (ω ++ [a, b]) 0 0 =
       prodM (ω ++ [a, b]) 0 1 * (C b * X) + prodM ω 0 0 := by
-    rw [hP, h01]; simp [Matrix.mul_apply, Fin.sum_univ_two]; ring
+    rw [h01, hP]; simp [Matrix.mul_apply, Fin.sum_univ_two]; ring
   have h10 : prodM (ω ++ [a, b]) 1 0 =
       prodM (ω ++ [a, b]) 1 1 * (C b * X) + prodM ω 1 0 := by
-    rw [hP, h11]; simp [Matrix.mul_apply, Fin.sum_univ_two]; ring
+    rw [h11, hP]; simp [Matrix.mul_apply, Fin.sum_univ_two]; ring
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro j
     simp only [nabla, show (2 * j + 1) % 2 = 1 by omega, show (2 * j) % 2 = 0 by omega,
       show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, h01, coeff_add]
-    rw [← mul_assoc, mul_comm (prodM ω 0 0), coeff_C_mul, coeff_mul_X]
+    rw [show prodM ω 0 0 * (C a * X) = C a * (prodM ω 0 0 * X) by ring, coeff_C_mul, coeff_mul_X]
   · intro j
     simp only [delta, show (2 * j + 2) % 2 = 0 by omega, show (2 * j + 1) % 2 = 1 by omega,
       show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, h11, coeff_add]
-    rw [← mul_assoc, mul_comm (prodM ω 1 0), coeff_C_mul, coeff_mul_X]
+    rw [show prodM ω 1 0 * (C a * X) = C a * (prodM ω 1 0 * X) by ring, coeff_C_mul, coeff_mul_X]
   · intro j
     simp only [nabla, show (2 * j + 2) % 2 = 0 by omega, show (2 * j + 1) % 2 = 1 by omega,
       show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, h00, coeff_add]
-    rw [← mul_assoc, mul_comm (prodM (ω ++ [a, b]) 0 1), coeff_C_mul, coeff_mul_X]
+    rw [show prodM (ω ++ [a, b]) 0 1 * (C b * X) = C b * (prodM (ω ++ [a, b]) 0 1 * X) by ring,
+        coeff_C_mul, coeff_mul_X]
   · intro j
     simp only [delta, show (2 * j + 1) % 2 = 1 by omega, show (2 * j) % 2 = 0 by omega,
       show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, h10, coeff_add]
-    rw [← mul_assoc, mul_comm (prodM (ω ++ [a, b]) 1 1), coeff_C_mul, coeff_mul_X]
+    rw [show prodM (ω ++ [a, b]) 1 1 * (C b * X) = C b * (prodM (ω ++ [a, b]) 1 1 * X) by ring,
+        coeff_C_mul, coeff_mul_X]
 
 /-- Explicit XCT left vertex coordinates from `P_ω(t)`. -/
 def xctLeftCoord (ω : List F) (i : ℕ) : F :=
@@ -1269,7 +1278,7 @@ lemma xct_l1_eq_l2 (ω : List F) (heven : Even ω.length) :
   have hdet := congrArg (fun p => p.coeff 2) (det_prodM ω)
   rcases heven with ⟨s, hs⟩
   have hpow : ((-1 : F[X]) ^ ω.length).coeff 2 = 0 := by
-    rw [hs, ← two_mul, pow_mul]; norm_num
+    rw [hs, ← two_mul, pow_mul]; simp [coeff_one]
   rw [hpow] at hdet
   rw [Matrix.det_fin_two, coeff_sub] at hdet
   have hpar := prodM_even_parity ω ⟨s, hs⟩
@@ -1280,14 +1289,12 @@ lemma xct_l1_eq_l2 (ω : List F) (heven : Even ω.length) :
   have h10_0 : (prodM ω 1 0).coeff 0 = 0 := hpar.2.2.1 0
   have hm1 : (prodM ω 0 0 * prodM ω 1 1).coeff 2 =
       (prodM ω 0 0).coeff 2 + (prodM ω 1 1).coeff 2 := by
-    rw [coeff_mul, Finset.Nat.sum_antidiagonal_succ, Finset.Nat.sum_antidiagonal_succ,
-        Finset.Nat.sum_antidiagonal_zero]
-    simp [hc0.1, hc0.2, h00_1, h11_1]
+    rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a b => (prodM ω 0 0).coeff a * (prodM ω 1 1).coeff b)]
+    simp [Finset.sum_range_succ, hc0.1, hc0.2, h00_1, h11_1]
   have hm2 : (prodM ω 0 1 * prodM ω 1 0).coeff 2 =
       (prodM ω 0 1).coeff 1 * (prodM ω 1 0).coeff 1 := by
-    rw [coeff_mul, Finset.Nat.sum_antidiagonal_succ, Finset.Nat.sum_antidiagonal_succ,
-        Finset.Nat.sum_antidiagonal_zero]
-    simp [h01_0, h10_0]
+    rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun a b => (prodM ω 0 1).coeff a * (prodM ω 1 0).coeff b)]
+    simp [Finset.sum_range_succ, h01_0, h10_0]
   rw [hm1, hm2] at hdet
   simp only [delta, nabla, show (2 : ℕ) % 2 = 0 by omega, show (1 : ℕ) % 2 = 1 by omega,
     show (1 : ℕ) ≠ 0 by omega, ↓reduceIte]
@@ -1307,14 +1314,14 @@ lemma xctLeft_nil (k : ℕ) : xctLeft (F := F) k [] ⟨0, rfl⟩ = zeroL k := by
   intro i hik
   rw [zeroL_get, xctLeft, mkLeft_get _ _ hik]
   unfold xctLeftCoord nabla delta
-  split_ifs <;> simp [prodM]
+  split_ifs <;> simp [prodM, coeff_one]
 
 lemma xctRight_nil (k : ℕ) : xctRight (F := F) k [] = zeroR k := by
   apply RightVertex.ext_get
   intro i hik
   rw [zeroR_get, xctRight, mkRight_get _ _ hik]
   unfold xctRightCoord nabla delta
-  split_ifs <;> simp [prodM]
+  split_ifs <;> simp [prodM, coeff_one]
 
 /-- **XCT Walk Adjacency Step 1**: `[l(ω)] ~ ⟨r(ω)⟩` for every even-length word `ω`. -/
 lemma xct_adj_same (k : ℕ) (ω : List F) (heven : Even ω.length) :

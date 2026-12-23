@@ -20,6 +20,8 @@ backtrackless circuits in `Λ_{2n-4, F}`:
 
 namespace DkqOddGirth
 
+noncomputable section
+
 open Polynomial Matrix
 
 section TransferMatrix
@@ -370,7 +372,7 @@ lemma prodM_conj_Qtilde (b : F) (hb : b ≠ 0) :
     exact step_conj_Ttilde ha₁ hb
   | cons a₂ rs ih =>
     intro ha₁ hne
-    have ha₂ : a₂ ≠ 0 := hne a₂ (List.mem_cons_self _ _)
+    have ha₂ : a₂ ≠ 0 := hne a₂ List.mem_cons_self
     have hrs : ∀ c ∈ rs, c ≠ 0 := fun c hc => hne c (List.mem_cons_of_mem _ hc)
     have hstep := step_conj_Ttilde ha₁ ha₂
     have hrec := ih a₂ ha₂ hrs
@@ -578,7 +580,7 @@ lemma buildAlphaChain_ne_zero (s : F) (hs : s ≠ 0) (ws : List F) (hws : ∀ c 
     simp only [buildAlphaChain, List.mem_cons] at hc
     rcases hc with rfl | hmem
     · exact hs
-    · exact ih (w * s)⁻¹ (inv_ne_zero (mul_ne_zero (hws w (List.mem_cons_self _ _)) hs))
+    · exact ih (w * s)⁻¹ (inv_ne_zero (mul_ne_zero (hws w List.mem_cons_self) hs))
         (fun x hx => hws x (List.mem_cons_of_mem _ hx)) c hmem
 
 lemma pairWeights_buildAlphaChain (b : F) :
@@ -596,7 +598,7 @@ lemma pairWeights_buildAlphaChain (b : F) :
     · intro h; simp at h
   | cons w rs ih =>
     intro s hs hne
-    have hw : w ≠ 0 := hne w (List.mem_cons_self _ _)
+    have hw : w ≠ 0 := hne w List.mem_cons_self
     have hrs : ∀ c ∈ rs, c ≠ 0 := fun c hc => hne c (List.mem_cons_of_mem _ hc)
     have hs' : (w * s)⁻¹ ≠ 0 := inv_ne_zero (mul_ne_zero hw hs)
     obtain ⟨last, hpw, hev, hodd⟩ := ih (w * s)⁻¹ hs' hrs
@@ -631,9 +633,9 @@ lemma pairWeights_buildAlphaChain (b : F) :
         | nil => simp [prodEvenIdx]
         | cons x xs ihx =>
           cases xs with
-          | nil => simpa [prodEvenIdx] using hrs x (List.mem_cons_self _ _)
+          | nil => simpa [prodEvenIdx] using hrs x List.mem_cons_self
           | cons y ys =>
-            exact mul_ne_zero (hrs x (List.mem_cons_self _ _))
+            exact mul_ne_zero (hrs x List.mem_cons_self)
               (ihx (fun z hz => hrs z (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hz))))
       field_simp [hs, hw, hpe_ne]
     · intro hpar
@@ -653,7 +655,7 @@ lemma pairWeights_buildAlphaChain (b : F) :
             cases xs with
             | nil => simp [prodOddIdx]
             | cons y ys =>
-              exact mul_ne_zero (hrs y (List.mem_cons_of_mem _ (List.mem_cons_self _ _)))
+              exact mul_ne_zero (hrs y (List.mem_cons_of_mem _ List.mem_cons_self))
                 (ihx (fun z hz => hrs z (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hz))))
         have hpe_ne : prodEvenIdx (w₂ :: rs₂) ≠ 0 := by
           clear hpw hev hodd hEq hpw_cons hlast hpar hpo_ne
@@ -662,9 +664,9 @@ lemma pairWeights_buildAlphaChain (b : F) :
           | nil => simp [prodEvenIdx]
           | cons x xs ihx =>
             cases xs with
-            | nil => simpa [prodEvenIdx] using hrs x (List.mem_cons_self _ _)
+            | nil => simpa [prodEvenIdx] using hrs x List.mem_cons_self
             | cons y ys =>
-              exact mul_ne_zero (hrs x (List.mem_cons_self _ _))
+              exact mul_ne_zero (hrs x List.mem_cons_self)
                 (ihx (fun z hz => hrs z (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hz))))
         have : prodEvenIdx (w₂ :: rs₂) = w₂ * prodEvenIdx rs₂ := by
           cases rs₂ <;> simp [prodEvenIdx]
@@ -700,9 +702,9 @@ lemma prodEvenIdx_ne_zero {w : List F} (hw : ∀ c ∈ w, c ≠ 0) : prodEvenIdx
   | nil => simp [prodEvenIdx]
   | cons a rest ih =>
     cases rest with
-    | nil => simpa [prodEvenIdx] using hw a (List.mem_cons_self _ _)
+    | nil => simpa [prodEvenIdx] using hw a List.mem_cons_self
     | cons b rs =>
-      exact mul_ne_zero (hw a (List.mem_cons_self _ _))
+      exact mul_ne_zero (hw a List.mem_cons_self)
         (ih (fun x hx => hw x (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hx))))
 
 lemma prodOddIdx_ne_zero {w : List F} (hw : ∀ c ∈ w, c ≠ 0) : prodOddIdx w ≠ 0 := by
@@ -712,7 +714,7 @@ lemma prodOddIdx_ne_zero {w : List F} (hw : ∀ c ∈ w, c ≠ 0) : prodOddIdx w
     cases rest with
     | nil => simp [prodOddIdx]
     | cons b rs =>
-      exact mul_ne_zero (hw b (List.mem_cons_of_mem _ (List.mem_cons_self _ _)))
+      exact mul_ne_zero (hw b (List.mem_cons_of_mem _ List.mem_cons_self))
         (ih (fun x hx => hw x (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hx))))
 
 /-- **Good Word Reduction Theorem (`good_word_gives_circuit`)**:

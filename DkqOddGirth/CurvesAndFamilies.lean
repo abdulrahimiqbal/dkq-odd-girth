@@ -31,6 +31,8 @@ This module completes **Theorem 3 (Breakthrough B)**:
 
 namespace DkqOddGirth
 
+noncomputable section
+
 open Polynomial Matrix Finset
 
 section CurveE3

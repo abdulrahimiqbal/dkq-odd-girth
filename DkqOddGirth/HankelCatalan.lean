@@ -24,6 +24,8 @@ This module supplies the three algebraic pillars for Breakthrough A1 (and A2):
 
 namespace DkqOddGirth
 
+noncomputable section
+
 open Polynomial Matrix Finset
 
 section HankelBasics
@@ -360,7 +362,7 @@ lemma seriesDivUnit_conv (P Q : R[X]) (hQ0 : Q.coeff 0 = 1) (j : ℕ) :
 lemma map_seriesDivUnit {S : Type*} [CommRing S] (φ : R →+* S) (P Q : R[X]) (j : ℕ) :
     φ (seriesDivUnit P Q j) = seriesDivUnit (P.map φ) (Q.map φ) j := by
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
     cases j with
     | zero => simp [seriesDivUnit]
     | succ j' =>
@@ -376,7 +378,7 @@ lemma eq_seriesDivUnit_of_conv {P Q : R[X]} (hQ0 : Q.coeff 0 = 1) {h : ℕ → R
     h = seriesDivUnit P Q := by
   funext j
   induction j using Nat.strong_induction_on with
-  | h j ih =>
+  | ind j ih =>
     have hc1 := hconv j
     have hc2 := seriesDivUnit_conv P Q hQ0 j
     cases j with
@@ -699,7 +701,7 @@ theorem stieltjes_hankel_general :
             _ = (revPoly degB Bu).coeff j := by rw [hm'_eq]
         intro j
         induction j using Nat.strong_induction_on with
-        | h j ihj =>
+        | ind j ihj =>
           have hq := hQ_conv j
           cases j with
           | zero =>
@@ -1141,7 +1143,7 @@ lemma det_vandermonde_nat (k : ℕ) :
       rw [Fin.prod_univ_castSucc]
       have hlast : (∏ j ∈ Finset.Ioi (Fin.last k), ((j.1 : ℚ) - ((Fin.last k).1 : ℚ))) = 1 := by
         have : Finset.Ioi (Fin.last k) = ∅ := by
-          ext j; simp only [Finset.mem_Ioi, Finset.not_mem_empty, iff_false, not_lt]
+          ext j; simp only [Finset.mem_Ioi, Finset.notMem_empty, iff_false, not_lt]
           exact Fin.le_last j
         rw [this, Finset.prod_empty]
       rw [hlast, mul_one, ← Finset.prod_mul_distrib]

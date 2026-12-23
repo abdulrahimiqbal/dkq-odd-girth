@@ -34,8 +34,8 @@
 \newcommand{\charF}{\operatorname{char}}
 
 \title[Girth Conjecture of Lazebnik--Ustimenko Graphs $D(k,q)$]{%
-Asymptotic Resolution and Transfer Duality\\
-for the Girth Conjecture of Lazebnik--Ustimenko Graphs $D(k,q)$\\
+Asymptotic Resolution and Transfer Duality for the\\
+Girth Conjecture of Lazebnik--Ustimenko Graphs $D(k,q)$\\
 in Odd Characteristic}
 
 \author{Abdul Rahim Iqbal}
@@ -53,7 +53,7 @@ While the characteristic-$2$ case was recently settled by Zhang, Meng, Cheng, Ta
   \item \textbf{Explicit polynomial-threshold resolution and characteristic $0$ (Theorem~\ref{thm:A1}).}
   For every $k \ge 2$, we construct a one-parameter family of pure-integer Catalan Taylor--Hensel continuants whose Hankel determinants are controlled by the exact binomial Hankel determinant product formula for $(1+w)^{-N}$. Single-variable root counting yields $g(\Lambda_{k,F}) = g_k$ over every characteristic-$0$ field $F$ (in particular over $\Q$ and $\R$, where non-algebraically-closed fields were previously open) and $g(D(k,q)) = g_k$ over every finite field $\F_q$ ($q = p^e$) satisfying $p \ge g_k/2$ and $q > \frac{1}{16} g_k^3$. We also give a five-line self-contained proof of the universal lower bound $g(\Lambda_{k,F}) \ge g_k$ over every field $F$.
   \item \textbf{Complete asymptotic resolution in all characteristics (Theorem~\ref{thm:A2}).}
-  For every integer $k \ge 2$, there exists an explicit threshold $q_0(k)$ such that $g(D(k,q)) = g_k$ for \emph{every} prime power $q \ge q_0(k)$ in \emph{every} characteristic $p$. For the finitely many odd primes $3 \le p < g_k/2$ not covered by Theorem~\ref{thm:A1} or characteristic~$2$, we show that the underlying Sylvester variety admits a smooth, geometrically irreducible component of dimension $\lfloor g_k/4 \rfloor + 1$ with Jacobian determinant $\pm 1$, verify non-emptiness of the Stieltjes--Hankel open locus in every odd characteristic via exact Hankel specializations $H_k^{(1)}((1 + a_k w^k)^{-1}) = \pm a_k^k$ and $H_k^{(2)}((1 + a_k w^k)^{-1}) = \pm a_k^{k+1}$, and apply the Lang--Weil bound.
+  For every integer $k \ge 2$, there exists an explicit threshold $q_0(k)$ such that $g(D(k,q)) = g_k$ for \emph{every} prime power $q \ge q_0(k)$ in \emph{every} characteristic $p$. For the finitely many odd primes $3 \le p < g_k/2$ not covered by Theorem~\ref{thm:A1} or characteristic~$2$, we show that the underlying Sylvester variety admits a smooth, geometrically irreducible component of dimension $\lfloor (g_k - 2)/4 \rfloor$ (namely $m$ for $g_k/2 = 2m+1$ and $m - 1$ for $g_k/2 = 2m$) with Jacobian determinant $\pm 1$, verify non-emptiness of the Stieltjes--Hankel open locus in every odd characteristic via exact Hankel specializations $H_k^{(1)}((1 + a_k w^k)^{-1}) = \pm a_k^k$ and $H_k^{(2)}((1 + a_k w^k)^{-1}) = \pm a_k^{k+1}$, and apply the Lang--Weil bound.
   \item \textbf{Diagonal-flip transfer duality, palindromic annihilation, and new small-odd-$q$ infinite families (Theorem~\ref{thm:B}).}
   Introducing an exact $\widetilde{U}$-conjugation on the transfer matrix $T(x) = \begin{psmallmatrix} 1 & x \\ 1 & 0 \end{psmallmatrix}$, we establish a forward and pole-free converse \emph{Transfer Duality} pairing Frobenius insertion lengths $p^t(p^r + G)$ and $p^t(G p^r + 1)$ (and more generally $p^t(G p^{m_A} + p^{m_B})$) on a common $A^G B$ trace system. We prove a universal \emph{Palindromic Annihilation Theorem} for all $G \ge 1$ and exact completeness for $G \in \{3, 4\}$. For $G = 3$, this produces the new dual family $N = p^t(3p^r + 1)$ for all odd $q \notin \{3, 5, 7, 11\}$ (new for all $p \ge 5$). For $G = 4$, we completely determine the open variety $C_4$ of Bai (2026) as the smooth projective genus-$2$ hyperelliptic curve $\widetilde{C}_4 : v^2 = -u(u^4 - 6u^2 + 1)$ (smooth in \emph{all} odd characteristics $p \ge 3$), reproducing Bai's degree-$8$ discriminant factor and exact prime-field counts. An elementary zero-Hasse argument for $q \equiv 3 \pmod 4$ and a bi-elliptic reduction to $E_+ : Y^2 = -(w+2)(w^2-8)$ for $q \equiv 1 \pmod 4$ yield new infinite families $N = p^t(p^r + 4)$ (new for $p \ge 5, r \ge 1$ and $p = 3, r \ge 2$) and $N = p^t(4p^r + 1)$ (new for all odd $q \ge 11, r \ge 1$).
 \end{enumerate}
@@ -127,7 +127,7 @@ for every prime power $q \ge q_0(k)$ in \emph{every} characteristic $p$ (both $p
 \end{theorem}
 
 \noindent
-Indeed, characteristic $2$ is settled for all $q \ge 4$ by~\cite{ZMCTJ26}, and all primes $p \ge g_k/2$ are settled explicitly by Theorem~\ref{thm:A1}(c) for $q > \frac{1}{16} g_k^3$. Only the finitely many odd primes $3 \le p < g_k/2$ remain; for each such prime, Section~\ref{sec:A2} constructs a smooth, geometrically irreducible component of the Sylvester variety of dimension $m + 1$ ($n = 2m + 1$) or $m$ ($n = 2m$) whose Jacobian determinant at $\varepsilon = 0$ is $(-1)^m$ or $(-1)^{m-1}$, proves that the Stieltjes--Hankel open locus $U$ is nonempty in every odd characteristic via exact Hankel specializations, and applies the Lang--Weil theorem~\cite{LW54}.
+Indeed, characteristic $2$ is settled for all $q \ge 4$ by~\cite{ZMCTJ26}, and all primes $p \ge g_k/2$ are settled explicitly by Theorem~\ref{thm:A1}(c) for $q > \frac{1}{16} g_k^3$. Only the finitely many odd primes $3 \le p < g_k/2$ remain; for each such prime, Section~\ref{sec:A2} constructs a smooth, geometrically irreducible component of the Sylvester variety of dimension $m$ ($n = 2m + 1$) or $m - 1$ ($n = 2m$) whose Jacobian determinant at $\zeta = 0$ is $(-1)^m$ or $(-1)^{m-1}$, proves that the Stieltjes--Hankel open locus $U_n$ is nonempty in every odd characteristic via exact Hankel specializations, and applies the Lang--Weil theorem~\cite{LW54}.
 
 Our third theorem introduces \emph{Diagonal-Flip Transfer Duality} for Frobenius insertions in odd characteristic, resolving the small-characteristic / fixed-$q$ regime for two new families and determining Bai's open curve $C_4$~\cite[Section~7]{Bai26}.
 
@@ -241,7 +241,7 @@ It suffices to exhibit explicit linear automorphisms shifting $l_0$, $r_0$, and 
   \end{align*}
   and for $m \ge 3$ with $m \equiv 2, 3 \pmod 4$ (resp.\ $m \equiv 0, 1 \pmod 4$), add $+u$ to $l_m$, $-u$ to $r_m$, and propagate by $+u\, l_{i-m-2}$ / $-u\, r_{i-m-2}$ (resp.\ $+u l_0$ at $l_{m+2}$, $+u r_0$ at $r_{m+2}$, $+u r_2$ at $r_{m+4}$, and $\pm u$ times index-$(i-m-3)$ terms for $i \ge m + 6$ with $i - m$ even).
 \end{enumerate}
-Each map is triangular in the coordinate index $i$ with unit diagonal, hence bijective, and preserves~\eqref{eq:adj} by direct verification across residues $i \bmod 4$ (verified formally in \texttt{exists\_endo\_to\_origin}). Composing $\tau_L(-a_0)$, $\tau_R(-b_0)$, and $\psi_2, \dots, \psi_k$ moves $[a] \sim \langle b \rangle$ to $[0] \sim \langle 0 \rangle$.
+Each map is triangular in the coordinate index $i$ with unit diagonal, hence bijective, and preserves~\eqref{eq:adj} by direct verification across residues $i \bmod 4$ (formalized as \texttt{exists\_endo\_to\_origin}). Composing $\tau_L(-a_0)$, $\tau_R(-b_0)$, and $\psi_2, \dots, \psi_k$ moves $[a] \sim \langle b \rangle$ to $[0] \sim \langle 0 \rangle$.
 \end{proof}
 
 \subsection{Matrix walk formula}
@@ -554,7 +554,8 @@ Set $e_{\mathrm{odd}} := \max(0, 2m - 3)$, $d_{\mathrm{odd}} := 2 + 2 e_{\mathrm
 \]
 which satisfies $(1 - v)^{2m+1}(1 + Q_v^{\mathrm{odd}}(v)) \equiv 1 \pmod{v^m}$. Define pure-integer polynomials in $\Z[s][v]$ and $\Z[s][u]$ by
 \begin{align}
-  d_v^{\mathrm{odd}}(v; s) &\;:=\; \operatorname{trunc}_{< m}\!\left((-1)^m (1 - v)^m \left[(s^2 - 1)^{e_{\mathrm{odd}}} + \sum_{j=1}^{m-1} C_{j-1}\, s^{2j} (s^2 - 1)^{2m - 2 - 2j}\, Q_v^{\mathrm{odd}}(v)^j\right]\right), \label{eq:dv_odd} \\
+  d_v^{\mathrm{odd}}(v; s) &\;:=\; \operatorname{trunc}_{< m}\!\Biggl((-1)^m (1 - v)^m \Biggl[(s^2 - 1)^{e_{\mathrm{odd}}} \nonumber \\
+  &\qquad\qquad\qquad\qquad\qquad {}+ \sum_{j=1}^{m-1} C_{j-1}\, s^{2j} (s^2 - 1)^{2m - 2 - 2j}\, Q_v^{\mathrm{odd}}(v)^j\Biggr]\Biggr), \label{eq:dv_odd} \\
   d_u^{\mathrm{odd}}(u; s) &\;:=\; d_v^{\mathrm{odd}}(1 + u; s), \qquad
   \widetilde{A}_u^{\mathrm{odd}}(u; s) \;:=\; (s^2 + 1)(s^2 - 1)^{e_{\mathrm{odd}}} u^m - d_u^{\mathrm{odd}}(u; s). \label{eq:Au_odd}
 \end{align}
@@ -599,7 +600,8 @@ Set $r := m - 1 \ge 1$, $e_{\mathrm{even}} := \max(0, 2m - 5)$, $d_{\mathrm{even
 \]
 which satisfies $(1 - v)^{2m}(1 + Q_v^{\mathrm{even}}(v)) \equiv 1 \pmod{v^r}$. Define pure-integer polynomials
 \begin{align}
-  d_{0v}^{\mathrm{even}}(v; s) &\;:=\; \operatorname{trunc}_{< r}\!\left((-1)^m (1 - v)^m \left[(s^2 + 1)^{e_{\mathrm{even}}} + \sum_{j=1}^{r-1} (-1)^{j-1} C_{j-1}\, s^{2j} (s^2 + 1)^{2r - 2 - 2j}\, Q_v^{\mathrm{even}}(v)^j\right]\right), \label{eq:dv_even} \\
+  d_{0v}^{\mathrm{even}}(v; s) &\;:=\; \operatorname{trunc}_{< r}\!\Biggl((-1)^m (1 - v)^m \Biggl[(s^2 + 1)^{e_{\mathrm{even}}} \nonumber \\
+  &\qquad\qquad\qquad\qquad {}+ \sum_{j=1}^{r-1} (-1)^{j-1} C_{j-1}\, s^{2j} (s^2 + 1)^{2r - 2 - 2j}\, Q_v^{\mathrm{even}}(v)^j\Biggr]\Biggr), \label{eq:dv_even} \\
   d_v^{\mathrm{even}}(v; s) &\;:=\; d_{0v}^{\mathrm{even}}(v; s) + \bigl(D_{\mathrm{even}}(s) - d_{0v}^{\mathrm{even}}(1; s)\bigr) v^r, \label{eq:dv_even_lift} \\
   d_u^{\mathrm{even}}(u; s) &\;:=\; d_v^{\mathrm{even}}(1 + u; s), \qquad
   \widetilde{A}_u^{\mathrm{even}}(u; s) \;:=\; (s^2 - 1)(s^2 + 1)^{e_{\mathrm{even}}} u^m + d_u^{\mathrm{even}}(u; s). \label{eq:Au_even}
@@ -621,11 +623,11 @@ For any $s \in F$ with $s(s^2 + 1) \ne 0$ (so $D_{\mathrm{even}}(s) \ne 0$), set
 
 \begin{proof}
 (a) At $u = 0$ ($v = 1$),~\eqref{eq:dv_even_lift} gives $d_u^{\mathrm{even}}(0; s) = d_v^{\mathrm{even}}(1; s) = D_{\mathrm{even}}(s)$, so $d(0) = 1$ and $A_u(0) = 1$; thus $u \mid (d(u) A_u(u) - 1)$. Modulo $v^r$ ($r = m - 1$), $d(v - 1) \equiv (-1)^m (1 - v)^m (s_0 S_v - \gamma/2)$ where $s_0 = \frac{s^2+1}{2s}$ satisfies $s_0^2 - (\gamma/2)^2 = 1$, $Y_v = -\frac{s^2}{(s^2+1)^2} Q_v^{\mathrm{even}}(v)$, and $S_v = 1 - 2 Y_v T_{r-2}(Y_v)$. Then
-\[
-  d(v - 1) A_u(v - 1) \;=\; d(v - 1)\bigl(\gamma(v - 1)^m + d(v - 1)\bigr)
-  \;\equiv\; (1 - v)^{2m}\bigl(s_0^2 S_v^2 - (\gamma/2)^2\bigr)
-  \;\equiv\; (1 - v)^{2m}(1 + Q_v^{\mathrm{even}}(v)) \;\equiv\; 1 \pmod{v^r}.
-\]
+\begin{align*}
+  d(v - 1) A_u(v - 1) &\;=\; d(v - 1)\bigl(\gamma(v - 1)^m + d(v - 1)\bigr) \\
+  &\;\equiv\; (1 - v)^{2m}\bigl(s_0^2 S_v^2 - (\gamma/2)^2\bigr)
+   \;\equiv\; (1 - v)^{2m}(1 + Q_v^{\mathrm{even}}(v)) \;\equiv\; 1 \pmod{v^r}.
+\end{align*}
 Since $\gcd(u, (1 + u)^r) = 1$, we get $u(1 + u)^{m-1} \mid (d(u) A_u(u) - 1)$.
 
 (b) In~\eqref{eq:dv_even}, every term has $s$-degree at most $2 e_{\mathrm{even}} < d_{\mathrm{even}}$, and $\deg_s D_{\mathrm{even}}(s) = 1 + 2 e_{\mathrm{even}} < d_{\mathrm{even}}$. Thus $\deg_s d_u^{\mathrm{even}} < d_{\mathrm{even}}$, while $(s^2 - 1)(s^2 + 1)^{e_{\mathrm{even}}} u^m$ has leading $s$-term $s^{d_{\mathrm{even}}} u^m$, yielding $[s^{d_{\mathrm{even}}}] \tilde{h}(w; s) = (1 + w)^{-(m-1)}$ (formalized in \texttt{even\_taylor\_hensel\_dvd}).
@@ -651,7 +653,7 @@ For any polynomial matrix $M(s) \in M_j(\Z[s])$ whose entries all have $s$-degre
   \qquad
   [s^{jd}] H_j^{(r)}(\tilde{h})(s) \;=\; H_j^{(r)}\!\bigl((1 + w)^{-N}\bigr).
 \]
-By Proposition~\ref{prop:binom_hankel} and Remark~\ref{rem:prime_bound}, whenever $\charF F = 0$ or $\charF F = p \ge n = g_k/2$, every leading coefficient $H_j^{(r)}((1 + w)^{-N})$ is \emph{nonzero} in $F$! Hence $\Phi(s)$ is a nonzero polynomial in $F[s]$ of exact degree
+By Proposition~\ref{prop:binom_hankel} and Remark~\ref{rem:prime_bound}, whenever $\charF F = 0$ or $\charF F = p \ge n = g_k/2$, every leading coefficient $H_j^{(r)}((1 + w)^{-N})$ is \emph{nonzero} in $F$. Hence $\Phi(s)$ is a nonzero polynomial in $F[s]$ of exact degree
 \[
   \deg_s \Phi \;=\; d \sum_{(r, j) \in \mathcal{I}_n} j.
 \]
@@ -809,7 +811,7 @@ By the Lang--Weil bound~\cite{LW54},
 \[
   \# U_n(\F_q) \;=\; q^{d_n} + O_{k, p}\!\left(q^{d_n - 1/2}\right) \qquad (q = p^e \to \infty),
 \]
-so there exists $q_0(k, p)$ such that $U_n(\F_q) \ne \emptyset$ for every $q = p^e \ge q_0(k, p)$. Any rational point in $U_n(\F_q)$ has $\zeta \in \F_q^*$, hence directly recovers $\gamma := \zeta^{-1} \in \F_q^*$ together with $(A_u, B_u, d)$ over $\F_q$ satisfying all hypotheses of Theorem~\ref{thm:continuant_converse} and Theorem~\ref{thm:stieltjes_hankel} (formalized in \texttt{variety\_point\_gives\_circuit\_odd} and \texttt{variety\_point\_gives\_circuit\_even}). This yields a backtrackless $2n$-circuit in $\Lambda_{2n-4, q}$ and therefore $g(D(k, q)) = g_k$.
+so there exists $q_0(k, p)$ such that $U_n(\F_q) \ne \emptyset$ for every $q = p^e \ge q_0(k, p)$. Any rational point in $U_n(\F_q)$ has $\zeta \in \F_q^*$, hence directly recovers $\gamma := \zeta^{-1} \in \F_q^*$ together with $(A_u, B_u, d)$ over $\F_q$ satisfying all hypotheses of Theorems~\ref{thm:continuant_converse} and~\ref{thm:stieltjes_hankel} (formalized in \texttt{variety\_point\_gives\_circuit\_odd} and \texttt{variety\_point\_gives\_circuit\_even}). This yields a backtrackless $2n$-circuit in $\Lambda_{2n-4, q}$ and therefore $g(D(k, q)) = g_k$.
 \end{proof}
 
 % ============================================================================
@@ -907,7 +909,7 @@ Expanding the trace on the right yields
   \;=\; \tr P(y^{p^{m_A}}) + \bigl(P_{01}(y^{p^{m_A}}) + P_{10}(y^{p^{m_A}})\bigr) y^{p^{m_B}}
   \;=\; C_0,
 \]
-using~\eqref{eq:AGB}. Since $x(y) = (y^2 - 1)/4$ is nonconstant, $I_w(x(y)) = 1$ implies $I_w(x) = 1$ (formalized in \texttt{forward\_transfer\_duality\_pr\_plus\_G}, \texttt{forward\_transfer\_duality\_Gpr\_plus\_1}, and \texttt{forward\_transfer\_duality\_general}).
+using~\eqref{eq:AGB}. Since $x(y) = (y^2 - 1)/4$ is nonconstant, $I_w(x(y)) = 1$ implies $I_w(x) = 1$ (formalized in \texttt{forward\_transfer\_duality\_pr\_plus\_G}, \texttt{forward\_transfer\_duality\_Gpr\_plus\_1}, and \texttt{forward\_transfer\_duality\_general}; see Table~\ref{tab:lean}).
 \end{proof}
 
 \begin{theorem}[Pole-Free Converse Transfer Duality]\label{thm:conv_transfer}
@@ -934,7 +936,7 @@ subtract~\eqref{eq:conv1} from~\eqref{eq:conv2} and cancel the factor $y$ in $F[
 \begin{equation}\label{eq:conv_diff}
   (1 - \lambda) P_{11}(y) + y\bigl(\lambda P_{01}(y) + P_{10}(y)\bigr) \;=\; 0.
 \end{equation}
-Evaluate~\eqref{eq:conv_diff} at $y = 0$: since $M(r, 0) = \diag(r, 1)$, we have $P_{11}(0) = 1$, hence $1 - \lambda = 0$, i.e.\ $\lambda = 1$!
+Evaluate~\eqref{eq:conv_diff} at $y = 0$: since $M(r, 0) = \diag(r, 1)$, we have $P_{11}(0) = 1$, hence $1 - \lambda = 0$, i.e.\ $\lambda = 1$.
 Substituting $\lambda = 1$ back into~\eqref{eq:conv1} and~\eqref{eq:conv_diff} and canceling $y$ immediately yields $\tr P(y) = C_0$ and $P_{01}(y) + P_{10}(y) = 0$. Finally, evaluate $P_{01}(y) + P_{10}(y) = 0$ at $y = 1$: since $M(r, 1) = \begin{psmallmatrix} r & r \\ 1 & 1 \end{psmallmatrix}$ satisfies $M(r_0, 1) M(r, 1) = (1 + r) M(r_0, 1)$, we find $P(1) = \bigl(\prod_{i=1}^{G-1}(1 + r_i)\bigr) \begin{psmallmatrix} r_0 r_G & r_0 \\ r_G & 1 \end{psmallmatrix}$, so $0 = P_{01}(1) + P_{10}(1) = (r_0 + r_G) \prod_{i=1}^{G-1}(1 + r_i)$, forcing $r_G = -r_0$ (formalized in \texttt{converse\_transfer\_duality\_pole\_free}).
 \end{proof}
 
@@ -1107,28 +1109,27 @@ Part (a) and the isomorphism $E_- \cong E_+$ in (b) are direct algebraic identit
 $q$ & $q \bmod 8$ & $\#\widetilde{C}_4(\F_q)$ & $E_q$ & Valid & Bai~\cite{Bai26} &
 $q$ & $q \bmod 8$ & $\#\widetilde{C}_4(\F_q)$ & $E_q$ & Valid & Bai~\cite{Bai26} \\
 \midrule
-$3$  & $3$ & $4$  & $4$  & $0$  & $0$  & $37$ & $5$ & $58$ & $10$ & $48$ & $48$ \\
-$5$  & $5$ & $10$ & $10$ & $0$  & $0$  & $41$ & $1$ & $54$ & $14$ & $40$ & $40$ \\
-$7$  & $7$ & $8$  & $8$  & $0$  & $0$  & $43$ & $3$ & $44$ & $4$  & $40$ & $40$ \\
-$9$  & $1$ & $14$ & $14$ & $0$  & ---  & $47$ & $7$ & $48$ & $8$  & $40$ & $40$ \\
-$11$ & $3$ & $12$ & $4$  & $8$  & $8$  & $49$ & $1$ & $62$ & $14$ & $48$ & ---  \\
-$13$ & $5$ & $18$ & $10$ & $8$  & $8$  & $53$ & $5$ & $42$ & $10$ & $32$ & $32$ \\
-$17$ & $1$ & $22$ & $14$ & $8$  & $8$  & $59$ & $3$ & $60$ & $4$  & $56$ & $56$ \\
-$19$ & $3$ & $20$ & $4$  & $16$ & $16$ & $61$ & $5$ & $66$ & $10$ & $56$ & $56$ \\
-$23$ & $7$ & $24$ & $8$  & $16$ & $16$ & $67$ & $3$ & $68$ & $4$  & $64$ & $64$ \\
-$25$ & $1$ & $38$ & $14$ & $24$ & ---  & $71$ & $7$ & $72$ & $8$  & $64$ & $64$ \\
-$27$ & $3$ & $28$ & $4$  & $24$ & ---  & $73$ & $1$ & $46$ & $14$ & $32$ & $32$ \\
-$29$ & $5$ & $18$ & $10$ & $8$  & $8$  & $79$ & $7$ & $80$ & $8$  & $72$ & $72$ \\
-$31$ & $7$ & $32$ & $8$  & $24$ & $24$ & $81$ & $1$ & $78$ & $14$ & $64$ & ---  \\
-     &     &      &      &      &      & $83$ & $3$ & $84$ & $4$  & $80$ & $80$ \\
-     &     &      &      &      &      & $89$ & $1$ & $94$ & $14$ & $80$ & $80$ \\
-     &     &      &      &      &      & $97$ & $1$ & $102$& $14$ & $88$ & $88$ \\
+$3$  & $3$ & $4$  & $4$  & $0$  & $0$  & $43$ & $3$ & $44$ & $4$  & $40$ & $40$ \\
+$5$  & $5$ & $10$ & $10$ & $0$  & $0$  & $47$ & $7$ & $48$ & $8$  & $40$ & $40$ \\
+$7$  & $7$ & $8$  & $8$  & $0$  & $0$  & $49$ & $1$ & $62$ & $14$ & $48$ & ---  \\
+$9$  & $1$ & $14$ & $14$ & $0$  & ---  & $53$ & $5$ & $42$ & $10$ & $32$ & $32$ \\
+$11$ & $3$ & $12$ & $4$  & $8$  & $8$  & $59$ & $3$ & $60$ & $4$  & $56$ & $56$ \\
+$13$ & $5$ & $18$ & $10$ & $8$  & $8$  & $61$ & $5$ & $66$ & $10$ & $56$ & $56$ \\
+$17$ & $1$ & $22$ & $14$ & $8$  & $8$  & $67$ & $3$ & $68$ & $4$  & $64$ & $64$ \\
+$19$ & $3$ & $20$ & $4$  & $16$ & $16$ & $71$ & $7$ & $72$ & $8$  & $64$ & $64$ \\
+$23$ & $7$ & $24$ & $8$  & $16$ & $16$ & $73$ & $1$ & $46$ & $14$ & $32$ & $32$ \\
+$25$ & $1$ & $38$ & $14$ & $24$ & ---  & $79$ & $7$ & $80$ & $8$  & $72$ & $72$ \\
+$27$ & $3$ & $28$ & $4$  & $24$ & ---  & $81$ & $1$ & $78$ & $14$ & $64$ & ---  \\
+$29$ & $5$ & $18$ & $10$ & $8$  & $8$  & $83$ & $3$ & $84$ & $4$  & $80$ & $80$ \\
+$31$ & $7$ & $32$ & $8$  & $24$ & $24$ & $89$ & $1$ & $94$ & $14$ & $80$ & $80$ \\
+$37$ & $5$ & $58$ & $10$ & $48$ & $48$ & $97$ & $1$ & $102$& $14$ & $88$ & $88$ \\
+$41$ & $1$ & $54$ & $14$ & $40$ & $40$ &      &     &      &      &      &      \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{proof}[Proof of Theorem~\ref{thm:B} and Remark~\ref{rem:novelty}]
-Combining Propositions~\ref{prop:C4_geom}, \ref{prop:zero_hasse}, \ref{prop:bi_elliptic} with Theorem~\ref{thm:fwd_transfer} completes Theorem~\ref{thm:B}(d) (and Table~\ref{tab:C4_counts} confirms the exact match across all $24$ primes $3 \le p \le 97$ of~\cite[Table~1]{Bai26}). For novelty (Remark~\ref{rem:novelty}), let $N \in \{3p^r + 1\ (p \ge 5),\ p^r + 4\ (p \ge 5 \text{ or } r \ge 2),\ 4p^r + 1\ (p \ge 3)\}$ with $r \ge 1$ and suppose $N \nmid (q - 1)$ (which holds for all sufficiently large $r$ at any fixed $q$). Clearly $p \nmid N$, ruling out all lifting / characteristic-divisible families~\cite{CCT14,CCT16,Sun17,CZTX26a}, and $N \ne p^s + 1, p^s + 2, p^s + 3, 2p^s + 1$ in the stated ranges (e.g.\ $4p^r + 1 \equiv 1 \pmod p$ cannot equal $p^s + 2, p^s + 3$ for $p \ge 5$, and for $p = 3$ we have $4 \cdot 3^r + 1 = 3^{r+1} + 3^r + 1 \ne 3^s + 1, 3^s + 2, 3^s + 3, 2 \cdot 3^s + 1$). Finally, for $N = p^r + 4$ and $N = 4p^r + 1$ (both odd when $p$ is odd), $k = 2N - 4 \equiv 2 \pmod 4$ is excluded from items (iv), (vii), (viii) of Section~\ref{sec:intro}, and for $N = 3p^r + 1$ ($p \ge 5$), choosing $r$ so $p^r \equiv 1 \pmod 4$ makes $N \equiv 0 \pmod 4$ and $k = 2N - 4 \equiv 4 \pmod 8$, likewise uncovered by any prior result.
+Combining Propositions~\ref{prop:C4_geom}, \ref{prop:zero_hasse}, \ref{prop:bi_elliptic} with Theorem~\ref{thm:fwd_transfer} completes Theorem~\ref{thm:B}(d) (and Table~\ref{tab:C4_counts} confirms the exact match across all $24$ primes $3 \le p \le 97$ of~\cite[Table~1]{Bai26}). For novelty (Remark~\ref{rem:novelty}), let $N \in \{3p^r + 1\ (p \ge 5),\ p^r + 4\ (p \ge 5 \text{ or } r \ge 2),\ 4p^r + 1\ (p \ge 3)\}$ with $r \ge 1$ and suppose $N \nmid (q - 1)$ (which holds for all sufficiently large $r$ at any fixed $q$). Clearly $p \nmid N$, ruling out all lifting / characteristic-divisible families~\cite{CCT14,CCT16,Sun17,CZTX26a}, and $N \ne p^s + 1, p^s + 2, p^s + 3, 2p^s + 1$ in the stated ranges (e.g.\ $4p^r + 1 \equiv 1 \pmod p$ cannot equal $p^s + 2, p^s + 3$ for $p \ge 5$, and for $p = 3$ we have $4 \cdot 3^r + 1 = 3^{r+1} + 3^r + 1 \ne 3^s + 1, 3^s + 2, 3^s + 3, 2 \cdot 3^s + 1$). Finally, for $N = p^r + 4$ and $N = 4p^r + 1$ (both odd when $p$ is odd), $k = 2N - 4 \equiv 2 \pmod 4$ is excluded from items~(2) and~(3) of Section~\ref{sec:intro}, and for $N = 3p^r + 1$ ($p \ge 5$), choosing $r$ so $p^r \equiv 1 \pmod 4$ makes $N \equiv 0 \pmod 4$ and $k = 2N - 4 \equiv 4 \pmod 8$, likewise uncovered by any prior result.
 \end{proof}
 
 % ============================================================================
@@ -1138,29 +1139,29 @@ Combining Propositions~\ref{prop:C4_geom}, \ref{prop:zero_hasse}, \ref{prop:bi_e
 The Lean~4 formalization (\texttt{DkqOddGirth}, Lean~\texttt{v4.36.0} + Mathlib~\texttt{v4.36.0}) is organized into seven modular files plus an axiom-audit driver \texttt{CheckAxioms.lean} (49 audited theorems). Table~\ref{tab:lean} maps the main results of this paper to their exact machine-checked Lean~4 theorems.
 
 \begin{table}[ht]
-\centering\footnotesize
-\setlength{\tabcolsep}{5pt}
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
 \caption{Mapping of paper results to machine-checked Lean~4 theorems in \texttt{DkqOddGirth}. Every listed theorem is verified in \texttt{CheckAxioms.lean} to depend solely on \texttt{[propext, Classical.choice, Quot.sound]}.}\label{tab:lean}
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{6.6cm}@{}}
 \toprule
 Paper Result & Lean~4 Module & Audited Theorem Name(s) \\
 \midrule
 Prop.~\ref{prop:edge_trans} (Edge-transitivity) & \texttt{Basic.lean} & \texttt{exists\_endo\_to\_origin} \\
 Prop.~\ref{prop:xct} (XCT walk formula) & \texttt{Basic.lean} & \texttt{xct\_walk\_formula} \\
 Thm.~\ref{thm:A1}(a) (5-line lower bound) & \texttt{Basic.lean} & \texttt{girth\_lower\_bound} \\
-Prop.~\ref{prop:good_word} \& Thm.~\ref{thm:continuant_converse} & \texttt{Continuant.lean} & \texttt{good\_word\_gives\_circuit}, \texttt{continuant\_converse\_odd/even} \\
+Prop.~\ref{prop:good_word} \& Thm.~\ref{thm:continuant_converse} & \texttt{Continuant.lean} & \texttt{good\_word\_gives\_circuit}, \texttt{continuant\_converse\_odd}, \texttt{continuant\_converse\_even} \\
 Thm.~\ref{thm:stieltjes_hankel} (Stieltjes--Hankel) & \texttt{HankelCatalan.lean} & \texttt{stieltjes\_hankel\_odd}, \texttt{stieltjes\_hankel\_even} \\
 Prop.~\ref{prop:binom_hankel} \& Eq.~\eqref{eq:catalan_sq} & \texttt{HankelCatalan.lean} & \texttt{binomial\_hankel\_det}, \texttt{catalan\_poly\_sq\_mod} \\
 Thm.~\ref{thm:A1}(b)--(c) (Full Theorem~\ref{thm:A1}) & \texttt{TaylorHensel.lean} & \texttt{theorem1\_charZero}, \texttt{theorem1\_finite\_field} \\
 Lem.~\ref{lem:sylv_jac} (Sylvester Jacobians) & \texttt{SylvesterCore.lean} & \texttt{sylvester\_jacobian\_odd\_det}, \texttt{sylvester\_jacobian\_even\_det} \\
 Lem.~\ref{lem:hankel_spec} (Hankel specializations) & \texttt{SylvesterCore.lean} & \texttt{hankel\_special\_1}, \texttt{hankel\_special\_2} \\
-Thm.~\ref{thm:A2} (Point-to-circuit bridge) & \texttt{SylvesterCore.lean} & \texttt{variety\_point\_gives\_circuit\_odd/even} \\
-Lem.~\ref{lem:frob_lift}--\ref{lem:U_conj} ($\widetilde{U}$-conjugation) & \texttt{TransferDuality.lean} & \texttt{U\_tilde\_conj\_A/block/diag\_lam}, \texttt{T\_absorption} \\
-Thm.~\ref{thm:fwd_transfer}--\ref{thm:conv_transfer} (Transfer Duality) & \texttt{TransferDuality.lean} & \texttt{forward\_transfer\_duality\_*}, \texttt{converse\_transfer\_duality\_pole\_free} \\
-Thm.~\ref{thm:palindromic} (Palindromic Annih.) & \texttt{TransferDuality.lean} & \texttt{palindromic\_annihilation}, \texttt{completeness\_G3/G4} \\
+Thm.~\ref{thm:A2} (Point-to-circuit bridge) & \texttt{SylvesterCore.lean} & \texttt{variety\_point\_gives\_circuit\_odd}, \texttt{variety\_point\_gives\_circuit\_even} \\
+Lem.~\ref{lem:frob_lift}--\ref{lem:U_conj} ($\widetilde{U}$-conjugation) & \texttt{TransferDuality.lean} & \texttt{U\_tilde\_conj\_A}, \texttt{U\_tilde\_conj\_block}, \texttt{U\_tilde\_conj\_diag\_lam}, \texttt{T\_absorption} \\
+Thm.~\ref{thm:fwd_transfer}--\ref{thm:conv_transfer} (Transfer Duality) & \texttt{TransferDuality.lean} & \texttt{forward\_transfer\_duality\_pr\_plus\_G}, \texttt{forward\_transfer\_duality\_Gpr\_plus\_1}, \texttt{forward\_transfer\_duality\_general}, \texttt{converse\_transfer\_duality\_pole\_free} \\
+Thm.~\ref{thm:palindromic} (Palindromic Annih.) & \texttt{TransferDuality.lean} & \texttt{palindromic\_annihilation}, \texttt{completeness\_G3}, \texttt{completeness\_G4} \\
 Thm.~\ref{thm:B}(c) (Curve $E_3$) & \texttt{CurvesAndFamilies.lean} & \texttt{E3\_smooth\_ge\_five}, \texttt{E3\_gives\_dual\_circuits} \\
 Prop.~\ref{prop:C4_geom}--\ref{prop:zero_hasse} ($\widetilde{C}_4$, zero-Hasse) & \texttt{CurvesAndFamilies.lean} & \texttt{C4\_smooth\_all\_odd}, \texttt{C4\_bai\_discriminant\_match}, \texttt{C4\_circuits\_all\_q\_mod4\_eq3} \\
-Prop.~\ref{prop:bi_elliptic} ($E_+$, witnesses) & \texttt{CurvesAndFamilies.lean} & \texttt{C4\_to\_Eplus\_morphism}, \texttt{C4\_circuits\_q13/q17/q25/q29} \\
+Prop.~\ref{prop:bi_elliptic} ($E_+$, witnesses) & \texttt{CurvesAndFamilies.lean} & \texttt{C4\_to\_Eplus\_morphism}, \texttt{C4\_circuits\_q13}, \texttt{C4\_circuits\_q17}, \texttt{C4\_circuits\_q25}, \texttt{C4\_circuits\_q29} \\
 \bottomrule
 \end{tabular}
 \end{table}

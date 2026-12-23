@@ -29,6 +29,8 @@ This module formalizes the full algebraic core of **Theorem 3**:
 
 namespace DkqOddGirth
 
+noncomputable section
+
 open Polynomial Matrix Finset
 
 section FrobeniusLemma
@@ -698,7 +700,7 @@ lemma collapsedInsertPrefix_conj (h2 : (2 : F) ≠ 0) :
       simp only [Matrix.mul_assoc]
     | cons r more ih =>
       intro rLast prevB hne hrL
-      have hr : 1 + r ≠ 0 := hne r (List.mem_cons_self _ _)
+      have hr : 1 + r ≠ 0 := hne r (List.mem_cons_self)
       have hmore : ∀ x ∈ more, 1 + x ≠ 0 := fun x hx => hne x (List.mem_cons_of_mem _ hx)
       have hrec := ih rLast (b r) hmore hrL
       simp only [collapsedInsertGo, List.map_cons, List.prod_cons, List.foldl_cons, Matrix.one_mul]
@@ -744,7 +746,7 @@ lemma collapsedInsertPrefix_conj (h2 : (2 : F) ≠ 0) :
       mul_one, matP_AGB, List.foldl_nil, Matrix.one_mul, one_mul]
     exact U_tilde_conj_block h2 hrL
   | cons r0 rest =>
-    have hr0 : 1 + r0 ≠ 0 := hrs r0 (List.mem_cons_self _ _)
+    have hr0 : 1 + r0 ≠ 0 := hrs r0 (List.mem_cons_self)
     have hrest : ∀ x ∈ rest, 1 + x ≠ 0 := fun x hx => hrs x (List.mem_cons_of_mem _ hx)
     have hrec := hgo rest rLast (b r0) hrest hrL
     have hfold_shift : ∀ (L : List F) (M : Matrix (Fin 2) (Fin 2) F[X]),
@@ -854,8 +856,8 @@ theorem forward_transfer_duality_pr_plus_G {p : ℕ} (hp : Nat.Prime p) (hp2 : p
         · exact hb_ne _ S.hrLast_ne_neg1
       | cons r0 rest =>
         rw [hrs] at hpref
-        have hr0_0 : r0 ≠ 0 := S.hrs_ne0 r0 (by rw [hrs]; exact List.mem_cons_self _ _)
-        have hr0_1 : 1 + r0 ≠ 0 := S.hrs_ne_neg1 r0 (by rw [hrs]; exact List.mem_cons_self _ _)
+        have hr0_0 : r0 ≠ 0 := S.hrs_ne0 r0 (by rw [hrs]; exact List.mem_cons_self)
+        have hr0_1 : 1 + r0 ≠ 0 := S.hrs_ne_neg1 r0 (by rw [hrs]; exact List.mem_cons_self)
         have hrest_0 : ∀ x ∈ rest, x ≠ 0 := fun x hx => S.hrs_ne0 x (by rw [hrs]; exact List.mem_cons_of_mem _ hx)
         have hrest_1 : ∀ x ∈ rest, 1 + x ≠ 0 := fun x hx => S.hrs_ne_neg1 x (by rw [hrs]; exact List.mem_cons_of_mem _ hx)
         simp only [collapsedInsertPrefix, List.mem_cons] at hpref
@@ -874,8 +876,8 @@ theorem forward_transfer_duality_pr_plus_G {p : ℕ} (hp : Nat.Prime p) (hp2 : p
               intro pB hpB hx0 hx1 z hz
               simp only [collapsedInsertGo, List.mem_cons] at hz
               rcases hz with rfl | htail
-              · exact mul_ne_zero hpB (ha_ne x (hx0 x (List.mem_cons_self _ _)) (hx1 x (List.mem_cons_self _ _)))
-              · exact ih (2 * (1 + x)⁻¹) (hb_ne x (hx1 x (List.mem_cons_self _ _)))
+              · exact mul_ne_zero hpB (ha_ne x (hx0 x (List.mem_cons_self)) (hx1 x (List.mem_cons_self)))
+              · exact ih (2 * (1 + x)⁻¹) (hb_ne x (hx1 x (List.mem_cons_self)))
                   (fun y hy => hx0 y (List.mem_cons_of_mem _ hy))
                   (fun y hy => hx1 y (List.mem_cons_of_mem _ hy)) z htail
           exact hgo_ne rest (2 * (1 + r0)⁻¹) (hb_ne r0 hr0_1) hrest_0 hrest_1 c hgo
@@ -1004,7 +1006,7 @@ theorem forward_transfer_duality_general {p : ℕ} (hp : Nat.Prime p) (hp2 : p �
       | nil => intro _; simp
       | cons x xs ih =>
         intro hne
-        have hx : 1 + x ≠ 0 := hne x (List.mem_cons_self _ _)
+        have hx : 1 + x ≠ 0 := hne x (List.mem_cons_self)
         have hxs : ∀ y ∈ xs, 1 + y ≠ 0 := fun y hy => hne y (List.mem_cons_of_mem _ hy)
         have hfold_shift : ∀ (K : List F) (M : Matrix (Fin 2) (Fin 2) F[X]),
             K.foldl (fun A u => A * matMy (C u) ((X : F[X]) ^ (p ^ mA))) M =
@@ -1116,8 +1118,8 @@ theorem forward_transfer_duality_Gpr_plus_1 {p : ℕ} (hp : Nat.Prime p) (hp2 : 
       fun u hu hu1 => mul_ne_zero (mul_ne_zero h2 hu) (inv_ne_zero hu1)
     have hb_ne : ∀ u : F, 1 + u ≠ 0 → 2 * (1 + u)⁻¹ ≠ 0 :=
       fun u hu1 => mul_ne_zero h2 (inv_ne_zero hu1)
-    have hr0_0 : r0 ≠ 0 := S.hrs_ne0 r0 (by rw [hrs_eq]; exact List.mem_cons_self _ _)
-    have hr0_1 : 1 + r0 ≠ 0 := S.hrs_ne_neg1 r0 (by rw [hrs_eq]; exact List.mem_cons_self _ _)
+    have hr0_0 : r0 ≠ 0 := S.hrs_ne0 r0 (by rw [hrs_eq]; exact List.mem_cons_self)
+    have hr0_1 : 1 + r0 ≠ 0 := S.hrs_ne_neg1 r0 (by rw [hrs_eq]; exact List.mem_cons_self)
     intro c hc
     simp only [w, wordGprPlus1, hrs_eq, List.mem_append, List.mem_cons, List.mem_replicate,
       List.mem_flatten, List.mem_map, List.not_mem_nil, or_false] at hc
@@ -1181,7 +1183,7 @@ theorem forward_transfer_duality_Gpr_plus_1 {p : ℕ} (hp : Nat.Prime p) (hp2 : 
       | nil => intro _; simp
       | cons x xs ih =>
         intro hne
-        have hx : 1 + x ≠ 0 := hne x (List.mem_cons_self _ _)
+        have hx : 1 + x ≠ 0 := hne x (List.mem_cons_self)
         have hxs : ∀ y ∈ xs, 1 + y ≠ 0 := fun y hy => hne y (List.mem_cons_of_mem _ hy)
         have hfold_shift : ∀ (K : List F) (M : Matrix (Fin 2) (Fin 2) F[X]),
             K.foldl (fun A u => A * matMy (C u) ((X : F[X]) ^ (p ^ r))) M =
@@ -1370,7 +1372,7 @@ theorem forward_transfer_duality_general {p : ℕ} (hp : Nat.Prime p) (hp2 : p �
       | nil => intro _; simp
       | cons x xs ih =>
         intro hne
-        have hx : 1 + x ≠ 0 := hne x (List.mem_cons_self _ _)
+        have hx : 1 + x ≠ 0 := hne x (List.mem_cons_self)
         have hxs : ∀ y ∈ xs, 1 + y ≠ 0 := fun y hy => hne y (List.mem_cons_of_mem _ hy)
         have hfold_shift : ∀ (K : List F) (M : Matrix (Fin 2) (Fin 2) F[X]),
             K.foldl (fun A u => A * matMy (C u) ((X : F[X]) ^ (p ^ mA))) M =

@@ -24,6 +24,8 @@ This module formalizes the complete algebraic and combinatorial core of **Theore
 
 namespace DkqOddGirth
 
+noncomputable section
+
 open Polynomial Matrix Finset
 
 section SylvesterJacobian

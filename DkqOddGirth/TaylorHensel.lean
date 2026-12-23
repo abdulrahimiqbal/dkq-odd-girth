@@ -23,6 +23,8 @@ This module proves **Theorem 1** completely end-to-end in Lean 4:
 
 namespace DkqOddGirth
 
+noncomputable section
+
 open Polynomial Matrix Finset
 
 section PolyTopCoeff
@@ -100,7 +102,7 @@ lemma comp_coeff_congr_mod {R : Type*} [CommRing R] {m : ℕ} {P Q Y : R[X]}
       rw [pow_coeff_zero_of_const_zero hY0 k i (by omega), mul_zero]
     have h1 := Finset.sum_subset (Finset.subset_union_left (s₁ := A.support) (s₂ := Finset.range m))
       (fun k _ hna => by
-        have : A.coeff k = 0 := Polynomial.not_mem_support_iff.mp hna
+        have : A.coeff k = 0 := Polynomial.notMem_support_iff.mp hna
         rw [this, zero_mul])
     have h2 := Finset.sum_subset (Finset.subset_union_right (s₁ := A.support) (s₂ := Finset.range m))
       (fun k _ hnm => hsub k hnm)
@@ -147,7 +149,7 @@ lemma poly_finset_prod_bound_and_top {R : Type*} [CommRing R] {ι : Type*} (s : 
     have hfa : ∀ d > D, (f a).coeff d = 0 := hf a (Finset.mem_insert_self a s)
     have hfs : ∀ i ∈ s, ∀ d > D, (f i).coeff d = 0 := fun i hi => hf i (Finset.mem_insert_of_mem hi)
     obtain ⟨hdeg, htop⟩ := ih hfs
-    rw [Finset.prod_insert ha, Finset.prod_insert ha, Finset.card_insert_of_not_mem ha,
+    rw [Finset.prod_insert ha, Finset.prod_insert ha, Finset.card_insert_of_notMem ha,
         add_mul, one_mul, add_comm]
     have hmul := poly_mul_bound_and_top hfa hdeg
     exact ⟨hmul.1, by rw [hmul.2, htop]⟩
@@ -226,7 +228,7 @@ lemma seriesDivUnit_poly_top {N D : ℕ} (hN : 1 ≤ N) (P : Polynomial ℤ[X])
   have hdeg_all : ∀ j, ∀ d > D, (seriesDivUnit P Q j).coeff d = 0 := by
     intro j
     induction j using Nat.strong_induction_on with
-    | h j ih =>
+    | ind j ih =>
       intro d hd
       cases j with
       | zero => simpa [seriesDivUnit] using hdeg 0 d hd
