@@ -138,11 +138,11 @@ theorem trace_pow_prime_pow {F : Type*} [Field F] {p : ℕ} (hp : Nat.Prime p) (
   have hfrob := frob_pow_odd_char hp hp2 A htr r
   have htr_eq := congrArg Matrix.trace hfrob
   have htrC : ((2 : F[X]) • A - 1).trace = 0 := by
-    simp [Matrix.trace, Fin.sum_univ_two]
-    have : A 0 0 + A 1 1 = 1 := by simpa [Matrix.trace, Fin.sum_univ_two] using htr
+    simp [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two]
+    have : A 0 0 + A 1 1 = 1 := by simpa [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two] using htr
     linear_combination 2 * this
   have htr1 : (1 : Matrix (Fin 2) (Fin 2) F[X]).trace = 2 := by
-    simp [Matrix.trace, Fin.sum_univ_two]; ring
+    simp [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two]; ring
   rw [Matrix.trace_smul, Matrix.trace_add, Matrix.trace_smul, htrC, smul_zero, add_zero, htr1] at htr_eq
   exact mul_left_cancel₀ h2P (by simpa [smul_eq_mul] using htr_eq)
 
@@ -496,7 +496,7 @@ lemma isGood_of_comp_xy (h2 : (2 : F) ≠ 0) {w : List F}
     rw [this]; exact Polynomial.natDegree_X_pow_add_C
   have htr : (Iword w).comp (xyPoly F) = (1 : F[X]).comp (xyPoly F) := by
     rw [Polynomial.one_comp, ← h]
-    simp [Iword, Matrix.trace, Fin.sum_univ_two, Polynomial.add_comp]
+    simp [Iword, Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two, Polynomial.add_comp]
   have hsub : (Iword w - 1).comp (xyPoly F) = 0 := by
     rw [Polynomial.sub_comp, htr, sub_self]
   by_contra hne
@@ -791,22 +791,22 @@ lemma trace_AGB_substituted {p : ℕ} (S : ValidAGBSol F) (mA mB : ℕ) :
       C ((S.rs.map (1 + ·)).prod * (1 + S.rLast)) := by
   let P' := (matP_AGB S.rs S.rLast).map (Polynomial.comp · (X ^ (p ^ mA)))
   have htr' : P'.trace = C ((S.rs.map (1 + ·)).prod * (1 + S.rLast)) := by
-    simp only [P', Matrix.trace, Fin.sum_univ_two, Matrix.map_apply]
+    simp only [P', Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two, Matrix.map_apply]
     rw [← Polynomial.add_comp]
     have htr := S.htr
-    simp only [Matrix.trace, Fin.sum_univ_two] at htr
+    simp only [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two] at htr
     rw [htr, Polynomial.C_comp]
   have hoff' : P' 0 1 + P' 1 0 = 0 := by
     simp only [P', Matrix.map_apply]
     rw [← Polynomial.add_comp, S.hoff, Polynomial.zero_comp]
   rw [Matrix.trace, Fin.sum_univ_two]
-  simp only [matF, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero,
+  simp only [matF, Matrix.diag_apply, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.head_cons, mul_one]
   calc P' 0 0 + P' 0 1 * X ^ p ^ mB + (P' 1 0 * X ^ p ^ mB + P' 1 1)
       = (P' 0 0 + P' 1 1) + (P' 0 1 + P' 1 0) * X ^ p ^ mB := by ring
     _ = C ((S.rs.map (1 + ·)).prod * (1 + S.rLast)) := by
         rw [hoff', zero_mul, add_zero]
-        simpa [Matrix.trace, Fin.sum_univ_two] using htr'
+        simpa [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two] using htr'
 
 /-- **Forward Transfer Duality Theorem I (`p^r + G`)**:
 For any valid `A^G B` solution `S` over a field `F` of odd prime characteristic `p`,
@@ -1521,7 +1521,7 @@ theorem converse_transfer_duality_pole_free (h2 : (2 : F) ≠ 0)
   subst hlam
   simp only [sub_self, map_zero, zero_mul, add_zero, zero_add, map_one, one_mul] at h1 hdiff'
   have htr : P.trace = C ((rs.map (1 + ·)).prod * (1 + rLast)) := by
-    rw [Matrix.trace, Fin.sum_univ_two]
+    rw [Matrix.trace, Fin.sum_univ_two, Matrix.diag_apply, Matrix.diag_apply]
     apply mul_left_cancel₀ X_ne_zero
     linear_combination h1
   have hoff : P 0 1 + P 1 0 = 0 :=

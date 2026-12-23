@@ -128,11 +128,11 @@ lemma prodIdx_append_singleton (u : List R) (x : R) :
     · have hodd : rest.length % 2 = 1 := by simp at h; omega
       obtain ⟨h1, h2⟩ := ih.2 hodd
       simp only [List.cons_append, prodEvenIdx_cons, prodOddIdx_cons, h1, h2]
-      exact ⟨by ring, rfl⟩
+      exact ⟨by ring, trivial⟩
     · have hev : rest.length % 2 = 0 := by simp at h; omega
       obtain ⟨h1, h2⟩ := ih.1 hev
       simp only [List.cons_append, prodEvenIdx_cons, prodOddIdx_cons, h1, h2]
-      exact ⟨rfl, by ring⟩
+      exact ⟨trivial, trivial⟩
 
 lemma prodIdx_map_mul (lam : R) (u : List R) :
     (u.length % 2 = 0 →
@@ -316,7 +316,7 @@ lemma Qtilde_coeff (w : List R) (i j : Fin 2) (m : ℕ) :
             have hsub2 : ws.length + 1 - m / 2 - 1 = ws.length - m / 2 := by omega
             rw [hsub2]
           · simp only [show ¬(m % 2 = 0 ∧ m ≤ 2 * ws.length) by omega,
-              show ¬(1 ≤ ws.length + 1 - m / 2) by omega, ↓reduceIte]; ring
+              show ¬(1 ≤ ws.length + 1 - m / 2) by omega, ↓reduceIte]
       · simp only [hcond, ↓reduceIte]
         have h1 : (if 2 ≤ m then (Qtilde ws 0 j).coeff (m - 2) else 0) = 0 := by
           split_ifs with hm2
@@ -403,17 +403,25 @@ def matE : Matrix (Fin 2) (Fin 2) F[X] :=
 `X * M(a X) * diag(b X, 1) = b * diag(a X, 1) * T̃((ab)⁻¹)`. -/
 lemma step_conj_Ttilde {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
     (X : F[X]) • (matM a * matS b) = C b • (matS a * matTtilde (a * b)⁻¹) := by
-  ext i j
+  apply Matrix.ext
+  intro i j
   fin_cases i <;> fin_cases j
-  · simp [matM, matS, matTtilde, Matrix.mul_apply, Fin.sum_univ_two]; ring
-  · simp only [matM, matS, matTtilde, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
-      Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      mul_zero, zero_mul, add_zero, zero_add, mul_one]
+  · change ((X : F[X]) • (matM a * matS b)) 0 0 = (C b • (matS a * matTtilde (a * b)⁻¹)) 0 0
+    simp only [matM, matS, matTtilde, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
+      Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+  · change ((X : F[X]) • (matM a * matS b)) 0 1 = (C b • (matS a * matTtilde (a * b)⁻¹)) 0 1
+    simp only [matM, matS, matTtilde, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
+      Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
     have hinv : b * (a * (a * b)⁻¹) = 1 := by field_simp [ha, hb]
-    calc X * 1 = C (b * (a * (a * b)⁻¹)) * X := by rw [hinv, map_one, one_mul]
-      _ = C b * (C a * X * C (a * b)⁻¹) := by simp only [map_mul]; ring
-  · simp [matM, matS, matTtilde, Matrix.mul_apply, Fin.sum_univ_two]; ring
-  · simp [matM, matS, matTtilde, Matrix.mul_apply, Fin.sum_univ_two]
+    have h1 : C b * (C a * C (a * b)⁻¹) = (1 : F[X]) := by
+      rw [← map_mul, ← map_mul, hinv, map_one]
+    linear_combination -X * h1
+  · change ((X : F[X]) • (matM a * matS b)) 1 0 = (C b • (matS a * matTtilde (a * b)⁻¹)) 1 0
+    simp only [matM, matS, matTtilde, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
+      Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
+  · change ((X : F[X]) • (matM a * matS b)) 1 1 = (C b • (matS a * matTtilde (a * b)⁻¹)) 1 1
+    simp only [matM, matS, matTtilde, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
+      Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]; ring
 
 /-- Cyclic/twisted adjacent inverse-product weights attached to `α`. -/
 def pairWeights (b : F) : List F → List F
@@ -453,7 +461,7 @@ lemma prodM_conj_Qtilde (b : F) (hb : b ≠ 0) :
       _ = (X : F[X]) • (matM a₁ * (C (rs.prod * b) • (matS a₂ * Qtilde (pairWeights b (a₂ :: rs))))) := by
           rw [hrec]
       _ = C (rs.prod * b) • (((X : F[X]) • (matM a₁ * matS a₂)) * Qtilde (pairWeights b (a₂ :: rs))) := by
-          rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, Matrix.smul_mul, smul_comm]
+          rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, smul_comm]
       _ = C (rs.prod * b) • ((C a₂ • (matS a₁ * matTtilde (a₁ * a₂)⁻¹)) * Qtilde (pairWeights b (a₂ :: rs))) := by
           rw [hstep]
       _ = C (a₂ * rs.prod * b) • (matS a₁ * (matTtilde (a₁ * a₂)⁻¹ * Qtilde (pairWeights b (a₂ :: rs)))) := by

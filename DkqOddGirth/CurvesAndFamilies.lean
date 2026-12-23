@@ -86,7 +86,7 @@ noncomputable def E3_valid_sol (s1 y : F)
         C ((1 + r0) * (1 + s1) * (1 + s1) * (1 + -r0)) +
         C (s1 * (s1 + 2) - r0 ^ 2 * (2 * s1 + 1)) * (X ^ 2 - 1) := by
       simp only [matP_AGB, List.foldl_cons, List.foldl_nil, Matrix.one_mul, matMy,
-        Matrix.trace, Fin.sum_univ_two, Matrix.mul_apply, Matrix.of_apply,
+        Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two, Matrix.mul_apply, Matrix.of_apply,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
         map_neg, map_mul, map_add, map_sub, map_one, map_ofNat]
       ring
@@ -241,7 +241,7 @@ noncomputable def C4_valid_sol (u v : F)
           C ((s2 + 2 * s1 * s2 + 2 * s1 + s1 ^ 2 * s2) - r0 ^ 2 * (s1 ^ 2 + 2 * s1 * s2 + 2 * s1 + 1)) * (X ^ 2 - 1) +
           C (s1 ^ 2 - r0 ^ 2 * s2) * (X ^ 4 - 1) := by
         simp only [matP_AGB, List.foldl_cons, List.foldl_nil, Matrix.one_mul, matMy,
-          Matrix.trace, Fin.sum_univ_two, Matrix.mul_apply, Matrix.of_apply,
+          Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two, Matrix.mul_apply, Matrix.of_apply,
           Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
           map_neg, map_mul, map_add, map_sub, map_one, map_ofNat]
         ring
