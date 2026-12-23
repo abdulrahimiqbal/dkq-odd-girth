@@ -70,19 +70,22 @@ lemma Qword_coeff_zero_of_gt (w : List R) (i j : Fin 2) (d : ℕ) (hd : w.length
     (Qword w i j).coeff d = 0 := by
   induction w generalizing i j d with
   | nil =>
-    fin_cases i <;> fin_cases j <;> simp [Qword, Nat.ne_of_gt hd]
+    simp only [List.length_nil] at hd
+    fin_cases i <;> fin_cases j <;> simp [Qword, coeff_one, show d ≠ 0 by omega]
   | cons a ws ih =>
     simp only [List.length_cons] at hd
-    rw [Qword_cons]
+    have h0 : (Qword (a :: ws)) 0 j = Qword ws 0 j + C a * X * Qword ws 1 j := by
+      simp [Qword_cons, matT, Matrix.mul_apply, Fin.sum_univ_two]
+    have h1 : (Qword (a :: ws)) 1 j = Qword ws 0 j := by
+      simp [Qword_cons, matT, Matrix.mul_apply, Fin.sum_univ_two]
     fin_cases i
-    · simp only [matT, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, one_mul, coeff_add]
-      rw [ih 0 j d (by omega), zero_add, mul_assoc, coeff_C_mul, mul_comm X]
+    · change (Qword (a :: ws) 0 j).coeff d = 0
+      rw [h0, coeff_add, ih 0 j d (by omega), zero_add, mul_assoc, coeff_C_mul, mul_comm X]
       cases d with
       | zero => omega
       | succ d' => rw [coeff_mul_X, ih 1 j d' (by omega), mul_zero]
-    · simp only [matT, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, one_mul, zero_mul, add_zero]
+    · change (Qword (a :: ws) 1 j).coeff d = 0
+      rw [h1]
       exact ih 0 j d (by omega)
 
 /-- Product of odd-indexed (`0, 2, ...`) and even-indexed (`1, 3, ...`) entries of a list. -/
@@ -95,6 +98,65 @@ def prodOddIdx : List R → R
   | [] => 1
   | [_] => 1
   | _ :: b :: rest => b * prodOddIdx rest
+
+lemma prodIdx_cons_both (l : List R) :
+    (∀ a : R, prodEvenIdx (a :: l) = a * prodOddIdx l) ∧
+    (∀ a : R, prodOddIdx (a :: l) = prodEvenIdx l) := by
+  induction l with
+  | nil =>
+    refine ⟨fun a => by simp [prodEvenIdx, prodOddIdx], fun a => by simp [prodEvenIdx, prodOddIdx]⟩
+  | cons b rest ih =>
+    refine ⟨fun a => ?_, fun a => ?_⟩
+    · simp only [prodEvenIdx, ih.2 b]
+    · simp only [prodOddIdx, ih.1 b]
+
+lemma prodEvenIdx_cons (a : R) (l : List R) : prodEvenIdx (a :: l) = a * prodOddIdx l :=
+  (prodIdx_cons_both l).1 a
+
+lemma prodOddIdx_cons (a : R) (l : List R) : prodOddIdx (a :: l) = prodEvenIdx l :=
+  (prodIdx_cons_both l).2 a
+
+lemma prodIdx_append_singleton (u : List R) (x : R) :
+    (u.length % 2 = 0 →
+      prodEvenIdx (u ++ [x]) = prodEvenIdx u * x ∧ prodOddIdx (u ++ [x]) = prodOddIdx u) ∧
+    (u.length % 2 = 1 →
+      prodEvenIdx (u ++ [x]) = prodEvenIdx u ∧ prodOddIdx (u ++ [x]) = prodOddIdx u * x) := by
+  induction u with
+  | nil => simp [prodEvenIdx, prodOddIdx]
+  | cons a rest ih =>
+    refine ⟨fun h => ?_, fun h => ?_⟩
+    · have hodd : rest.length % 2 = 1 := by simp at h; omega
+      obtain ⟨h1, h2⟩ := ih.2 hodd
+      simp only [List.cons_append, prodEvenIdx_cons, prodOddIdx_cons, h1, h2]
+      exact ⟨by ring, rfl⟩
+    · have hev : rest.length % 2 = 0 := by simp at h; omega
+      obtain ⟨h1, h2⟩ := ih.1 hev
+      simp only [List.cons_append, prodEvenIdx_cons, prodOddIdx_cons, h1, h2]
+      exact ⟨rfl, by ring⟩
+
+lemma prodIdx_map_mul (lam : R) (u : List R) :
+    (u.length % 2 = 0 →
+      prodEvenIdx (u.map (lam * ·)) = lam ^ (u.length / 2) * prodEvenIdx u ∧
+      prodOddIdx (u.map (lam * ·)) = lam ^ (u.length / 2) * prodOddIdx u) ∧
+    (u.length % 2 = 1 →
+      prodEvenIdx (u.map (lam * ·)) = lam ^ (u.length / 2 + 1) * prodEvenIdx u ∧
+      prodOddIdx (u.map (lam * ·)) = lam ^ (u.length / 2) * prodOddIdx u) := by
+  induction u with
+  | nil => simp [prodEvenIdx, prodOddIdx]
+  | cons a rest ih =>
+    refine ⟨fun h => ?_, fun h => ?_⟩
+    · have hodd : rest.length % 2 = 1 := by simp at h; omega
+      obtain ⟨h1, h2⟩ := ih.2 hodd
+      simp only [List.map_cons, prodEvenIdx_cons, prodOddIdx_cons, List.length_cons, h1, h2]
+      have hd : (rest.length + 1) / 2 = rest.length / 2 + 1 := by omega
+      rw [hd, pow_succ]
+      exact ⟨by ring, by ring⟩
+    · have hev : rest.length % 2 = 0 := by simp at h; omega
+      obtain ⟨h1, h2⟩ := ih.1 hev
+      simp only [List.map_cons, prodEvenIdx_cons, prodOddIdx_cons, List.length_cons, h1, h2]
+      have hd : (rest.length + 1) / 2 = rest.length / 2 := by omega
+      rw [hd, pow_succ]
+      exact ⟨by ring, by ring⟩
 
 /-- For an even-length word `w` of length `2m`, the coefficient of `X^m` in `I_w(X)` is
 `prodEvenIdx w + prodOddIdx w`! -/
@@ -112,15 +174,15 @@ lemma Qword_even_top_coeffs (m : ℕ) :
     have hnil : w = [] := List.eq_nil_of_length_eq_zero (by omega)
     subst hnil
     refine ⟨by simp [Qword, prodEvenIdx], by simp [Qword, prodOddIdx], ?_, ?_, ?_, ?_⟩
-    · intro d hd; simp [Qword, Nat.ne_of_gt hd]
+    · intro d hd; simp [Qword, coeff_one, show d ≠ 0 by omega]
     · intro d _; simp [Qword]
     · intro d _ hm; omega
-    · intro d hd; simp [Qword, Nat.ne_of_gt hd]
+    · intro d hd; simp [Qword, coeff_one, show d ≠ 0 by omega]
   | succ m ih =>
     intro w hw
     rcases w with _ | ⟨a, _ | ⟨b, rest⟩⟩
     · simp at hw
-    · simp at hw
+    · simp at hw; omega
     · have hlen : rest.length = 2 * m := by simp at hw; omega
       obtain ⟨h00, h11, d00, d01, d10, d11⟩ := ih rest hlen
       have hpair : matT (C a * X) * matT (C b * X) =
@@ -193,7 +255,7 @@ lemma Qword_even_top_coeffs (m : ℕ) :
 lemma Iword_even_top_coeff {m : ℕ} {w : List R} (hw : w.length = 2 * m) :
     (Iword w).coeff m = prodEvenIdx w + prodOddIdx w := by
   obtain ⟨h00, h11, _⟩ := Qword_even_top_coeffs m w hw
-  simp only [Iword, Matrix.trace, Fin.sum_univ_two, coeff_add, h00, h11]
+  simp only [Iword, Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two, coeff_add, h00, h11]
 
 /-- Homogenized transfer matrix `T̃(a) = [[X², a], [X², 0]] ∈ M₂(R[X])`. -/
 def matTtilde (a : R) : Matrix (Fin 2) (Fin 2) R[X] :=
@@ -213,15 +275,20 @@ lemma Qtilde_coeff (w : List R) (i j : Fin 2) (m : ℕ) :
     simp only [Qtilde, Qword, List.length_nil, mul_zero]
     fin_cases i <;> fin_cases j <;> cases m with
     | zero => simp
-    | succ m' => simp
+    | succ m' => simp [coeff_one]
   | cons a ws ih =>
-    have hT : Qtilde (a :: ws) = matTtilde a * Qtilde ws := rfl
-    have hQ : Qword (a :: ws) = matT (C a * X) * Qword ws := rfl
-    rw [hT, hQ]
+    have hT0 : Qtilde (a :: ws) 0 j = X ^ 2 * Qtilde ws 0 j + C a * Qtilde ws 1 j := by
+      simp [Qtilde, matTtilde, Matrix.mul_apply, Fin.sum_univ_two]
+    have hT1 : Qtilde (a :: ws) 1 j = X ^ 2 * Qtilde ws 0 j := by
+      simp [Qtilde, matTtilde, Matrix.mul_apply, Fin.sum_univ_two]
+    have hQ0 : Qword (a :: ws) 0 j = Qword ws 0 j + C a * X * Qword ws 1 j := by
+      simp [Qword_cons, matT, Matrix.mul_apply, Fin.sum_univ_two]
+    have hQ1 : Qword (a :: ws) 1 j = Qword ws 0 j := by
+      simp [Qword_cons, matT, Matrix.mul_apply, Fin.sum_univ_two]
     fin_cases i
-    · simp only [matTtilde, matT, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, one_mul, coeff_add,
-        coeff_C_mul, List.length_cons]
+    · change (Qtilde (a :: ws) 0 j).coeff m =
+        if m % 2 = 0 ∧ m ≤ 2 * (a :: ws).length then (Qword (a :: ws) 0 j).coeff ((a :: ws).length - m / 2) else 0
+      rw [hT0, hQ0, List.length_cons, coeff_add, coeff_add, coeff_C_mul]
       have hX2 : (X ^ 2 * Qtilde ws 0 j).coeff m =
           if 2 ≤ m then (Qtilde ws 0 j).coeff (m - 2) else 0 := by
         rw [mul_comm, coeff_mul_X_pow']
@@ -248,39 +315,41 @@ lemma Qtilde_coeff (w : List R) (i j : Fin 2) (m : ℕ) :
           · rw [if_pos ⟨hcond.1, hmtop⟩, if_pos (by omega : 1 ≤ ws.length + 1 - m / 2)]
             have hsub2 : ws.length + 1 - m / 2 - 1 = ws.length - m / 2 := by omega
             rw [hsub2]
-          · rw [if_neg (by omega), if_neg (by omega)]; ring
-      · rw [if_neg hcond]
+          · simp only [show ¬(m % 2 = 0 ∧ m ≤ 2 * ws.length) by omega,
+              show ¬(1 ≤ ws.length + 1 - m / 2) by omega, ↓reduceIte]; ring
+      · simp only [hcond, ↓reduceIte]
         have h1 : (if 2 ≤ m then (Qtilde ws 0 j).coeff (m - 2) else 0) = 0 := by
           split_ifs with hm2
-          · rw [ih 0 j (m - 2), if_neg (by omega)]
+          · rw [ih 0 j (m - 2)]; simp only [show ¬((m - 2) % 2 = 0 ∧ m - 2 ≤ 2 * ws.length) by omega, ↓reduceIte]
           · rfl
-        rw [h1, if_neg (by omega)]; ring
-    · simp only [matTtilde, matT, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, one_mul, zero_mul,
-        add_zero, List.length_cons]
-      rw [mul_comm, coeff_mul_X_pow']
+        rw [h1]; simp only [show ¬(m % 2 = 0 ∧ m ≤ 2 * ws.length) by omega, ↓reduceIte]; ring
+    · change (Qtilde (a :: ws) 1 j).coeff m =
+        if m % 2 = 0 ∧ m ≤ 2 * (a :: ws).length then (Qword (a :: ws) 1 j).coeff ((a :: ws).length - m / 2) else 0
+      rw [hT1, hQ1, List.length_cons, mul_comm, coeff_mul_X_pow']
       by_cases hcond : m % 2 = 0 ∧ m ≤ 2 * (ws.length + 1)
       · rw [if_pos hcond]
         by_cases hm0 : m = 0
         · subst hm0
-          rw [if_neg (by omega : ¬(2 ≤ 0)), Nat.zero_div, Nat.sub_zero]
+          simp only [show ¬(2 ≤ (0 : ℕ)) by omega, ↓reduceIte, Nat.zero_div, Nat.sub_zero]
           exact (Qword_coeff_zero_of_gt ws 0 j (ws.length + 1) (by omega)).symm
         · rw [if_pos (by omega : 2 ≤ m), ih 0 j (m - 2), if_pos (by omega)]
           have hsub : ws.length - (m - 2) / 2 = ws.length + 1 - m / 2 := by omega
           rw [hsub]
-      · rw [if_neg hcond]
+      · simp only [hcond, ↓reduceIte]
         split_ifs with hm2
-        · rw [ih 0 j (m - 2), if_neg (by omega)]
+        · rw [ih 0 j (m - 2)]; simp only [show ¬((m - 2) % 2 = 0 ∧ m - 2 ≤ 2 * ws.length) by omega, ↓reduceIte]
         · rfl
 
 /-- If `w` is good (`I_w(x) = 1`), then `tr(Q̃_w(X)) = X^{2 |w|}`! -/
 lemma trace_Qtilde_of_isGood {w : List R} (hgood : IsGood w) :
     (Qtilde w).trace = X ^ (2 * w.length) := by
   ext m
-  rw [Matrix.trace, Fin.sum_univ_two, coeff_add, Qtilde_coeff, Qtilde_coeff, coeff_X_pow]
+  rw [Matrix.trace, Fin.sum_univ_two]
+  simp only [Matrix.diag_apply]
+  rw [coeff_add, Qtilde_coeff, Qtilde_coeff, coeff_X_pow]
   have htr : (Qword w 0 0).coeff (w.length - m / 2) + (Qword w 1 1).coeff (w.length - m / 2) =
       (Iword w).coeff (w.length - m / 2) := by
-    simp [Iword, Matrix.trace, Fin.sum_univ_two]
+    simp [Iword, Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two]
   by_cases hcond : m % 2 = 0 ∧ m ≤ 2 * w.length
   · rw [if_pos hcond, if_pos hcond, htr, hgood, coeff_one]
     split_ifs with h1 h2
@@ -288,7 +357,7 @@ lemma trace_Qtilde_of_isGood {w : List R} (hgood : IsGood w) :
     · omega
     · omega
     · rfl
-  · rw [if_neg hcond, if_neg hcond, add_zero, if_neg (by omega)]
+  · simp only [hcond, ↓reduceIte, add_zero, show ¬(m = 2 * w.length) by omega]
 
 /-- Scaling invariance of goodness: `I_{λ w}(x) = I_w(λ x)`. -/
 lemma Qword_scale (lam : R) (w : List R) :
@@ -305,14 +374,15 @@ lemma Qword_scale (lam : R) (w : List R) :
     rw [List.map_cons, Qword_cons, Qword_cons, ih, hmul_comp]
     congr 1
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [matT, Polynomial.mul_comp, Polynomial.C_comp, Polynomial.X_comp, map_mul, mul_assoc]
+      simp [matT, Polynomial.mul_comp, Polynomial.C_comp, Polynomial.X_comp, map_mul, mul_assoc] <;> ring
 
 lemma isGood_scale {lam : R} {w : List R} (h : IsGood w) : IsGood (w.map (lam * ·)) := by
   unfold IsGood Iword at h ⊢
   rw [Qword_scale, Matrix.trace, Fin.sum_univ_two]
-  simp only [Matrix.map_apply]
+  simp only [Matrix.diag_apply, Matrix.map_apply]
   rw [← Polynomial.add_comp]
-  have : Qword w 0 0 + Qword w 1 1 = 1 := by simpa [Matrix.trace, Fin.sum_univ_two] using h
+  have : Qword w 0 0 + Qword w 1 1 = 1 := by
+    simpa [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two] using h
   rw [this, Polynomial.one_comp]
 
 end TransferMatrix
@@ -332,13 +402,13 @@ def matE : Matrix (Fin 2) (Fin 2) F[X] :=
 /-- One-step polynomial conjugation identity:
 `X * M(a X) * diag(b X, 1) = b * diag(a X, 1) * T̃((ab)⁻¹)`. -/
 lemma step_conj_Ttilde {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
-    X • (matM a * matS b) = C b • (matS a * matTtilde (a * b)⁻¹) := by
+    (X : F[X]) • (matM a * matS b) = C b • (matS a * matTtilde (a * b)⁻¹) := by
   ext i j
   fin_cases i <;> fin_cases j
   · simp [matM, matS, matTtilde, Matrix.mul_apply, Fin.sum_univ_two]; ring
   · simp only [matM, matS, matTtilde, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
       Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, mul_zero, zero_mul, add_zero, zero_add, mul_one]
+      mul_zero, zero_mul, add_zero, zero_add, mul_one]
     have hinv : b * (a * (a * b)⁻¹) = 1 := by field_simp [ha, hb]
     calc X * 1 = C (b * (a * (a * b)⁻¹)) * X := by rw [hinv, map_one, one_mul]
       _ = C b * (C a * X * C (a * b)⁻¹) := by simp only [map_mul]; ring
@@ -361,7 +431,7 @@ lemma pairWeights_length (b : F) (α : List F) : (pairWeights b α).length = α.
 
 lemma prodM_conj_Qtilde (b : F) (hb : b ≠ 0) :
     ∀ (a₁ : F) (rest : List F), a₁ ≠ 0 → (∀ c ∈ rest, c ≠ 0) →
-      X ^ (rest.length + 1) • (prodM (a₁ :: rest) * matS b) =
+      (X : F[X]) ^ (rest.length + 1) • (prodM (a₁ :: rest) * matS b) =
         C (rest.prod * b) • (matS a₁ * Qtilde (pairWeights b (a₁ :: rest))) := by
   intro a₁ rest
   induction rest generalizing a₁ with
@@ -377,12 +447,12 @@ lemma prodM_conj_Qtilde (b : F) (hb : b ≠ 0) :
     have hstep := step_conj_Ttilde ha₁ ha₂
     have hrec := ih a₂ ha₂ hrs
     simp only [List.length_cons, List.prod_cons, pairWeights, Qtilde]
-    calc X ^ (rs.length + 1 + 1) • (prodM (a₁ :: a₂ :: rs) * matS b)
-        = X • (matM a₁ * (X ^ (rs.length + 1) • (prodM (a₂ :: rs) * matS b))) := by
+    calc (X : F[X]) ^ (rs.length + 1 + 1) • (prodM (a₁ :: a₂ :: rs) * matS b)
+        = (X : F[X]) • (matM a₁ * ((X : F[X]) ^ (rs.length + 1) • (prodM (a₂ :: rs) * matS b))) := by
           rw [prodM_cons, Matrix.mul_assoc, Matrix.mul_smul, smul_smul, pow_succ']
-      _ = X • (matM a₁ * (C (rs.prod * b) • (matS a₂ * Qtilde (pairWeights b (a₂ :: rs))))) := by
+      _ = (X : F[X]) • (matM a₁ * (C (rs.prod * b) • (matS a₂ * Qtilde (pairWeights b (a₂ :: rs))))) := by
           rw [hrec]
-      _ = C (rs.prod * b) • ((X • (matM a₁ * matS a₂)) * Qtilde (pairWeights b (a₂ :: rs))) := by
+      _ = C (rs.prod * b) • (((X : F[X]) • (matM a₁ * matS a₂)) * Qtilde (pairWeights b (a₂ :: rs))) := by
           rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, Matrix.smul_mul, smul_comm]
       _ = C (rs.prod * b) • ((C a₂ • (matS a₁ * matTtilde (a₁ * a₂)⁻¹)) * Qtilde (pairWeights b (a₂ :: rs))) := by
           rw [hstep]
@@ -397,10 +467,11 @@ lemma trace_prodM_of_good {a₁ : F} {rest : List F} (ha₁ : a₁ ≠ 0) (hrest
   have h00 := congrArg (fun M => M 0 0) hconj
   have h11 := congrArg (fun M => M 1 1) hconj
   simp only [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Fin.sum_univ_two, matS,
-    Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+    Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
     mul_zero, zero_mul, add_zero, zero_add, mul_one, one_mul] at h00 h11
   have htr_Q := trace_Qtilde_of_isGood hgood
   rw [pairWeights_length, List.length_cons, Matrix.trace, Fin.sum_univ_two] at htr_Q
+  simp only [Matrix.diag_apply] at htr_Q
   have haX_ne : C a₁ * X ≠ 0 := mul_ne_zero (C_ne_zero.mpr ha₁) X_ne_zero
   have h00' : X ^ (rest.length + 1) * prodM (a₁ :: rest) 0 0 =
       C (rest.prod * a₁) * Qtilde (pairWeights a₁ (a₁ :: rest)) 0 0 := by
@@ -408,7 +479,9 @@ lemma trace_prodM_of_good {a₁ : F} {rest : List F} (ha₁ : a₁ ≠ 0) (hrest
     linear_combination h00
   have hsum : X ^ (rest.length + 1) * (prodM (a₁ :: rest)).trace =
       C (a₁ * rest.prod) * X ^ (2 * (rest.length + 1)) := by
-    rw [Matrix.trace, Fin.sum_univ_two, mul_add, h00', h11, ← mul_add, htr_Q]
+    rw [Matrix.trace, Fin.sum_univ_two]
+    simp only [Matrix.diag_apply]
+    rw [mul_add, h00', h11, ← mul_add, htr_Q]
     congr 1; ring
   have hXn_ne : (X : F[X]) ^ (rest.length + 1) ≠ 0 := pow_ne_zero _ X_ne_zero
   apply mul_left_cancel₀ hXn_ne
@@ -426,10 +499,11 @@ lemma trace_prodM_mul_E_of_good {a₁ : F} {rest : List F} (ha₁ : a₁ ≠ 0) 
   have h00 := congrArg (fun M => M 0 0) hconj
   have h11 := congrArg (fun M => M 1 1) hconj
   simp only [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Fin.sum_univ_two, matS,
-    Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+    Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
     mul_zero, zero_mul, add_zero, zero_add, mul_one, one_mul, map_neg] at h00 h11
   have htr_Q := trace_Qtilde_of_isGood hgood
   rw [pairWeights_length, List.length_cons, Matrix.trace, Fin.sum_univ_two] at htr_Q
+  simp only [Matrix.diag_apply] at htr_Q
   have haX_ne : C a₁ * X ≠ 0 := mul_ne_zero (C_ne_zero.mpr ha₁) X_ne_zero
   have hm : C (rest.prod * -a₁) = -C (rest.prod * a₁) := by rw [mul_neg, map_neg]
   rw [hm] at h00 h11
@@ -442,7 +516,7 @@ lemma trace_prodM_mul_E_of_good {a₁ : F} {rest : List F} (ha₁ : a₁ ≠ 0) 
     linear_combination -h11
   have htrE : (prodM (a₁ :: rest) * matE).trace =
       prodM (a₁ :: rest) 0 0 + (-prodM (a₁ :: rest) 1 1) := by
-    simp [Matrix.trace, Fin.sum_univ_two, matE, Matrix.mul_apply]
+    simp [Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two, matE, Matrix.mul_apply]
   have hsum : X ^ (rest.length + 1) * (prodM (a₁ :: rest) * matE).trace =
       C (a₁ * rest.prod) * X ^ (2 * (rest.length + 1)) := by
     rw [htrE, mul_add, h00', h11', ← mul_add, htr_Q]
@@ -474,7 +548,7 @@ lemma prodM_neg_even (α : List F) (heven : Even α.length) :
   | succ m ih =>
     rcases α with _ | ⟨a, _ | ⟨b, rest⟩⟩
     · simp at hm
-    · simp at hm
+    · simp at hm; omega
     · have hrest : rest.length = m + m := by simp at hm; omega
       have hstep : matM (-a) * matM (-b) = matE * (matM a * matM b) * matE := by
         ext i j; fin_cases i <;> fin_cases j <;>
@@ -504,21 +578,27 @@ lemma doubled_odd_gives_circuit {n : ℕ} (hn : 3 ≤ n) (hodd : Odd n)
   apply circuit_of_P_congr_one hn (α ++ α) (by simp [hlen]; omega)
     (by intro c hc; rcases List.mem_append.mp hc with h | h <;> exact hne c h)
   · intro j hj0 hjn
-    rw [hsq]; simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_eq,
-      coeff_add, coeff_one, if_neg (by omega : j ≠ 0), add_zero]
-    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow', if_neg (by omega), mul_zero]
+    rw [hsq, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_eq,
+      coeff_add, coeff_one]
+    simp only [show j ≠ 0 by omega, ↓reduceIte, add_zero]
+    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow']
+    simp only [show ¬(n ≤ j) by omega, ↓reduceIte, mul_zero]
   · intro j hjn
-    rw [hsq]; simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
-      show (0 : Fin 2) ≠ 1 by decide, Matrix.one_apply_ne, add_zero]
-    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow', if_neg (by omega), mul_zero]
+    rw [hsq, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+      Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1), add_zero]
+    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow']
+    simp only [show ¬(n ≤ j) by omega, ↓reduceIte, mul_zero]
   · intro j hjn
-    rw [hsq]; simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
-      show (1 : Fin 2) ≠ 0 by decide, Matrix.one_apply_ne, add_zero]
-    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow', if_neg (by omega), mul_zero]
+    rw [hsq, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+      Matrix.one_apply_ne (by decide : (1 : Fin 2) ≠ 0), add_zero]
+    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow']
+    simp only [show ¬(n ≤ j) by omega, ↓reduceIte, mul_zero]
   · intro j hj0 hjn
-    rw [hsq]; simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_eq,
-      coeff_add, coeff_one, if_neg (by omega : j ≠ 0), add_zero]
-    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow', if_neg (by omega), mul_zero]
+    rw [hsq, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_eq,
+      coeff_add, coeff_one]
+    simp only [show j ≠ 0 by omega, ↓reduceIte, add_zero]
+    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow']
+    simp only [show ¬(n ≤ j) by omega, ↓reduceIte, mul_zero]
 
 /-- Twisted doubling of an even-length word `α` with `tr(P_α E) = c X^n` gives `P_{(α, -α)} ≡ I (mod X^n)`. -/
 lemma doubled_even_gives_circuit {n : ℕ} (hn : 3 ≤ n) (heven : Even n)
@@ -543,21 +623,43 @@ lemma doubled_even_gives_circuit {n : ℕ} (hn : 3 ≤ n) (heven : Even n)
       · rcases List.mem_map.mp h with ⟨d, hd, rfl⟩
         exact neg_ne_zero.mpr (hne d hd))
   · intro j hj0 hjn
-    rw [hsq]; simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_eq,
-      coeff_add, coeff_one, if_neg (by omega : j ≠ 0), add_zero]
-    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow', if_neg (by omega), mul_zero]
+    rw [hsq, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_eq,
+      coeff_add, coeff_one]
+    simp only [show j ≠ 0 by omega, ↓reduceIte, add_zero]
+    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow']
+    simp only [show ¬(n ≤ j) by omega, ↓reduceIte, mul_zero]
   · intro j hjn
-    rw [hsq]; simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
-      show (0 : Fin 2) ≠ 1 by decide, Matrix.one_apply_ne, add_zero]
-    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow', if_neg (by omega), mul_zero]
+    rw [hsq, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+      Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1), add_zero]
+    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow']
+    simp only [show ¬(n ≤ j) by omega, ↓reduceIte, mul_zero]
   · intro j hjn
-    rw [hsq]; simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
-      show (1 : Fin 2) ≠ 0 by decide, Matrix.one_apply_ne, add_zero]
-    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow', if_neg (by omega), mul_zero]
+    rw [hsq, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+      Matrix.one_apply_ne (by decide : (1 : Fin 2) ≠ 0), add_zero]
+    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow']
+    simp only [show ¬(n ≤ j) by omega, ↓reduceIte, mul_zero]
   · intro j hj0 hjn
-    rw [hsq]; simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_eq,
-      coeff_add, coeff_one, if_neg (by omega : j ≠ 0), add_zero]
-    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow', if_neg (by omega), mul_zero]
+    rw [hsq, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_eq,
+      coeff_add, coeff_one]
+    simp only [show j ≠ 0 by omega, ↓reduceIte, add_zero]
+    rw [mul_assoc, coeff_C_mul, mul_comm (X ^ n), coeff_mul_X_pow']
+    simp only [show ¬(n ≤ j) by omega, ↓reduceIte, mul_zero]
+
+/-- Helper: nonzero product of `prodEvenIdx` and `prodOddIdx` for nonzero words. -/
+lemma prodIdx_ne_zero {w : List F} (hw : ∀ c ∈ w, c ≠ 0) :
+    prodEvenIdx w ≠ 0 ∧ prodOddIdx w ≠ 0 := by
+  induction w with
+  | nil => exact ⟨one_ne_zero, one_ne_zero⟩
+  | cons a rest ih =>
+    obtain ⟨he, ho⟩ := ih (fun x hx => hw x (List.mem_cons_of_mem _ hx))
+    rw [prodEvenIdx_cons, prodOddIdx_cons]
+    exact ⟨mul_ne_zero (hw a List.mem_cons_self) ho, he⟩
+
+lemma prodEvenIdx_ne_zero {w : List F} (hw : ∀ c ∈ w, c ≠ 0) : prodEvenIdx w ≠ 0 :=
+  (prodIdx_ne_zero hw).1
+
+lemma prodOddIdx_ne_zero {w : List F} (hw : ∀ c ∈ w, c ≠ 0) : prodOddIdx w ≠ 0 :=
+  (prodIdx_ne_zero hw).2
 
 /-- Build `α = [s, (u_1 s)⁻¹, ...]` of length `u.length + 1` whose adjacent inverse products
 match `u`. -/
@@ -613,109 +715,17 @@ lemma pairWeights_buildAlphaChain (b : F) :
       rw [hEq, pairWeights]
       congr 1
       field_simp [hs, hw]
+    have hpe_ne : prodEvenIdx rs ≠ 0 := prodEvenIdx_ne_zero hrs
+    have hpo_ne : prodOddIdx rs ≠ 0 := prodOddIdx_ne_zero hrs
     refine ⟨last, by rw [hpw_cons, hpw]; rfl, ?_, ?_⟩
     · intro hpar
       have hrs_odd : rs.length % 2 = 1 := by simp at hpar; omega
-      have hlast := hodd hrs_odd
-      rw [hlast]
-      have hpe : prodEvenIdx (w :: rs) = w * prodOddIdx rs := by
-        cases rs with
-        | nil => simp at hrs_odd
-        | cons w₂ rs₂ => simp [prodEvenIdx, prodOddIdx]
-      have hpo : prodOddIdx (w :: rs) = prodEvenIdx rs := by
-        cases rs with
-        | nil => simp at hrs_odd
-        | cons w₂ rs₂ => simp [prodEvenIdx, prodOddIdx]
-      rw [hpe, hpo]
-      have hpe_ne : prodEvenIdx rs ≠ 0 := by
-        clear hpw hev hodd hEq hpw_cons hlast hpe hpo hpar
-        induction rs with
-        | nil => simp [prodEvenIdx]
-        | cons x xs ihx =>
-          cases xs with
-          | nil => simpa [prodEvenIdx] using hrs x List.mem_cons_self
-          | cons y ys =>
-            exact mul_ne_zero (hrs x List.mem_cons_self)
-              (ihx (fun z hz => hrs z (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hz))))
-      field_simp [hs, hw, hpe_ne]
+      rw [hodd hrs_odd, prodEvenIdx_cons, prodOddIdx_cons]
+      field_simp [hs, hw, hpe_ne, hpo_ne]
     · intro hpar
       have hrs_ev : rs.length % 2 = 0 := by simp at hpar; omega
-      have hlast := hev hrs_ev
-      rw [hlast]
-      cases rs with
-      | nil => simp [prodEvenIdx, prodOddIdx]; field_simp [hs, hw]
-      | cons w₂ rs₂ =>
-        simp only [prodEvenIdx, prodOddIdx]
-        have hpo_ne : prodOddIdx (w₂ :: rs₂) ≠ 0 := by
-          clear hpw hev hodd hEq hpw_cons hlast hpar
-          generalize hL : (w₂ :: rs₂) = L at hrs ⊢
-          induction L with
-          | nil => simp [prodOddIdx]
-          | cons x xs ihx =>
-            cases xs with
-            | nil => simp [prodOddIdx]
-            | cons y ys =>
-              exact mul_ne_zero (hrs y (List.mem_cons_of_mem _ List.mem_cons_self))
-                (ihx (fun z hz => hrs z (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hz))))
-        have hpe_ne : prodEvenIdx (w₂ :: rs₂) ≠ 0 := by
-          clear hpw hev hodd hEq hpw_cons hlast hpar hpo_ne
-          generalize hL : (w₂ :: rs₂) = L at hrs ⊢
-          induction L with
-          | nil => simp [prodEvenIdx]
-          | cons x xs ihx =>
-            cases xs with
-            | nil => simpa [prodEvenIdx] using hrs x List.mem_cons_self
-            | cons y ys =>
-              exact mul_ne_zero (hrs x List.mem_cons_self)
-                (ihx (fun z hz => hrs z (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hz))))
-        have : prodEvenIdx (w₂ :: rs₂) = w₂ * prodEvenIdx rs₂ := by
-          cases rs₂ <;> simp [prodEvenIdx]
-        have h1 : prodEvenIdx (w :: w₂ :: rs₂) = w * prodEvenIdx rs₂ := rfl
-        have h2 : prodOddIdx (w :: w₂ :: rs₂) = w₂ * prodOddIdx rs₂ := rfl
-        -- Direct identity using `prodEvenIdx (w₂ :: rs₂)` and `prodOddIdx (w₂ :: rs₂)`:
-        -- wait: `prodEvenIdx (w :: rs) = w * prodOddIdx rs` and `prodOddIdx (w :: rs) = prodEvenIdx rs`!
-        have hp1 : prodEvenIdx (w :: w₂ :: rs₂) = w * prodOddIdx (w₂ :: rs₂) := by
-          clear * -
-          induction rs₂ generalizing w w₂ with
-          | nil => simp [prodEvenIdx, prodOddIdx]
-          | cons w₃ rs₃ ih3 =>
-            cases rs₃ with
-            | nil => simp [prodEvenIdx, prodOddIdx]
-            | cons w₄ rs₄ => simp [prodEvenIdx, prodOddIdx, ih3]
-        have hp2 : prodOddIdx (w :: w₂ :: rs₂) = prodEvenIdx (w₂ :: rs₂) := by
-          clear * -
-          induction rs₂ generalizing w w₂ with
-          | nil => simp [prodEvenIdx, prodOddIdx]
-          | cons w₃ rs₃ ih3 =>
-            cases rs₃ with
-            | nil => simp [prodEvenIdx, prodOddIdx]
-            | cons w₄ rs₄ => simp [prodEvenIdx, prodOddIdx, ih3]
-        rw [← prodEvenIdx, ← prodOddIdx] at *
-        have : (w * s)⁻¹ * prodEvenIdx (w₂ :: rs₂) * (prodOddIdx (w₂ :: rs₂))⁻¹ =
-            s⁻¹ * (w * prodOddIdx (w₂ :: rs₂))⁻¹ * prodEvenIdx (w₂ :: rs₂) := by
-          field_simp [hs, hw, hpo_ne, hpe_ne]
-        simpa [hp1, hp2] using this
-
-/-- Helper: nonzero product of `prodEvenIdx` and `prodOddIdx` for nonzero words. -/
-lemma prodEvenIdx_ne_zero {w : List F} (hw : ∀ c ∈ w, c ≠ 0) : prodEvenIdx w ≠ 0 := by
-  induction w with
-  | nil => simp [prodEvenIdx]
-  | cons a rest ih =>
-    cases rest with
-    | nil => simpa [prodEvenIdx] using hw a List.mem_cons_self
-    | cons b rs =>
-      exact mul_ne_zero (hw a List.mem_cons_self)
-        (ih (fun x hx => hw x (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hx))))
-
-lemma prodOddIdx_ne_zero {w : List F} (hw : ∀ c ∈ w, c ≠ 0) : prodOddIdx w ≠ 0 := by
-  induction w with
-  | nil => simp [prodOddIdx]
-  | cons a rest ih =>
-    cases rest with
-    | nil => simp [prodOddIdx]
-    | cons b rs =>
-      exact mul_ne_zero (hw b (List.mem_cons_of_mem _ List.mem_cons_self))
-        (ih (fun x hx => hw x (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hx))))
+      rw [hev hrs_ev, prodEvenIdx_cons, prodOddIdx_cons]
+      field_simp [hs, hw, hpe_ne, hpo_ne]
 
 /-- **Good Word Reduction Theorem (`good_word_gives_circuit`)**:
 Every good word `w ∈ (F^*)^n` (`n ≥ 3`) yields a backtrackless circuit of length `2n` in
@@ -741,37 +751,9 @@ theorem good_word_gives_circuit {n : ℕ} (hn : 3 ≤ n) (w : List F)
       intro c hc; rcases List.mem_map.mp hc with ⟨x, hx, rfl⟩; exact mul_ne_zero hlam_ne (hinit_ne x hx)
     obtain ⟨last, hpw, hev, _⟩ := pairWeights_buildAlphaChain (1 : F) init' 1 one_ne_zero hinit'_ne
     have hlast := hev (by simp [init', hinit_len]; omega)
-    -- Compute `prodEvenIdx init'` and `prodOddIdx init'` vs `prodEvenIdx w` and `prodOddIdx w`:
-    have hpe_init : ∀ (u : List F), u.length % 2 = 0 →
-        prodEvenIdx (u ++ [wn]) = prodEvenIdx u * wn ∧ prodOddIdx (u ++ [wn]) = prodOddIdx u := by
-      intro u hu
-      induction u with
-      | nil => simp [prodEvenIdx, prodOddIdx]
-      | cons a rest ih =>
-        cases rest with
-        | nil => simp at hu
-        | cons b rs =>
-          have ⟨h1, h2⟩ := ih (by simp at hu; omega)
-          simp only [List.cons_append, prodEvenIdx, prodOddIdx, h1, h2]
-          exact ⟨by ring, rfl⟩
-    have hscale_even : ∀ (u : List F), u.length % 2 = 0 →
-        prodEvenIdx (u.map (lam * ·)) = lam ^ (u.length / 2) * prodEvenIdx u ∧
-        prodOddIdx (u.map (lam * ·)) = lam ^ (u.length / 2) * prodOddIdx u := by
-      intro u hu
-      induction u with
-      | nil => simp [prodEvenIdx, prodOddIdx]
-      | cons a rest ih =>
-        cases rest with
-        | nil => simp at hu
-        | cons b rs =>
-          have ⟨h1, h2⟩ := ih (by simp at hu; omega)
-          simp only [List.map_cons, prodEvenIdx, prodOddIdx, List.length_cons, h1, h2]
-          have hdiv : (rs.length + 1 + 1) / 2 = rs.length / 2 + 1 := by omega
-          rw [hdiv, pow_succ]
-          exact ⟨by ring, by ring⟩
-    obtain ⟨hw_pe, hw_po⟩ := hpe_init init (by omega)
+    obtain ⟨hw_pe, hw_po⟩ := (prodIdx_append_singleton init wn).1 (by omega)
     rw [← hw_eq] at hw_pe hw_po
-    obtain ⟨hs_pe, hs_po⟩ := hscale_even init (by omega)
+    obtain ⟨hs_pe, hs_po⟩ := (prodIdx_map_mul lam init).1 (by omega)
     have hlast_inv : (last * 1)⁻¹ = lam * wn := by
       rw [mul_one, hlast, one_mul, hs_pe, hs_po]
       have hpe_ne : prodEvenIdx init ≠ 0 := prodEvenIdx_ne_zero hinit_ne
@@ -792,30 +774,20 @@ theorem good_word_gives_circuit {n : ℕ} (hn : 3 ≤ n) (w : List F)
     have hα_len : (1 :: rest').length = n := by
       rw [← hα_eq, buildAlphaChain_length]; simp [init', hinit_len]; omega
     have htr := trace_prodM_of_good one_ne_zero hrest'_ne (by rw [← hα_eq, hpw_eq]; exact hgood')
+    have hrl : rest'.length + 1 = n := by simpa using hα_len
     have htr' : (prodM (1 :: rest')).trace = C (1 * rest'.prod) * X ^ n := by
-      rw [htr]; congr 2; simp at hα_len; omega
+      rw [htr, hrl]
     exact doubled_odd_gives_circuit hn ⟨n / 2, by omega⟩ (1 :: rest') hα_len
       (by rw [← hα_eq]; exact hα_ne) (1 * rest'.prod) htr'
   · -- Even `n = 2m`: no scaling needed, `prodEvenIdx w + prodOddIdx w = 0` from `[X^m] I_w = 0`!
     have hm_ge : 2 ≤ n / 2 := by omega
     have htop := Iword_even_top_coeff (m := n / 2) (by omega : w.length = 2 * (n / 2))
-    rw [hgood, coeff_one, if_neg (by omega : n / 2 ≠ 0)] at htop
+    rw [hgood, coeff_one] at htop
+    simp only [show n / 2 ≠ 0 by omega, ↓reduceIte] at htop
     have hsum0 : prodEvenIdx w + prodOddIdx w = 0 := htop.symm
     obtain ⟨last, hpw, _, hodd⟩ := pairWeights_buildAlphaChain (-1 : F) init 1 one_ne_zero hinit_ne
     have hlast := hodd (by omega)
-    have hpe_init : ∀ (u : List F), u.length % 2 = 1 →
-        prodEvenIdx (u ++ [wn]) = prodEvenIdx u ∧ prodOddIdx (u ++ [wn]) = prodOddIdx u * wn := by
-      intro u hu
-      induction u with
-      | nil => simp at hu
-      | cons a rest ih =>
-        cases rest with
-        | nil => simp [prodEvenIdx, prodOddIdx]
-        | cons b rs =>
-          have ⟨h1, h2⟩ := ih (by simp at hu; omega)
-          simp only [List.cons_append, prodEvenIdx, prodOddIdx, h1, h2]
-          exact ⟨rfl, by ring⟩
-    obtain ⟨hw_pe, hw_po⟩ := hpe_init init (by omega)
+    obtain ⟨hw_pe, hw_po⟩ := (prodIdx_append_singleton init wn).2 (by omega)
     rw [← hw_eq] at hw_pe hw_po
     have hlast_inv : (last * (-1 : F))⁻¹ = wn := by
       rw [hlast, inv_one, one_mul]
@@ -835,8 +807,9 @@ theorem good_word_gives_circuit {n : ℕ} (hn : 3 ≤ n) (w : List F)
     have hα_len : (1 :: rest').length = n := by
       rw [← hα_eq, buildAlphaChain_length]; simp [hinit_len]; omega
     have htr := trace_prodM_mul_E_of_good one_ne_zero hrest'_ne (by rw [← hα_eq, hpw_eq]; exact hgood)
+    have hrl : rest'.length + 1 = n := by simpa using hα_len
     have htr' : (prodM (1 :: rest') * matE).trace = C (1 * rest'.prod) * X ^ n := by
-      rw [htr]; congr 2; simp at hα_len; omega
+      rw [htr, hrl]
     exact doubled_even_gives_circuit hn ⟨n / 2, by omega⟩ (1 :: rest') hα_len
       (by rw [← hα_eq]; exact hα_ne) (1 * rest'.prod) htr'
 
@@ -866,12 +839,13 @@ theorem continuant_converse_odd {m : ℕ} (hm : 1 ≤ m) (β : List F)
   -- `B ∣ A * (D - d_t)` and `A * D - C_p * B = -1`, hence `B ∣ (D - d_t)`!
   have hB_dvd_Adiff : B ∣ A * (D - d_t) := by
     rcases hdvd with ⟨q, hq⟩
+    have hq' : 1 + d_t * A = B * q := hq
     refine ⟨C_p - q, ?_⟩
-    linear_combination hdet + hq
+    linear_combination hdet - hq'
   have hB_dvd_diff : B ∣ (D - d_t) := by
     rcases hB_dvd_Adiff with ⟨r, hr⟩
-    refine ⟨-D * r - C_p * (D - d_t), ?_⟩
-    linear_combination -(D - d_t) * hdet - D * hr
+    refine ⟨C_p * (D - d_t) - D * r, ?_⟩
+    linear_combination (D - d_t) * hdet - D * hr
   -- Show `D - d_t = 0` because every coeff of degree `≥ 2m` vanishes while `deg B = 2m`!
   have hlead := prodM_leading_and_deg β hne
   have hβ_ne : β ≠ [] := by intro h; rw [h] at hlen; simp at hlen
@@ -892,8 +866,10 @@ theorem continuant_converse_odd {m : ℕ} (hm : 1 ≤ m) (β : List F)
   have hD_eq : D = d_t := sub_eq_zero.mp hdiff_zero
   have htr : (prodM β).trace = C γ * X ^ (2 * m + 1) := by
     rw [Matrix.trace, Fin.sum_univ_two]
+    simp only [Matrix.diag_apply]
     change A + D = C γ * X ^ (2 * m + 1)
-    rw [hA, hD_eq]; ring
+    have hA' : A = C γ * X ^ (2 * m + 1) - d_t := hA
+    rw [hA', hD_eq]; ring
   exact doubled_odd_gives_circuit (by omega) ⟨m, rfl⟩ β hlen hne γ htr
 
 /-- **Continuant Converse (Even `n = 2m`)**:
@@ -919,12 +895,13 @@ theorem continuant_converse_even {m : ℕ} (hm : 2 ≤ m) (β : List F)
     exact hd
   have hB_dvd_Adiff : B ∣ A * (D - d_t) := by
     rcases hdvd with ⟨q, hq⟩
+    have hq' : d_t * A - 1 = B * q := hq
     refine ⟨C_p - q, ?_⟩
-    linear_combination hdet - hq
+    linear_combination hdet - hq'
   have hB_dvd_diff : B ∣ (D - d_t) := by
     rcases hB_dvd_Adiff with ⟨r, hr⟩
     refine ⟨D * r - C_p * (D - d_t), ?_⟩
-    linear_combination (D - d_t) * hdet + D * hr
+    linear_combination -(D - d_t) * hdet + D * hr
   have hlead := prodM_leading_and_deg β hne
   have hβ_ne : β ≠ [] := by intro h; rw [h] at hlen; simp at hlen; omega
   have hD_deg : ∀ j ≥ 2 * m - 1, D.coeff j = 0 := by
@@ -944,10 +921,11 @@ theorem continuant_converse_even {m : ℕ} (hm : 2 ≤ m) (β : List F)
   have hD_eq : D = d_t := sub_eq_zero.mp hdiff_zero
   have htr : (prodM β * matE).trace = C γ * X ^ (2 * m) := by
     rw [Matrix.trace, Fin.sum_univ_two]
-    simp only [matE, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons, mul_one, mul_zero, add_zero, zero_add, mul_neg]
+    simp only [Matrix.diag_apply, matE, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, mul_one, mul_zero, add_zero, zero_add, mul_neg]
+    have hA' : A = C γ * X ^ (2 * m) + d_t := hA
     change A + -D = C γ * X ^ (2 * m)
-    rw [hA, hD_eq]; ring
+    rw [hA', hD_eq]; ring
   exact doubled_even_gives_circuit (by omega) ⟨m, by omega⟩ β hlen hne γ htr
 
 end GoodWordToCircuit
