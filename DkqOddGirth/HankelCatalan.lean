@@ -503,8 +503,8 @@ lemma expandEvenOdd_coeff (ε : ℕ) (hε : ε ≤ 1) (p : F[X]) (k : ℕ) :
         by_cases hm : m % 2 = 0
         · rw [if_pos hm]
           by_cases hdm : m / 2 = d
-          · rw [if_pos (show m = 2 * d by omega), if_pos (show d = m / 2 by omega), mul_one]
-          · rw [if_neg (show m ≠ 2 * d by omega), if_neg (show d ≠ m / 2 by omega), mul_zero]
+          · rw [Finsupp.single_apply, if_pos (show m = 2 * d by omega), if_pos (show d = m / 2 by omega), mul_one]
+          · rw [Finsupp.single_apply, if_neg (show m ≠ 2 * d by omega), if_neg (show d ≠ m / 2 by omega), mul_zero]
         · rw [if_neg hm, if_neg (show m ≠ 2 * d by omega), mul_zero]
     rw [hcomp p (k - ε)]
     by_cases hpar : (k - ε) % 2 = 0
@@ -1462,7 +1462,7 @@ theorem binomial_hankel_det_ne_zero {F : Type*} [Field F]
           exact ⟨i, Finset.mem_insert_of_mem hi, hid⟩
     obtain ⟨i, hi, hid⟩ := hdvd_prod (Finset.range k) (fun i => (N - 1 + r + i).factorial * i.factorial) hdvd
     have hi' := Finset.mem_range.mp hi
-    rw [hp.dvd_mul, hp.dvd_factorial, hp.dvd_factorial] at hid
+    rw [hp.dvd_mul, Nat.Prime.dvd_factorial hp, Nat.Prime.dvd_factorial hp] at hid
     omega
 
 end BinomialHankel

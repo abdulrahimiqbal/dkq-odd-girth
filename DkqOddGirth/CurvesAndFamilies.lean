@@ -49,7 +49,7 @@ theorem E3_smooth_ge_five (s : F) (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) :
   have hbez : (100 + 78 * s) * f + (-9 - 55 * s - 26 * s ^ 2) * df = -18 := by
     simp only [f, df]; ring
   rw [hf, hdf, mul_zero, mul_zero, add_zero] at hbez
-  have h18 : (18 : F) = 0 := by linear_combination -hbez
+  have h18 : (18 : F) = 0 := by linear_combination hbez
   have hfac : (2 : F) * 3 * 3 = 0 := by linear_combination h18
   rcases mul_eq_zero.mp hfac with h23 | h3'
   · rcases mul_eq_zero.mp h23 with h2' | h3''
@@ -88,7 +88,7 @@ noncomputable def E3_valid_sol (s1 y : F)
       simp only [matP_AGB, List.foldl_cons, List.foldl_nil, Matrix.one_mul, matMy,
         Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two, Matrix.mul_apply, Matrix.of_apply,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        map_neg, map_mul, map_add, map_sub, map_one, map_ofNat]
+        map_neg, map_mul, map_add, map_sub, map_one, map_ofNat, map_pow]
       ring
     change (matP_AGB [r0, s1, s1] (-r0)).trace = C ((([r0, s1, s1].map (1 + ·)).prod) * (1 + -r0))
     rw [hexp, hr0_sq, sub_self, map_zero, zero_mul, add_zero]
@@ -130,7 +130,7 @@ theorem C4_smooth_all_odd (u : F) (h2 : (2 : F) ≠ 0) :
   have hbez : (867 * u - 245 * u ^ 3) * f + (32 - 291 * u ^ 2 + 49 * u ^ 4) * df = -32 := by
     simp only [f, df]; ring
   rw [hf, hdf, mul_zero, mul_zero, add_zero] at hbez
-  have h32 : (2 : F) ^ 5 = 0 := by linear_combination -hbez
+  have h32 : (2 : F) ^ 5 = 0 := by linear_combination hbez
   exact pow_ne_zero 5 h2 h32
 
 /-- Smoothness of the bi-elliptic quotient `E₊ : Y² = -(w + 2)(w² - 8)` for **ALL odd primes `p ≥ 3`**:
@@ -143,7 +143,7 @@ theorem Eplus_smooth_all_odd (w : F) (h2 : (2 : F) ≠ 0) :
   have hbez : (-20 + 21 * w) * g + (48 + 2 * w - 7 * w ^ 2) * dg = 64 := by
     simp only [g, dg]; ring
   rw [hg, hdg, mul_zero, mul_zero, add_zero] at hbez
-  have h64 : (2 : F) ^ 6 = 0 := by linear_combination hbez
+  have h64 : (2 : F) ^ 6 = 0 := by linear_combination -hbez
   exact pow_ne_zero 6 h2 h64
 
 /-- **Exact Bi-Elliptic Morphism `C̃₄ → E₊`** (`w = u + u⁻¹`, `Y = v(u + 1) / u²`)! -/
@@ -210,7 +210,7 @@ noncomputable def C4_valid_sol (u v : F)
     htr := by
       have hfactor : (u ^ 2 - 2 * u - 1) * (u ^ 2 + 2 * u - 1) = u ^ 4 - 6 * u ^ 2 + 1 := by ring
       have ht2_eq : t ^ 2 = u * s1 := by
-        simp only [t, s1]
+        simp only [t, s1, ← div_eq_mul_inv]
         field_simp [hden]
         linear_combination hcurve
       have heq4 : s1 ^ 2 - r0 ^ 2 * s2 = 0 := by
@@ -219,7 +219,7 @@ noncomputable def C4_valid_sol (u v : F)
           r0 ^ 2 * (s1 ^ 2 + 2 * s1 * s2 + 2 * s1 + 1) = 0 := by
         -- Clear `t^2 = s2 = u * s1`:
         have hlin : s1 * (u ^ 2 - 2 * u - 1) = -(u ^ 2 + 2 * u - 1) := by
-          simp only [s1]; field_simp [hden]
+          simp only [s1]; rw [mul_assoc, inv_mul_cancel₀ hden, mul_one]
         have hquartic : (s1 + 1) * s2 ^ 2 + 2 * s1 * (1 - s1) * s2 - s1 ^ 2 * (s1 + 1) = 0 := by
           rw [show s2 = u * s1 from ht2_eq]
           have : (s1 + 1) * (u * s1) ^ 2 + 2 * s1 * (1 - s1) * (u * s1) - s1 ^ 2 * (s1 + 1) =
@@ -243,7 +243,7 @@ noncomputable def C4_valid_sol (u v : F)
         simp only [matP_AGB, List.foldl_cons, List.foldl_nil, Matrix.one_mul, matMy,
           Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two, Matrix.mul_apply, Matrix.of_apply,
           Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-          map_neg, map_mul, map_add, map_sub, map_one, map_ofNat]
+          map_neg, map_mul, map_add, map_sub, map_one, map_ofNat, map_pow]
         ring
       rw [hexp, heq2, heq4]
       simp [mul_assoc]
@@ -292,7 +292,7 @@ lemma two_ne_zero_of_mod4_eq3 {F : Type*} [Field F] [Fintype F]
   have h11 : (2 : ℕ) • (1 : F) = 0 := by simpa [two_smul, one_add_one_eq_two] using h2
   have hdvd2 : addOrderOf (1 : F) ∣ 2 := addOrderOf_dvd_of_nsmul_eq_zero h11
   have hne1 : addOrderOf (1 : F) ≠ 1 := by
-    intro h; rw [addOrderOf_eq_one_iff] at h; exact one_ne_zero h
+    intro h; have h1 := addOrderOf_nsmul_eq_zero (x := (1 : F)); rw [h, one_nsmul] at h1; exact one_ne_zero h1
   have hne0 : addOrderOf (1 : F) ≠ 0 := by
     intro h; rw [h] at hdvd2; simp at hdvd2
   have hord2 : addOrderOf (1 : F) = 2 := by
@@ -384,7 +384,7 @@ theorem C4_valid_point_exists_mod4_eq3 {F : Type*} [Field F] [Fintype F] [Decida
     have hc7 := congrArg (fun p : F[X] => p.coeff 7) h0
     rw [hP_eq] at hc7
     have h7 : (X ^ 7 - 7 * X ^ 5 + 7 * X ^ 3 - X : F[X]).coeff 7 = 1 := by
-      have : (7 : F[X]) = C (7 : F) := by simp
+      have : (7 : F[X]) = C (7 : F) := (map_ofNat C 7).symm
       rw [this, coeff_sub, coeff_add, coeff_sub, coeff_X_pow, coeff_C_mul, coeff_X_pow,
           coeff_C_mul, coeff_X_pow, coeff_X]
       simp
@@ -440,12 +440,14 @@ theorem C4_valid_point_exists_mod4_eq3 {F : Type*} [Field F] [Fintype F] [Decida
         have : (2 : F) * 2 = 0 := by linear_combination h0
         exact (mul_eq_zero.mp this).elim id id)
     have hid : 1 + -(u ^ 2 + 2 * u - 1) * (u ^ 2 - 2 * u - 1)⁻¹ =
-        (-4 * u) * (u ^ 2 - 2 * u - 1)⁻¹ := by field_simp [hden]; ring
+        (-4 * u) * (u ^ 2 - 2 * u - 1)⁻¹ := by
+      simp only [← div_eq_mul_inv]; field_simp [hden]; ring
     rw [hid]
     exact mul_ne_zero (mul_ne_zero (neg_ne_zero.mpr h4F) hu0) (inv_ne_zero hden)
   have hs2_neg1 : 1 + (v * (u ^ 2 - 2 * u - 1)⁻¹) ^ 2 ≠ 0 := by
     have hid : 1 + (v * (u ^ 2 - 2 * u - 1)⁻¹) ^ 2 =
         (-(u + 1) * (u ^ 2 + 1)) * (u ^ 2 - 2 * u - 1)⁻¹ := by
+      simp only [← div_eq_mul_inv]
       field_simp [hden]
       linear_combination hcurve
     rw [hid]
@@ -453,8 +455,8 @@ theorem C4_valid_point_exists_mod4_eq3 {F : Type*} [Field F] [Fintype F] [Decida
   set r0 : F := (-(u ^ 2 + 2 * u - 1) * (u ^ 2 - 2 * u - 1)⁻¹) * (v * (u ^ 2 - 2 * u - 1)⁻¹)⁻¹
   have hr0_sq_ne1 : 1 - r0 ^ 2 ≠ 0 := by
     have hid : 1 - r0 ^ 2 = ((u - 1) * (u ^ 2 + 1)) * (u * (u ^ 2 - 2 * u - 1))⁻¹ := by
-      simp only [r0]
-      have hne_t : v * (u ^ 2 - 2 * u - 1)⁻¹ ≠ 0 := mul_ne_zero hv0 (inv_ne_zero hden)
+      simp only [r0, ← div_eq_mul_inv]
+      have hne_t : v / (u ^ 2 - 2 * u - 1) ≠ 0 := div_ne_zero hv0 hden
       field_simp [hu0, hden, hv0, hne_t]
       have hfac : u ^ 4 - 6 * u ^ 2 + 1 = (u ^ 2 - 2 * u - 1) * (u ^ 2 + 2 * u - 1) := by ring
       have hv2 : v ^ 2 = -u * (u ^ 2 - 2 * u - 1) * (u ^ 2 + 2 * u - 1) := by
@@ -489,13 +491,16 @@ theorem C4_circuits_all_q_mod4_eq3 {F : Type*} [Field F] [Fintype F] [DecidableE
 
 /-! ### Certified Witnesses Closing ALL Remaining Small `q ≡ 1 (mod 4)` (`q ∈ {13, 17, 25, 29}`) -/
 
+instance instFactPrime13 : Fact (Nat.Prime 13) := ⟨by decide⟩
+instance instFactPrime17 : Fact (Nat.Prime 17) := ⟨by decide⟩
+instance instFactPrime29 : Fact (Nat.Prime 29) := ⟨by decide⟩
+
 /-- Certified dual circuits over `𝔽₁₃` (`q = 13`), witness `(u, v) = (2, 1)` on `C̃₄(𝔽₁₃)`. -/
 theorem C4_circuits_q13 {r : ℕ} (hr : 1 ≤ r) (t : ℕ) :
     let N1 := 13 ^ t * (13 ^ r + 4)
     let N2 := 13 ^ t * (4 * 13 ^ r + 1)
     Nonempty (BacktracklessCircuit (ZMod 13) (2 * N1 - 4) N1) ∧
     Nonempty (BacktracklessCircuit (ZMod 13) (2 * N2 - 4) N2) := by
-  haveI : Fact (Nat.Prime 13) := ⟨by decide⟩
   exact C4_gives_dual_circuits (F := ZMod 13) (p := 13) (by decide) (by decide)
     (2 : ZMod 13) (1 : ZMod 13)
     (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -507,7 +512,6 @@ theorem C4_circuits_q17 {r : ℕ} (hr : 1 ≤ r) (t : ℕ) :
     let N2 := 17 ^ t * (4 * 17 ^ r + 1)
     Nonempty (BacktracklessCircuit (ZMod 17) (2 * N1 - 4) N1) ∧
     Nonempty (BacktracklessCircuit (ZMod 17) (2 * N2 - 4) N2) := by
-  haveI : Fact (Nat.Prime 17) := ⟨by decide⟩
   exact C4_gives_dual_circuits (F := ZMod 17) (p := 17) (by decide) (by decide)
     (3 : ZMod 17) (1 : ZMod 17)
     (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -519,7 +523,6 @@ theorem C4_circuits_q29 {r : ℕ} (hr : 1 ≤ r) (t : ℕ) :
     let N2 := 29 ^ t * (4 * 29 ^ r + 1)
     Nonempty (BacktracklessCircuit (ZMod 29) (2 * N1 - 4) N1) ∧
     Nonempty (BacktracklessCircuit (ZMod 29) (2 * N2 - 4) N2) := by
-  haveI : Fact (Nat.Prime 29) := ⟨by decide⟩
   exact C4_gives_dual_circuits (F := ZMod 29) (p := 29) (by decide) (by decide)
     (4 : ZMod 29) (9 : ZMod 29)
     (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -542,11 +545,13 @@ lemma exists_sqrt_two_of_card_25 {F : Type*} [Field F] [Fintype F] [DecidableEq 
     change (2 : F) ^ 4 = 1
     linear_combination 3 * h5
   have hg_pow : g ^ (4 * k) = 1 := by
+    dsimp only at hk
     rw [mul_comm, zpow_mul, hk]; exact hu2_pow4
   have hord : orderOf g = 24 := by
-    rw [← hcard]; exact orderOf_eq_card_of_forall_mem_zpowers hg
+    rw [← hcard, ← Nat.card_eq_fintype_card]; exact orderOf_eq_card_of_forall_mem_zpowers hg
   have hdvd : (24 : ℤ) ∣ 4 * k := by
-    rw [← hord]; exact orderOf_dvd_iff_zpow_eq_one.mpr hg_pow
+    have hordZ : (orderOf g : ℤ) = 24 := by exact_mod_cast hord
+    rw [← hordZ]; exact orderOf_dvd_iff_zpow_eq_one.mpr hg_pow
   obtain ⟨m, hm⟩ : (2 : ℤ) ∣ k := by
     rcases hdvd with ⟨q, hq⟩; exact ⟨3 * q, by omega⟩
   refine ⟨((g ^ m : Fˣ) : F), ?_⟩

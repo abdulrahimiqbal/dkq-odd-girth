@@ -29,6 +29,24 @@ open Polynomial Matrix Finset
 
 section PolyTopCoeff
 
+private lemma finset_sum_coeff {S : Type*} [Semiring S] {ι : Type*} (s : Finset ι) (f : ι → S[X]) (k : ℕ) :
+    (∑ i ∈ s, f i).coeff k = ∑ i ∈ s, (f i).coeff k := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp
+  | insert a s ha ih => simp [Finset.sum_insert ha, coeff_add, ih]
+
+private lemma coeff_one_add_X_pow {S : Type*} [CommRing S] (M i : ℕ) :
+    ((1 + X : S[X]) ^ M).coeff i = (Nat.choose M i : S) := by
+  induction M generalizing i with
+  | zero => cases i <;> simp [coeff_one]
+  | succ M ih =>
+    rw [pow_succ, mul_add, mul_one, coeff_add]
+    cases i with
+    | zero => simp [coeff_mul_X_zero, ih 0]
+    | succ i' =>
+      rw [coeff_mul_X, ih (i' + 1), ih i', Nat.choose_succ_succ, Nat.cast_add, add_comm]
+
 /-- Polynomial truncation modulo `X^m`: keeps only degrees `< m`. -/
 def truncPoly {R : Type*} [CommRing R] (m : ℕ) (p : R[X]) : R[X] :=
   ∑ i ∈ Finset.range m, C (p.coeff i) * X ^ i
@@ -40,12 +58,12 @@ lemma truncPoly_coeff {R : Type*} [CommRing R] (m : ℕ) (p : R[X]) (j : ℕ) :
   by_cases hj : j < m
   · rw [if_pos hj, Finset.sum_eq_single j]
     · simp [coeff_C_mul]
-    · intro i _ hne; simp [coeff_C_mul, coeff_X_pow, hne]
+    · intro i _ hne; simp [coeff_C_mul, coeff_X_pow, hne.symm]
     · intro h; exact absurd (Finset.mem_range.mpr hj) h
   · rw [if_neg hj]
     apply Finset.sum_eq_zero; intro i hi
     have hi' := Finset.mem_range.mp hi
-    simp [coeff_C_mul, coeff_X_pow, show i ≠ j by omega]
+    simp [coeff_C_mul, coeff_X_pow, show j ≠ i by omega]
 
 /-- If `∀ i < m, p.coeff i = q.coeff i` and `∀ i < m, r.coeff i = s.coeff i`, then `(p * r)` and `(q * s)` agree below `m`. -/
 lemma mul_coeff_congr_mod {R : Type*} [CommRing R] {m : ℕ} {p q r s : R[X]}
@@ -213,18 +231,7 @@ lemma seriesDivUnit_poly_top {N D : ℕ} (hN : 1 ≤ N) (P : Polynomial ℤ[X])
   have hQ_coeff : ∀ i, Q.coeff i = C (Nat.choose N i : ℤ) := by
     intro i
     have h1 : Q = ((1 + X : ℤ[X]) ^ N).map C := by simp [Q]
-    rw [h1, coeff_map]
-    congr 1
-    rw [add_comm, add_pow]
-    simp only [one_pow, mul_one, finset_sum_coeff, coeff_X_pow_mul_C]
-    rw [Finset.sum_eq_single i]
-    · by_cases hi : i ≤ N
-      · simp [coeff_X_pow, hi]
-      · simp [Nat.choose_eq_zero_of_lt (by omega)]
-    · intro b _ hne; simp [coeff_X_pow, hne.symm]
-    · intro hnot
-      have hgt : N < i := by by_contra hle; exact hnot (Finset.mem_range.mpr (by omega))
-      rw [Nat.choose_eq_zero_of_lt hgt]; simp
+    rw [h1, coeff_map, coeff_one_add_X_pow]
   have hdeg_all : ∀ j, ∀ d > D, (seriesDivUnit P Q j).coeff d = 0 := by
     intro j
     induction j using Nat.strong_induction_on with
@@ -505,16 +512,7 @@ lemma duOddZ_s_deg (m : ℕ) (hm : 1 ≤ m) :
   rw [Polynomial.mul_comp, Polynomial.C_comp, Polynomial.pow_comp, Polynomial.X_comp, coeff_C_mul]
   have h1X : ((1 + X : Polynomial ℤ[X]) ^ k).coeff j = C (Nat.choose k j : ℤ) := by
     have : ((1 + X : Polynomial ℤ[X]) ^ k) = ((1 + X : ℤ[X]) ^ k).map C := by simp
-    rw [this, coeff_map]; congr 1
-    rw [add_comm, add_pow]; simp only [one_pow, mul_one, finset_sum_coeff, coeff_X_pow_mul_C]
-    rw [Finset.sum_eq_single j]
-    · by_cases hj : j ≤ k
-      · simp [coeff_X_pow, hj]
-      · simp [Nat.choose_eq_zero_of_lt (by omega)]
-    · intro b _ hne; simp [coeff_X_pow, hne.symm]
-    · intro hnot
-      have hgt : k < j := by by_contra hle; exact hnot (Finset.mem_range.mpr (by omega))
-      rw [Nat.choose_eq_zero_of_lt hgt]; simp
+    rw [this, coeff_map, coeff_one_add_X_pow]
   rw [h1X, coeff_mul_C, hdv k d hd, zero_mul]
 
 /-- Exact `s`-degree and top coefficient of `revPolyR m (AuOddZ m)`! -/
@@ -1034,16 +1032,7 @@ lemma duEvenZ_s_deg (m : ℕ) (hm : 2 ≤ m) :
     rw [Polynomial.mul_comp, Polynomial.C_comp, Polynomial.pow_comp, Polynomial.X_comp, coeff_C_mul]
     have h1X : ((1 + X : Polynomial ℤ[X]) ^ k).coeff j = C (Nat.choose k j : ℤ) := by
       have : ((1 + X : Polynomial ℤ[X]) ^ k) = ((1 + X : ℤ[X]) ^ k).map C := by simp
-      rw [this, coeff_map]; congr 1
-      rw [add_comm, add_pow]; simp only [one_pow, mul_one, finset_sum_coeff, coeff_X_pow_mul_C]
-      rw [Finset.sum_eq_single j]
-      · by_cases hj : j ≤ k
-        · simp [coeff_X_pow, hj]
-        · simp [Nat.choose_eq_zero_of_lt (by omega)]
-      · intro b _ hne; simp [coeff_X_pow, hne.symm]
-      · intro hnot
-        have hgt : k < j := by by_contra hle; exact hnot (Finset.mem_range.mpr (by omega))
-        rw [Nat.choose_eq_zero_of_lt hgt]; simp
+      rw [this, coeff_map, coeff_one_add_X_pow]
     rw [h1X, coeff_mul_C, hd0v k d hd, zero_mul]
   have hDen_deg : ∀ d ≥ sDegEven m, (DenEven m).coeff d = 0 := by
     intro d hd
@@ -1060,16 +1049,7 @@ lemma duEvenZ_s_deg (m : ℕ) (hm : 2 ≤ m) :
   rw [coeff_add, coeff_add, hd0u j d hd, zero_add, coeff_C_mul]
   have h1X : ((1 + X : Polynomial ℤ[X]) ^ (m - 1)).coeff j = C (Nat.choose (m - 1) j : ℤ) := by
     have : ((1 + X : Polynomial ℤ[X]) ^ (m - 1)) = ((1 + X : ℤ[X]) ^ (m - 1)).map C := by simp
-    rw [this, coeff_map]; congr 1
-    rw [add_comm, add_pow]; simp only [one_pow, mul_one, finset_sum_coeff, coeff_X_pow_mul_C]
-    rw [Finset.sum_eq_single j]
-    · by_cases hj : j ≤ m - 1
-      · simp [coeff_X_pow, hj]
-      · simp [Nat.choose_eq_zero_of_lt (by omega)]
-    · intro b _ hne; simp [coeff_X_pow, hne.symm]
-    · intro hnot
-      have hgt : m - 1 < j := by by_contra hle; exact hnot (Finset.mem_range.mpr (by omega))
-      rw [Nat.choose_eq_zero_of_lt hgt]; simp
+    rw [this, coeff_map, coeff_one_add_X_pow]
   rw [h1X, coeff_mul_C, coeff_sub, hDen_deg d hd, hd0u 0 d hd, sub_self, zero_mul]
 
 lemma rev_AuEvenZ_s_top (m : ℕ) (hm : 2 ≤ m) :
@@ -1546,16 +1526,8 @@ theorem odd_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 1 ≤
   have hQ_rev : revPoly m Bu = (1 + X : F[X]) ^ m := by
     ext j
     rw [revPoly_coeff]
-    have hc : ∀ k, ((1 + X : F[X]) ^ m).coeff k = (Nat.choose m k : F) := by
-      intro k; rw [add_comm, add_pow]; simp only [one_pow, mul_one, finset_sum_coeff, coeff_X_pow_mul_C]
-      rw [Finset.sum_eq_single k]
-      · by_cases hk : k ≤ m
-        · simp [coeff_X_pow, hk]
-        · simp [Nat.choose_eq_zero_of_lt (by omega)]
-      · intro b _ hne; simp [coeff_X_pow, hne.symm]
-      · intro hnot
-        have hgt : m < k := by by_contra hle; exact hnot (Finset.mem_range.mpr (by omega))
-        rw [Nat.choose_eq_zero_of_lt hgt]; simp
+    have hc : ∀ k, ((1 + X : F[X]) ^ m).coeff k = (Nat.choose m k : F) :=
+      fun k => coeff_one_add_X_pow m k
     rw [hc j]
     split_ifs with hjm
     · rw [hc (m - j), Nat.choose_symm hjm]
@@ -1799,16 +1771,8 @@ theorem even_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 2 �
   have hQ_rev : revPoly r Bu = (1 + X : F[X]) ^ r := by
     ext j
     rw [revPoly_coeff]
-    have hc : ∀ k, ((1 + X : F[X]) ^ r).coeff k = (Nat.choose r k : F) := by
-      intro k; rw [add_comm, add_pow]; simp only [one_pow, mul_one, finset_sum_coeff, coeff_X_pow_mul_C]
-      rw [Finset.sum_eq_single k]
-      · by_cases hk : k ≤ r
-        · simp [coeff_X_pow, hk]
-        · simp [Nat.choose_eq_zero_of_lt (by omega)]
-      · intro b _ hne; simp [coeff_X_pow, hne.symm]
-      · intro hnot
-        have hgt : r < k := by by_contra hle; exact hnot (Finset.mem_range.mpr (by omega))
-        rw [Nat.choose_eq_zero_of_lt hgt]; simp
+    have hc : ∀ k, ((1 + X : F[X]) ^ r).coeff k = (Nat.choose r k : F) :=
+      fun k => coeff_one_add_X_pow r k
     rw [hc j]
     split_ifs with hjr
     · rw [hc (r - j), Nat.choose_symm hjr]
