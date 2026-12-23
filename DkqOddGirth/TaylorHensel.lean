@@ -47,6 +47,53 @@ private lemma coeff_one_add_X_pow {S : Type*} [CommRing S] (M i : ℕ) :
     | succ i' =>
       rw [coeff_mul_X, ih (i' + 1), ih i', Nat.choose_succ_succ, Nat.cast_add, add_comm]
 
+private lemma poly_eq_sum_range {R : Type*} [CommRing R] {m : ℕ} {P : R[X]}
+    (hP : ∀ k ≥ m, P.coeff k = 0) :
+    P = ∑ k ∈ Finset.range m, C (P.coeff k) * X ^ k := by
+  apply Polynomial.ext; intro k
+  rw [finset_sum_coeff]
+  by_cases hk : k < m
+  · rw [Finset.sum_eq_single k]
+    · simp [coeff_C_mul]
+    · intro i _ hne; rw [coeff_C_mul, coeff_X_pow, if_neg hne.symm, mul_zero]
+    · intro h; exact absurd (Finset.mem_range.mpr hk) h
+  · rw [hP k (by omega)]
+    symm; apply Finset.sum_eq_zero; intro i hi
+    have hi' := Finset.mem_range.mp hi
+    rw [coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero]
+
+private lemma natDegree_one_add_X_pow_le {R : Type*} [CommRing R] (k : ℕ) :
+    ((1 + X : R[X]) ^ k).natDegree ≤ k := by
+  calc ((1 + X : R[X]) ^ k).natDegree
+      ≤ k * (1 + X : R[X]).natDegree := Polynomial.natDegree_pow_le
+    _ ≤ k * 1 := Nat.mul_le_mul_left k
+        ((Polynomial.natDegree_add_le _ _).trans (max_le (by simp) Polynomial.natDegree_X_le))
+    _ = k := mul_one k
+
+private lemma natDegree_finset_prod_le {R : Type*} [CommRing R] {ι : Type*}
+    (s : Finset ι) (f : ι → R[X]) :
+    (∏ i ∈ s, f i).natDegree ≤ ∑ i ∈ s, (f i).natDegree := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    rw [Finset.prod_insert ha, Finset.sum_insert ha]
+    exact Polynomial.natDegree_mul_le.trans (Nat.add_le_add_left ih _)
+
+private lemma evZ_X {F : Type*} [Field F] (s : F) :
+    Polynomial.eval₂RingHom (Int.castRingHom F) s X = s := by
+  change Polynomial.eval₂ (Int.castRingHom F) s X = s
+  simp
+
+private lemma evZ_C {F : Type*} [Field F] (s : F) (z : ℤ) :
+    Polynomial.eval₂RingHom (Int.castRingHom F) s (C z) = (z : F) := by
+  change Polynomial.eval₂ (Int.castRingHom F) s (C z) = (z : F)
+  simp
+
+private lemma evZ_eq_eval_map {F : Type*} [Field F] (s : F) (p : ℤ[X]) :
+    Polynomial.eval₂RingHom (Int.castRingHom F) s p = (p.map (Int.castRingHom F)).eval s := by
+  simp only [Polynomial.eval_map]; rfl
+
 /-- Polynomial truncation modulo `X^m`: keeps only degrees `< m`. -/
 def truncPoly {R : Type*} [CommRing R] (m : ℕ) (p : R[X]) : R[X] :=
   ∑ i ∈ Finset.range m, C (p.coeff i) * X ^ i
@@ -118,12 +165,13 @@ lemma comp_coeff_congr_mod {R : Type*} [CommRing R] {m : ℕ} {P Q Y : R[X]}
       intro k hk
       have hkm : m ≤ k := by simpa [Finset.mem_range] using hk
       rw [pow_coeff_zero_of_const_zero hY0 k i (by omega), mul_zero]
-    have h1 := Finset.sum_subset (Finset.subset_union_left (s₁ := A.support) (s₂ := Finset.range m))
-      (fun k _ hna => by
-        have : A.coeff k = 0 := Polynomial.notMem_support_iff.mp hna
-        rw [this, zero_mul])
-    have h2 := Finset.sum_subset (Finset.subset_union_right (s₁ := A.support) (s₂ := Finset.range m))
-      (fun k _ hnm => hsub k hnm)
+    have h1 : ∑ k ∈ A.support, A.coeff k * (Y ^ k).coeff i =
+        ∑ k ∈ A.support ∪ Finset.range m, A.coeff k * (Y ^ k).coeff i :=
+      Finset.sum_subset Finset.subset_union_left (fun k _ hna => by
+        rw [Polynomial.notMem_support_iff.mp hna, zero_mul])
+    have h2 : ∑ k ∈ Finset.range m, A.coeff k * (Y ^ k).coeff i =
+        ∑ k ∈ A.support ∪ Finset.range m, A.coeff k * (Y ^ k).coeff i :=
+      Finset.sum_subset Finset.subset_union_right (fun k _ hnm => hsub k hnm)
     rw [h1, ← h2]
   intro i hi
   rw [hcomp_eq P i hi, hcomp_eq Q i hi]
@@ -152,7 +200,7 @@ lemma poly_mul_bound_and_top {R : Type*} [CommRing R] {p q : R[X]} {a b : ℕ}
       · have h2 : x.2 > b := by
           by_contra hle; apply hne; ext <;> dsimp <;> omega
         rw [hq x.2 h2, mul_zero]
-    · intro h; exact absurd (Finset.mem_antidiagonal.mpr rfl) h
+    · intro h; exact h (Finset.mem_antidiagonal.mpr rfl)
 
 /-- Polynomial finite product top coefficient. -/
 lemma poly_finset_prod_bound_and_top {R : Type*} [CommRing R] {ι : Type*} (s : Finset ι)
@@ -162,7 +210,9 @@ lemma poly_finset_prod_bound_and_top {R : Type*} [CommRing R] {ι : Type*} (s : 
   classical
   induction s using Finset.induction_on with
   | empty =>
-    refine ⟨fun d hd => by simp [Nat.ne_of_gt hd], by simp⟩
+    refine ⟨fun d hd => ?_, by simp⟩
+    simp only [Finset.prod_empty, coeff_one]
+    rw [if_neg (by simp at hd; omega)]
   | @insert a s ha ih =>
     have hfa : ∀ d > D, (f a).coeff d = 0 := hf a (Finset.mem_insert_self a s)
     have hfs : ∀ i ∈ s, ∀ d > D, (f i).coeff d = 0 := fun i hi => hf i (Finset.mem_insert_of_mem hi)
@@ -209,12 +259,12 @@ lemma revPolyR_coeff {R : Type*} [CommRing R] (d : ℕ) (p : R[X]) (j : ℕ) :
   · rw [if_pos hj, Finset.sum_eq_single (d - j)]
     · simp [coeff_C_mul, show d - (d - j) = j by omega]
     · intro i hi hne; have hi' := Finset.mem_range.mp hi
-      simp [coeff_C_mul, coeff_X_pow, show d - i ≠ j by omega]
+      rw [coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero]
     · intro h; exact absurd (Finset.mem_range.mpr (by omega)) h
   · rw [if_neg hj]
     apply Finset.sum_eq_zero; intro i hi
     have hi' := Finset.mem_range.mp hi
-    simp [coeff_C_mul, coeff_X_pow, show d - i ≠ j by omega]
+    rw [coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero]
 
 lemma map_revPolyR {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) (d : ℕ) (p : R[X]) :
     (revPolyR d p).map φ = revPolyR d (p.map φ) := by
@@ -265,7 +315,7 @@ lemma seriesDivUnit_poly_top {N D : ℕ} (hN : 1 ≤ N) (P : Polynomial ℤ[X])
       exact Polynomial.C_injective h2
     exact h1
   have hQ0Z : ((1 + X : ℤ[X]) ^ N).coeff 0 = 1 := by rw [coeff_zero_eq_eval_zero]; simp
-  have heq := eq_seriesDivUnit_of_conv hQ0Z hconv
+  have heq := eq_seriesDivUnit_of_conv (P := (1 : ℤ[X])) (h := fun j => (seriesDivUnit P Q j).coeff D) hQ0Z hconv
   rw [seriesDivUnit_one_pow N hN] at heq
   intro j; exact congrFun heq j
 
@@ -284,12 +334,12 @@ lemma QoddV_coeff (m k : ℕ) :
   by_cases hk : 1 ≤ k ∧ k < m
   · rw [if_pos hk, Finset.sum_eq_single k]
     · simp [coeff_C_mul]
-    · intro i _ hne; simp [coeff_C_mul, coeff_X_pow, hne]
+    · intro i _ hne; rw [coeff_C_mul, coeff_X_pow, if_neg hne.symm, mul_zero]
     · intro h; exact absurd (Finset.mem_Ico.mpr hk) h
   · rw [if_neg hk]
     apply Finset.sum_eq_zero; intro i hi
     have hi' := Finset.mem_Ico.mp hi
-    simp [coeff_C_mul, coeff_X_pow, show i ≠ k by intro heq; subst heq; exact hk hi']
+    rw [coeff_C_mul, coeff_X_pow, if_neg (by intro heq; subst heq; exact hk hi'), mul_zero]
 
 /-- Key inverse identity mod `v^m`: `(1 - v)^{2m + 1} * (1 + Q_odd_v m) ≡ 1 (mod v^m)`. -/
 lemma QoddV_inv_mod (m : ℕ) :
@@ -315,10 +365,10 @@ lemma QoddV_inv_mod (m : ℕ) :
         intro k
         rw [Polynomial.monomial_comp, neg_eq_neg_one_mul, mul_pow, ← mul_assoc,
             show C a * (-1 : ℤ[X]) ^ r = C (a * (-1 : ℤ) ^ r) by simp, coeff_C_mul,
-            coeff_X_pow, coeff_monomial]
-        split_ifs with h
-        · subst h; ring
-        · simp
+            coeff_X_pow, coeff_monomial, Finsupp.single_apply]
+        by_cases h : k = r
+        · subst h; rw [if_pos rfl, if_pos rfl]; ring
+        · rw [if_neg h, if_neg (Ne.symm h)]; simp
     exact hcoeff_neg _ k
   have h1Q : ∀ k < m, (1 + QoddV m).coeff k = (-1 : ℤ) ^ k * binomNegSeq (2 * m + 1) k := by
     intro k hk
@@ -352,7 +402,7 @@ lemma QoddV_inv_mod (m : ℕ) :
   rw [hsum, hconv d]
   cases d with
   | zero => simp
-  | succ d' => simp
+  | succ d' => simp [coeff_one]
 
 /-- Denominator exponent `e_odd m = 2m - 3` (equals `0` for `m = 1`). -/
 def expOdd (m : ℕ) : ℕ := 2 * m - 3
@@ -391,32 +441,15 @@ lemma duOddZ_u_deg (m : ℕ) : ∀ j ≥ m, (duOddZ m).coeff j = 0 := by
   have hcomp : ∀ (P : Polynomial ℤ[X]), (∀ k ≥ m, P.coeff k = 0) →
       ∀ j ≥ m, (P.comp (1 + X)).coeff j = 0 := by
     intro P hP
-    have hPeq : P = ∑ k ∈ Finset.range m, C (P.coeff k) * X ^ k := by
-      ext k
-      rw [finset_sum_coeff]
-      by_cases hk : k < m
-      · rw [Finset.sum_eq_single k]
-        · simp [coeff_C_mul]
-        · intro i _ hne; simp [coeff_C_mul, coeff_X_pow, hne]
-        · intro h; exact absurd (Finset.mem_range.mpr hk) h
-      · rw [hP k (by omega)]
-        symm; apply Finset.sum_eq_zero; intro i hi
-        have hi' := Finset.mem_range.mp hi
-        simp [coeff_C_mul, coeff_X_pow, show i ≠ k by omega]
+    have hPeq := poly_eq_sum_range hP
     rw [hPeq, Polynomial.sum_comp]
     intro j hj
     rw [finset_sum_coeff]
     apply Finset.sum_eq_zero; intro k hk
     have hk' := Finset.mem_range.mp hk
     rw [Polynomial.mul_comp, Polynomial.C_comp, Polynomial.pow_comp, Polynomial.X_comp, coeff_C_mul]
-    have hdeg_le : ((1 + X : Polynomial ℤ[X]) ^ k).natDegree ≤ k := by
-      calc ((1 + X : Polynomial ℤ[X]) ^ k).natDegree
-          ≤ k * (1 + X : Polynomial ℤ[X]).natDegree := Polynomial.natDegree_pow_le
-        _ ≤ k * 1 := by
-          apply Nat.mul_le_mul_left
-          rw [add_comm]; exact Polynomial.natDegree_X_add_C_le 1
-        _ = k := mul_one k
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega), mul_zero]
+    have hdeg_le : ((1 + X : Polynomial ℤ[X]) ^ k).natDegree ≤ k := natDegree_one_add_X_pow_le k
+    rw [Polynomial.coeff_eq_zero_of_natDegree_lt (p := (1 + X : Polynomial ℤ[X]) ^ k) (by omega), mul_zero]
   apply hcomp (dvOddZ m) (fun k hk => by rw [dvOddZ, truncPoly_coeff, if_neg (by omega)]) j hj
 
 lemma AuOddZ_u_deg (m : ℕ) : ∀ j > m, (AuOddZ m).coeff j = 0 := by
@@ -444,7 +477,8 @@ lemma duOddZ_s_deg (m : ℕ) (hm : 1 ≤ m) :
           ≤ r * ((X : ℤ[X]) ^ 2 - 1).natDegree := Polynomial.natDegree_pow_le
         _ ≤ r * 2 := by
           apply Nat.mul_le_mul_left
-          exact (Polynomial.natDegree_sub_le _ _).trans (max_le Polynomial.natDegree_X_pow_le (by simp))
+          exact (Polynomial.natDegree_sub_le _ _).trans
+            (max_le (Polynomial.natDegree_X_pow_le 2) (by rw [Polynomial.natDegree_one]; omega))
         _ < d := by omega
     have hser : ∀ k, ∀ d ≥ sDegOdd m,
         (((C (((X : ℤ[X]) ^ 2 - 1) ^ expOdd m) +
@@ -475,10 +509,10 @@ lemma duOddZ_s_deg (m : ℕ) (hm : 1 ≤ m) :
             _ ≤ (0 + 2 * j) + (2 * m - 2 - 2 * j) * 2 := by
                 apply Nat.add_le_add
                 · exact Polynomial.natDegree_mul_le.trans
-                    (Nat.add_le_add (by simp) Polynomial.natDegree_X_pow_le)
+                    (Nat.add_le_add (Polynomial.natDegree_C _).le (Polynomial.natDegree_X_pow_le (2 * j)))
                 · exact Polynomial.natDegree_pow_le.trans
                     (Nat.mul_le_mul_left _ ((Polynomial.natDegree_sub_le _ _).trans
-                      (max_le Polynomial.natDegree_X_pow_le (by simp))))
+                      (max_le (Polynomial.natDegree_X_pow_le 2) (by rw [Polynomial.natDegree_one]; omega))))
             _ < d := by unfold sDegOdd expOdd at hd; omega
         exact Polynomial.coeff_eq_zero_of_natDegree_lt hlt
       rw [hdeg_s, zero_mul]
@@ -495,18 +529,8 @@ lemma duOddZ_s_deg (m : ℕ) (hm : 1 ≤ m) :
   -- Substituting `v = 1 + u` only takes `ℤ`-linear combinations of `dvOddZ`'s `v`-coefficients!
   intro j d hd
   unfold duOddZ
-  have hPeq : dvOddZ m = ∑ k ∈ Finset.range m, C ((dvOddZ m).coeff k) * X ^ k := by
-    ext k
-    rw [finset_sum_coeff]
-    by_cases hk : k < m
-    · rw [Finset.sum_eq_single k]
-      · simp [coeff_C_mul]
-      · intro i _ hne; simp [coeff_C_mul, coeff_X_pow, hne]
-      · intro h; exact absurd (Finset.mem_range.mpr hk) h
-    · rw [dvOddZ, truncPoly_coeff, if_neg hk]
-      symm; apply Finset.sum_eq_zero; intro i hi
-      have hi' := Finset.mem_range.mp hi
-      simp [coeff_C_mul, coeff_X_pow, show i ≠ k by omega]
+  have hPeq := poly_eq_sum_range (m := m) (P := dvOddZ m)
+    (fun k hk => by rw [dvOddZ, truncPoly_coeff, if_neg (by omega)])
   rw [hPeq, Polynomial.sum_comp, finset_sum_coeff, finset_sum_coeff]
   apply Finset.sum_eq_zero; intro k _
   rw [Polynomial.mul_comp, Polynomial.C_comp, Polynomial.pow_comp, Polynomial.X_comp, coeff_C_mul]
@@ -565,20 +589,20 @@ lemma rev_AuOddZ_s_top (m : ℕ) (hm : 1 ≤ m) :
             duOddZ_s_deg m hm _ (sDegOdd m) le_rfl, neg_zero]
       · simp
 
+set_option maxHeartbeats 600000 in
 /-- **Odd Taylor–Hensel Divisibility**: For any field `F` with `2 ≠ 0` and any `s ∈ F` with
 `s ≠ 0` and `s^2 - 1 ≠ 0`, let `D = DenOdd m` evaluated at `s`. Then `(1 + u)^m` divides
 `1 + u * (D⁻¹ d_u(u; s)) * (D⁻¹ A_u(u; s))` in `F[u]`! -/
 theorem odd_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
     (m : ℕ) (hm : 1 ≤ m) (s : F) (hs0 : s ≠ 0) (hs2 : s ^ 2 - 1 ≠ 0) :
-    let ev : ℤ[X] →+* F := Polynomial.evalRingHom s
+    let ev : ℤ[X] →+* F := Polynomial.eval₂RingHom (Int.castRingHom F) s
     let D : F := ev (DenOdd m)
     let du : F[X] := C D⁻¹ * (duOddZ m).map ev
     let Au : F[X] := C D⁻¹ * (AuOddZ m).map ev
     (1 + X : F[X]) ^ m ∣ 1 + X * du * Au := by
   intro ev D du Au
   have hD_ne : D ≠ 0 := by
-    simp only [D, DenOdd, ev, map_mul, map_pow, map_sub, map_one, Polynomial.evalRingHom_apply,
-      eval_X]
+    simp only [D, DenOdd, ev, map_mul, map_pow, map_sub, map_one, evZ_X]
     exact mul_ne_zero hs0 (pow_ne_zero _ hs2)
   -- Equivalent to showing `(1 + (v - 1) * dv * Av)` has vanishing coefficients for all `d < m`!
   let dv : F[X] := C D⁻¹ * (dvOddZ m).map ev
@@ -592,18 +616,16 @@ theorem odd_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
     simp only [du, dv, duOddZ, Polynomial.map_comp, Polynomial.map_add, Polynomial.map_one,
       Polynomial.map_X, Polynomial.mul_comp, Polynomial.C_comp]
   have hAu_eq : Au = Av.comp (1 + X) := by
+    have hcoeff : D⁻¹ * ev ((X ^ 2 + 1) * (X ^ 2 - 1) ^ expOdd m) = γ := by
+      simp only [D, DenOdd, γ, ev, map_mul, map_add, map_sub, map_pow, map_one, evZ_X]
+      have hpow_ne : (s ^ 2 - 1) ^ expOdd m ≠ 0 := pow_ne_zero _ hs2
+      field_simp [hs0, hpow_ne] <;> ring
     simp only [Au, Av, AuOddZ, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C,
       Polynomial.map_pow, Polynomial.map_X, Polynomial.sub_comp, Polynomial.mul_comp,
-      Polynomial.C_comp, Polynomial.pow_comp, Polynomial.X_comp, sub_add_cancel_right]
-    rw [← hdu_eq]
-    have hcoeff : D⁻¹ * ev ((X ^ 2 + 1) * (X ^ 2 - 1) ^ expOdd m) = γ := by
-      simp only [D, DenOdd, γ, ev, map_mul, map_add, map_sub, map_pow, map_one,
-        Polynomial.evalRingHom_apply, eval_X]
-      have hpow_ne : (s ^ 2 - 1) ^ expOdd m ≠ 0 := pow_ne_zero _ hs2
-      field_simp [hs0, hpow_ne]
-    simp only [mul_sub, ← mul_assoc, ← map_mul, hcoeff]
-    have h1X : (1 + X - 1 : F[X]) = X := by ring
-    rw [h1X]
+      Polynomial.C_comp, Polynomial.pow_comp, Polynomial.X_comp, Polynomial.one_comp,
+      add_sub_cancel_left]
+    rw [← hdu_eq, mul_sub, ← mul_assoc, ← map_mul, hcoeff]
+    rfl
   -- Define `Y_v = C (s^2 / (s^2 - 1)^2) * Q_odd_v` in `F[v]` and `S_v = (1 - 2 X T_{m-1}(X)).comp Y_v`!
   let Yv : F[X] := C (s ^ 2 * ((s ^ 2 - 1) ^ 2)⁻¹) * (QoddV m).map (Int.castRingHom F)
   have hYv0 : Yv.coeff 0 = 0 := by
@@ -635,13 +657,15 @@ theorem odd_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
               Polynomial.mul_comp, Polynomial.C_comp, Polynomial.pow_comp, Polynomial.X_comp]
           simp only [Nat.add_sub_cancel, eq_intCast, Int.cast_natCast, map_mul, map_ofNat]
           rw [pow_succ']; ring
-      rw [hSv_exp, mul_sub, mul_one, sub_sub_eq_add_sub, Finset.mul_sum]
+      rw [hSv_exp, mul_sub, mul_one, Finset.mul_sum]
       have hconst : C (γ * (2 : F)⁻¹) - C s0 = C s⁻¹ := by
         rw [← map_sub]; congr 1
         simp only [γ, s0]; field_simp [h2, hs0]; ring
-      rw [show C (γ * (2 : F)⁻¹) - C s0 + ∑ j ∈ Finset.Ico 1 m, C s0 * (C (2 * (catalan (j - 1) : F)) * Yv ^ j) =
-          (C (γ * (2 : F)⁻¹) - C s0) + ∑ j ∈ Finset.Ico 1 m, C s0 * (C (2 * (catalan (j - 1) : F)) * Yv ^ j) by ring]
-      rw [hconst]; congr 1
+      have hrearr : C (γ * (2 : F)⁻¹) -
+          (C s0 - ∑ j ∈ Finset.Ico 1 m, C s0 * (C (2 * (catalan (j - 1) : F)) * Yv ^ j)) =
+          (C (γ * (2 : F)⁻¹) - C s0) +
+          ∑ j ∈ Finset.Ico 1 m, C s0 * (C (2 * (catalan (j - 1) : F)) * Yv ^ j) := by ring
+      rw [hrearr, hconst]; congr 1
       apply Finset.sum_congr rfl; intro j hj
       have hj' := Finset.mem_Ico.mp hj
       simp only [Yv, mul_pow, ← map_pow, ← mul_assoc, ← map_mul]
@@ -676,24 +700,23 @@ theorem odd_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       rw [h1X, hQ]
     rw [show dv = C D⁻¹ * (dvOddZ m).map ev from rfl, hmap_trunc, coeff_C_mul, truncPoly_coeff,
         if_pos hd, ← coeff_C_mul, hlin]
-    congr 2
-    rw [show C D⁻¹ * (C (ev ((-1 : ℤ[X]) ^ m)) * (1 - X : F[X]) ^ m * _) =
-        C ((-1 : F) ^ m) * (1 - X : F[X]) ^ m * (C D⁻¹ * _) by
-      have hsign : ev ((-1 : ℤ[X]) ^ m) = (-1 : F) ^ m := by simp [ev]
-      rw [hsign]; ring]
+    apply congrArg (fun p : F[X] => p.coeff d)
+    have hsign : ev ((-1 : ℤ[X]) ^ m) = (-1 : F) ^ m := by simp
+    rw [hsign]
+    have hassoc : ∀ (a b c : F[X]), a * (b * c) = b * (a * c) := fun a b c => by ring
+    rw [hassoc (C D⁻¹) (C ((-1 : F) ^ m) * (1 - X : F[X]) ^ m)]
     congr 1
     rw [mul_add, Finset.mul_sum]
     congr 1
     · rw [← map_mul]; congr 1
-      simp only [D, DenOdd, ev, map_mul, map_pow, map_sub, map_one, Polynomial.evalRingHom_apply, eval_X]
+      simp only [D, DenOdd, ev, map_mul, map_pow, map_sub, map_one, evZ_X]
       have hne_p : (s ^ 2 - 1) ^ expOdd m ≠ 0 := pow_ne_zero _ hs2
-      field_simp [hs0, hne_p]
+      field_simp [hs0, hne_p] <;> ring
     · apply Finset.sum_congr rfl; intro j hj
       have hj' := Finset.mem_Ico.mp hj
       have hm2 : 2 ≤ m := by omega
       rw [← mul_assoc, ← map_mul]; congr 2
-      simp only [D, DenOdd, ev, map_mul, map_pow, map_sub, map_one, map_intCast,
-        Polynomial.evalRingHom_apply, eval_X, eval_C]
+      simp only [D, DenOdd, ev, map_mul, map_pow, map_sub, map_one, evZ_X, evZ_C, Int.cast_natCast]
       have hpow1 : s ^ (2 * j) = s * s ^ (2 * j - 1) := by
         rw [← pow_succ', show 2 * j - 1 + 1 = 2 * j by omega]
       have hpow2 : (s ^ 2 - 1) ^ expOdd m = (s ^ 2 - 1) ^ (2 * m - 2 - 2 * j) * (s ^ 2 - 1) ^ (2 * j - 1) := by
@@ -701,13 +724,13 @@ theorem odd_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       rw [hpow1, hpow2]
       have hne1 : (s ^ 2 - 1) ^ (2 * m - 2 - 2 * j) ≠ 0 := pow_ne_zero _ hs2
       have hne2 : (s ^ 2 - 1) ^ (2 * j - 1) ≠ 0 := pow_ne_zero _ hs2
-      field_simp [hs0, hne1, hne2]
+      field_simp [hs0, hne1, hne2] <;> ring
   -- Now prove `(1 + (X - 1) * dv * Av).coeff d = 0` for all `d < m`!
   have hAv_mod : ∀ d < m, Av.coeff d =
       (C ((-1 : F) ^ m) * (1 - X : F[X]) ^ m * (C (γ * (2 : F)⁻¹) + C s0 * Sv)).coeff d := by
     intro d hd
     have hsign_pow : (X - 1 : F[X]) ^ m = C ((-1 : F) ^ m) * (1 - X : F[X]) ^ m := by
-      have : (X - 1 : F[X]) = C (-1 : F) * (1 - X : F[X]) := by simp; ring
+      have : (X - 1 : F[X]) = C (-1 : F) * (1 - X : F[X]) := by rw [map_neg, map_one]; ring
       rw [this, mul_pow, ← map_pow]
     have hγ2 : C γ = C (γ * (2 : F)⁻¹) + C (γ * (2 : F)⁻¹) := by
       rw [← map_add]; congr 1; field_simp [h2]; ring
@@ -748,14 +771,16 @@ theorem odd_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
     apply mul_coeff_congr_mod (fun _ _ => rfl) _ d hd
     intro i hi
     rw [coeff_sub, coeff_C_mul, hSv_sq i hi, ← coeff_C_mul, ← coeff_sub]
-    congr 1
+    apply congrArg (fun p : F[X] => p.coeff i)
     have h4 : C (s0 ^ 2) * (4 * Yv) = (QoddV m).map (Int.castRingHom F) := by
-      simp only [Yv, s0, ← mul_assoc, ← map_mul]
       have h1 : s0 ^ 2 * 4 * (s ^ 2 * ((s ^ 2 - 1) ^ 2)⁻¹) = 1 := by
-        simp only [s0]; field_simp [h2, hs0, hs2]
-      calc C (s0 ^ 2) * (4 * (C (s ^ 2 * ((s ^ 2 - 1) ^ 2)⁻¹) * (QoddV m).map (Int.castRingHom F)))
-          = C (s0 ^ 2 * 4 * (s ^ 2 * ((s ^ 2 - 1) ^ 2)⁻¹)) * (QoddV m).map (Int.castRingHom F) := by
-            simp only [map_mul, map_ofNat]; ring
+        simp only [s0]; field_simp [h2, hs0, hs2]; norm_num
+      calc C (s0 ^ 2) * (4 * Yv)
+          = C (s0 ^ 2) * (C (4 : F) * (C (s ^ 2 * ((s ^ 2 - 1) ^ 2)⁻¹) *
+              (QoddV m).map (Int.castRingHom F))) := by
+            simp only [Yv, map_ofNat]
+        _ = C (s0 ^ 2 * 4 * (s ^ 2 * ((s ^ 2 - 1) ^ 2)⁻¹)) * (QoddV m).map (Int.castRingHom F) := by
+            simp only [map_mul]; ring
         _ = (QoddV m).map (Int.castRingHom F) := by rw [h1, map_one, one_mul]
     calc C ((γ * (2 : F)⁻¹) ^ 2) - C (s0 ^ 2) * (1 - 4 * Yv)
         = C ((γ * (2 : F)⁻¹) ^ 2 - s0 ^ 2) + C (s0 ^ 2) * (4 * Yv) := by rw [map_sub]; ring
@@ -768,10 +793,8 @@ theorem odd_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       simp only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_sub, Polynomial.map_add,
         Polynomial.map_one, Polynomial.map_X, pow_succ']
       ring
-    rw [hneg, coeff_neg, coeff_map, QoddV_inv_mod m d hd]
-    cases d with
-    | zero => simp
-    | succ d' => simp
+    rw [hneg, coeff_neg, coeff_map, QoddV_inv_mod m d hd, coeff_one, coeff_one]
+    split_ifs <;> simp
   -- Since `∀ d < m, (1 + (X - 1) * dv * Av).coeff d = 0`, `X^m ∣ 1 + (X - 1) * dv * Av`,
   -- and composing with `X ↦ 1 + X` yields `(1 + X)^m ∣ 1 + X * du * Au`!
   have hXm_dvd : (X : F[X]) ^ m ∣ 1 + (X - 1 : F[X]) * dv * Av := by
@@ -799,12 +822,12 @@ lemma QevenV_coeff (m k : ℕ) :
   by_cases hk : 1 ≤ k ∧ k < m - 1
   · rw [if_pos hk, Finset.sum_eq_single k]
     · simp [coeff_C_mul]
-    · intro i _ hne; simp [coeff_C_mul, coeff_X_pow, hne]
+    · intro i _ hne; rw [coeff_C_mul, coeff_X_pow, if_neg hne.symm, mul_zero]
     · intro h; exact absurd (Finset.mem_Ico.mpr hk) h
   · rw [if_neg hk]
     apply Finset.sum_eq_zero; intro i hi
     have hi' := Finset.mem_Ico.mp hi
-    simp [coeff_C_mul, coeff_X_pow, show i ≠ k by intro heq; subst heq; exact hk hi']
+    rw [coeff_C_mul, coeff_X_pow, if_neg (by intro heq; subst heq; exact hk hi'), mul_zero]
 
 /-- Key inverse identity mod `v^{m-1}`: `(1 - v)^{2m} * (1 + Q_even_v m) ≡ 1 (mod v^{m-1})`. -/
 lemma QevenV_inv_mod (m : ℕ) (hm : 2 ≤ m) :
@@ -829,10 +852,10 @@ lemma QevenV_inv_mod (m : ℕ) (hm : 2 ≤ m) :
         intro k
         rw [Polynomial.monomial_comp, neg_eq_neg_one_mul, mul_pow, ← mul_assoc,
             show C a * (-1 : ℤ[X]) ^ r = C (a * (-1 : ℤ) ^ r) by simp, coeff_C_mul,
-            coeff_X_pow, coeff_monomial]
-        split_ifs with h
-        · subst h; ring
-        · simp
+            coeff_X_pow, coeff_monomial, Finsupp.single_apply]
+        by_cases h : k = r
+        · subst h; rw [if_pos rfl, if_pos rfl]; ring
+        · rw [if_neg h, if_neg (Ne.symm h)]; simp
     exact hcoeff_neg _ k
   have h1Q : ∀ k < m - 1, (1 + QevenV m).coeff k = (-1 : ℤ) ^ k * binomNegSeq (2 * m) k := by
     intro k hk
@@ -865,7 +888,7 @@ lemma QevenV_inv_mod (m : ℕ) (hm : 2 ≤ m) :
   rw [hsum, hconv d]
   cases d with
   | zero => simp
-  | succ d' => simp
+  | succ d' => simp [coeff_one]
 
 /-- Denominator exponent `e_even m = 2*(m - 1) - 3` (`0` for `m = 2`, `2m - 5` for `m ≥ 3`). -/
 def expEven (m : ℕ) : ℕ := 2 * (m - 1) - 3
@@ -916,36 +939,19 @@ lemma duEvenZ_u_deg (m : ℕ) (hm : 2 ≤ m) : ∀ j ≥ m, (duEvenZ m).coeff j 
   have hd0 : ∀ j ≥ m - 1, (d0uEvenZ m).coeff j = 0 := by
     intro j hj
     unfold d0uEvenZ
-    have hPeq : d0vEvenZ m = ∑ k ∈ Finset.range (m - 1), C ((d0vEvenZ m).coeff k) * X ^ k := by
-      ext k; rw [finset_sum_coeff]
-      by_cases hk : k < m - 1
-      · rw [Finset.sum_eq_single k]
-        · simp [coeff_C_mul]
-        · intro i _ hne; simp [coeff_C_mul, coeff_X_pow, hne]
-        · intro h; exact absurd (Finset.mem_range.mpr hk) h
-      · rw [d0vEvenZ, truncPoly_coeff, if_neg hk]
-        symm; apply Finset.sum_eq_zero; intro i hi
-        have hi' := Finset.mem_range.mp hi
-        simp [coeff_C_mul, coeff_X_pow, show i ≠ k by omega]
+    have hPeq := poly_eq_sum_range (m := m - 1) (P := d0vEvenZ m)
+      (fun k hk => by rw [d0vEvenZ, truncPoly_coeff, if_neg (by omega)])
     rw [hPeq, Polynomial.sum_comp, finset_sum_coeff]
     apply Finset.sum_eq_zero; intro k hk
     have hk' := Finset.mem_range.mp hk
     rw [Polynomial.mul_comp, Polynomial.C_comp, Polynomial.pow_comp, Polynomial.X_comp, coeff_C_mul]
-    have hdeg_le : ((1 + X : Polynomial ℤ[X]) ^ k).natDegree ≤ k := by
-      calc ((1 + X : Polynomial ℤ[X]) ^ k).natDegree
-          ≤ k * (1 + X : Polynomial ℤ[X]).natDegree := Polynomial.natDegree_pow_le
-        _ ≤ k * 1 := Nat.mul_le_mul_left _ (by rw [add_comm]; exact Polynomial.natDegree_X_add_C_le 1)
-        _ = k := mul_one k
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega), mul_zero]
+    have hdeg_le : ((1 + X : Polynomial ℤ[X]) ^ k).natDegree ≤ k := natDegree_one_add_X_pow_le k
+    rw [Polynomial.coeff_eq_zero_of_natDegree_lt (p := (1 + X : Polynomial ℤ[X]) ^ k) (by omega), mul_zero]
   intro j hj
   unfold duEvenZ
   rw [coeff_add, hd0 j (by omega), zero_add, coeff_C_mul]
-  have hdeg_le : ((1 + X : Polynomial ℤ[X]) ^ (m - 1)).natDegree ≤ m - 1 := by
-    calc ((1 + X : Polynomial ℤ[X]) ^ (m - 1)).natDegree
-        ≤ (m - 1) * (1 + X : Polynomial ℤ[X]).natDegree := Polynomial.natDegree_pow_le
-      _ ≤ (m - 1) * 1 := Nat.mul_le_mul_left _ (by rw [add_comm]; exact Polynomial.natDegree_X_add_C_le 1)
-      _ = m - 1 := mul_one _
-  rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega), mul_zero]
+  have hdeg_le : ((1 + X : Polynomial ℤ[X]) ^ (m - 1)).natDegree ≤ m - 1 := natDegree_one_add_X_pow_le (m - 1)
+  rw [Polynomial.coeff_eq_zero_of_natDegree_lt (p := (1 + X : Polynomial ℤ[X]) ^ (m - 1)) (by omega), mul_zero]
 
 lemma AuEvenZ_u_deg (m : ℕ) (hm : 2 ≤ m) : ∀ j > m, (AuEvenZ m).coeff j = 0 := by
   intro j hj
@@ -962,7 +968,7 @@ lemma duEvenZ_s_deg (m : ℕ) (hm : 2 ≤ m) :
     calc (((X : ℤ[X]) ^ 2 + 1) ^ r).natDegree
         ≤ r * ((X : ℤ[X]) ^ 2 + 1).natDegree := Polynomial.natDegree_pow_le
       _ ≤ r * 2 := Nat.mul_le_mul_left _ ((Polynomial.natDegree_add_le _ _).trans
-          (max_le Polynomial.natDegree_X_pow_le (by simp)))
+          (max_le (Polynomial.natDegree_X_pow_le 2) (by rw [Polynomial.natDegree_one]; omega)))
       _ < d := by omega
   have hd0v : ∀ k, ∀ d ≥ sDegEven m, ((d0vEvenZ m).coeff k).coeff d = 0 := by
     have hpoly_deg_lt : ∀ (P : Polynomial ℤ[X]) (B : ℕ),
@@ -998,9 +1004,11 @@ lemma duEvenZ_s_deg (m : ℕ) (hm : 2 ≤ m) :
               ((X : ℤ[X]) ^ 2 + 1) ^ (2 * (m - 1) - 2 - 2 * j) : ℤ[X]).natDegree
             ≤ (0 + 2 * j) + (2 * (m - 1) - 2 - 2 * j) * 2 := by
               refine Polynomial.natDegree_mul_le.trans (Nat.add_le_add ?_ ?_)
-              · exact Polynomial.natDegree_mul_le.trans (Nat.add_le_add (by simp) Polynomial.natDegree_X_pow_le)
+              · exact Polynomial.natDegree_mul_le.trans
+                  (Nat.add_le_add (Polynomial.natDegree_C _).le (Polynomial.natDegree_X_pow_le (2 * j)))
               · exact Polynomial.natDegree_pow_le.trans (Nat.mul_le_mul_left _
-                  ((Polynomial.natDegree_add_le _ _).trans (max_le Polynomial.natDegree_X_pow_le (by simp))))
+                  ((Polynomial.natDegree_add_le _ _).trans
+                    (max_le (Polynomial.natDegree_X_pow_le 2) (by rw [Polynomial.natDegree_one]; omega))))
           _ < d := by unfold sDegEven expEven at hd; omega
       rw [hdeg_s, zero_mul]
     intro k d hd
@@ -1016,17 +1024,8 @@ lemma duEvenZ_s_deg (m : ℕ) (hm : 2 ≤ m) :
   have hd0u : ∀ j, ∀ d ≥ sDegEven m, ((d0uEvenZ m).coeff j).coeff d = 0 := by
     intro j d hd
     unfold d0uEvenZ
-    have hPeq : d0vEvenZ m = ∑ k ∈ Finset.range (m - 1), C ((d0vEvenZ m).coeff k) * X ^ k := by
-      ext k; rw [finset_sum_coeff]
-      by_cases hk : k < m - 1
-      · rw [Finset.sum_eq_single k]
-        · simp [coeff_C_mul]
-        · intro i _ hne; simp [coeff_C_mul, coeff_X_pow, hne]
-        · intro h; exact absurd (Finset.mem_range.mpr hk) h
-      · rw [d0vEvenZ, truncPoly_coeff, if_neg hk]
-        symm; apply Finset.sum_eq_zero; intro i hi
-        have hi' := Finset.mem_range.mp hi
-        simp [coeff_C_mul, coeff_X_pow, show i ≠ k by omega]
+    have hPeq := poly_eq_sum_range (m := m - 1) (P := d0vEvenZ m)
+      (fun k hk => by rw [d0vEvenZ, truncPoly_coeff, if_neg (by omega)])
     rw [hPeq, Polynomial.sum_comp, finset_sum_coeff, finset_sum_coeff]
     apply Finset.sum_eq_zero; intro k _
     rw [Polynomial.mul_comp, Polynomial.C_comp, Polynomial.pow_comp, Polynomial.X_comp, coeff_C_mul]
@@ -1042,7 +1041,8 @@ lemma duEvenZ_s_deg (m : ℕ) (hm : 2 ≤ m) :
         ≤ (X : ℤ[X]).natDegree + (((X : ℤ[X]) ^ 2 + 1) ^ expEven m).natDegree := Polynomial.natDegree_mul_le
       _ ≤ 1 + expEven m * 2 := Nat.add_le_add Polynomial.natDegree_X_le
           (Polynomial.natDegree_pow_le.trans (Nat.mul_le_mul_left _
-            ((Polynomial.natDegree_add_le _ _).trans (max_le Polynomial.natDegree_X_pow_le (by simp)))))
+            ((Polynomial.natDegree_add_le _ _).trans
+              (max_le (Polynomial.natDegree_X_pow_le 2) (by rw [Polynomial.natDegree_one]; omega)))))
       _ < d := by unfold sDegEven at hd; omega
   intro j d hd
   unfold duEvenZ
@@ -1063,11 +1063,15 @@ lemma rev_AuEvenZ_s_top (m : ℕ) (hm : 2 ≤ m) :
     have hdeg1 : ((X : ℤ[X]) ^ 2 - 1).natDegree = 2 := by
       have : ((X : ℤ[X]) ^ 2 - 1) = (X : ℤ[X]) ^ 2 + C (-1 : ℤ) := by simp [sub_eq_add_neg]
       rw [this]; exact Polynomial.natDegree_X_pow_add_C
-    have hmon2 : (((X : ℤ[X]) ^ 2 + 1) ^ expEven m).Monic :=
-      (Polynomial.monic_X_pow_add_C 1 (by omega)).pow _
+    have hbase2 : ((X : ℤ[X]) ^ 2 + 1).Monic := by
+      have : ((X : ℤ[X]) ^ 2 + 1) = (X : ℤ[X]) ^ 2 + C (1 : ℤ) := by simp
+      rw [this]; exact Polynomial.monic_X_pow_add_C 1 (by omega)
+    have hdeg2_base : ((X : ℤ[X]) ^ 2 + 1).natDegree = 2 := by
+      have : ((X : ℤ[X]) ^ 2 + 1) = (X : ℤ[X]) ^ 2 + C (1 : ℤ) := by simp
+      rw [this]; exact Polynomial.natDegree_X_pow_add_C
+    have hmon2 : (((X : ℤ[X]) ^ 2 + 1) ^ expEven m).Monic := hbase2.pow _
     have hdeg2 : (((X : ℤ[X]) ^ 2 + 1) ^ expEven m).natDegree = 2 * expEven m := by
-      rw [Polynomial.Monic.natDegree_pow (Polynomial.monic_X_pow_add_C 1 (by omega)),
-          Polynomial.natDegree_X_pow_add_C, mul_comm]
+      rw [Polynomial.Monic.natDegree_pow hbase2, hdeg2_base, mul_comm]
     have hmon : (((X : ℤ[X]) ^ 2 - 1) * ((X : ℤ[X]) ^ 2 + 1) ^ expEven m).Monic := hmon1.mul hmon2
     have hdeg : (((X : ℤ[X]) ^ 2 - 1) * ((X : ℤ[X]) ^ 2 + 1) ^ expEven m).natDegree = sDegEven m := by
       rw [hmon1.natDegree_mul hmon2, hdeg1, hdeg2]; rfl
@@ -1099,20 +1103,20 @@ lemma rev_AuEvenZ_s_top (m : ℕ) (hm : 2 ≤ m) :
             duEvenZ_s_deg m hm _ (sDegEven m) le_rfl]
       · simp
 
+set_option maxHeartbeats 600000 in
 /-- **Even Taylor–Hensel Divisibility**: For any field `F` with `2 ≠ 0` and any `s ∈ F` with
 `s ≠ 0` and `s^2 + 1 ≠ 0`, let `D = DenEven m` evaluated at `s`. Then `X * (1 + X^2)^{m-1}`
 divides `d(X^2) * A_u(X^2) - 1` in `F[X]`! -/
 theorem even_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
     (m : ℕ) (hm : 2 ≤ m) (s : F) (hs0 : s ≠ 0) (hs2 : s ^ 2 + 1 ≠ 0) :
-    let ev : ℤ[X] →+* F := Polynomial.evalRingHom s
+    let ev : ℤ[X] →+* F := Polynomial.eval₂RingHom (Int.castRingHom F) s
     let D : F := ev (DenEven m)
     let du : F[X] := C D⁻¹ * (duEvenZ m).map ev
     let Au : F[X] := C D⁻¹ * (AuEvenZ m).map ev
     expandEvenOdd 1 ((1 + X : F[X]) ^ (m - 1)) ∣ expandEvenOdd 0 du * expandEvenOdd 0 Au - 1 := by
   intro ev D du Au
   have hD_ne : D ≠ 0 := by
-    simp only [D, DenEven, ev, map_mul, map_pow, map_add, map_one, Polynomial.evalRingHom_apply,
-      eval_X]
+    simp only [D, DenEven, ev, map_mul, map_pow, map_add, map_one, evZ_X]
     exact mul_ne_zero hs0 (pow_ne_zero _ hs2)
   let r := m - 1
   let d0v : F[X] := C D⁻¹ * (d0vEvenZ m).map ev
@@ -1160,23 +1164,19 @@ theorem even_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       have hj' := Finset.mem_Ico.mp hj
       simp only [Yv, mul_pow, ← map_pow, ← mul_assoc, ← map_mul, neg_mul_eq_neg_mul]
       rw [← map_neg]; congr 2
-      have hneg_pow : (-(s ^ 2 * ((s ^ 2 + 1) ^ 2)⁻¹)) ^ j =
-          (-1 : F) ^ j * (s ^ (2 * j) * (((s ^ 2 + 1) ^ 2) ^ j)⁻¹) := by
-        rw [neg_eq_neg_one_mul, mul_pow, mul_pow, ← pow_mul, inv_pow]
-      rw [hneg_pow]
+      have hneg_pow : (-s ^ 2) ^ j = (-1 : F) ^ j * s ^ (2 * j) := by
+        rw [neg_eq_neg_one_mul, mul_pow, ← pow_mul]
+      have hsign_j : (-1 : F) ^ j = -((-1 : F) ^ (j - 1)) := by
+        conv_lhs => rw [show j = (j - 1) + 1 by omega, pow_succ]
+        ring
       have hpow1 : s ^ (2 * j) = s * s ^ (2 * j - 1) := by
         rw [← pow_succ', show 2 * j - 1 + 1 = 2 * j by omega]
       have hpow2 : ((s ^ 2 + 1) ^ 2) ^ j = (s ^ 2 + 1) * (s ^ 2 + 1) ^ (2 * j - 1) := by
         rw [← pow_mul, ← pow_succ', show 2 * j - 1 + 1 = 2 * j by omega]
-      have hsign_j : -((-1 : F) ^ j) = (-1 : F) ^ (j - 1) := by
-        have : (-1 : F) ^ j = -((-1 : F) ^ (j - 1)) := by
-          conv_lhs => rw [show j = (j - 1) + 1 by omega, pow_succ]; ring
-        rw [this, neg_neg]
-      rw [hpow1, hpow2]
+      rw [hneg_pow, hsign_j, inv_pow, hpow1, hpow2]
       have hne_p : (s ^ 2 + 1) ^ (2 * j - 1) ≠ 0 := pow_ne_zero _ hs2
       simp only [s0]
-      field_simp [h2, hs0, hs2, hne_p]
-      linear_combination (catalan (j - 1) : F) * s ^ (2 * j - 1) * hsign_j
+      field_simp [h2, hs0, hs2, hne_p] <;> ring
     intro d hd
     have hmap_trunc : (d0vEvenZ m).map ev =
         truncPoly r (C (ev ((-1 : ℤ[X]) ^ m)) * (1 - X : F[X]) ^ m *
@@ -1199,25 +1199,24 @@ theorem even_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       rw [h1X, hQ]
     rw [show d0v = C D⁻¹ * (d0vEvenZ m).map ev from rfl, hmap_trunc, coeff_C_mul, truncPoly_coeff,
         if_pos hd, ← coeff_C_mul, hlin]
-    congr 2
-    rw [show C D⁻¹ * (C (ev ((-1 : ℤ[X]) ^ m)) * (1 - X : F[X]) ^ m * _) =
-        C ((-1 : F) ^ m) * (1 - X : F[X]) ^ m * (C D⁻¹ * _) by
-      have hsign : ev ((-1 : ℤ[X]) ^ m) = (-1 : F) ^ m := by simp [ev]
-      rw [hsign]; ring]
+    apply congrArg (fun p : F[X] => p.coeff d)
+    have hsign : ev ((-1 : ℤ[X]) ^ m) = (-1 : F) ^ m := by simp
+    rw [hsign]
+    have hassoc : ∀ (a b c : F[X]), a * (b * c) = b * (a * c) := fun a b c => by ring
+    rw [hassoc (C D⁻¹) (C ((-1 : F) ^ m) * (1 - X : F[X]) ^ m)]
     congr 1
     rw [mul_add, Finset.mul_sum]
     congr 1
     · rw [← map_mul]; congr 1
-      simp only [D, DenEven, ev, map_mul, map_pow, map_add, map_one, Polynomial.evalRingHom_apply, eval_X]
+      simp only [D, DenEven, ev, map_mul, map_pow, map_add, map_one, evZ_X]
       have hne_p : (s ^ 2 + 1) ^ expEven m ≠ 0 := pow_ne_zero _ hs2
-      field_simp [hs0, hne_p]
+      field_simp [hs0, hne_p] <;> ring
     · apply Finset.sum_congr rfl; intro j hj
       have hj' := Finset.mem_Ico.mp hj
       have hm3 : 3 ≤ m := by omega
       rw [← mul_assoc, ← map_mul]; congr 2
-      simp only [D, DenEven, ev, map_mul, map_pow, map_add, map_one, map_intCast,
-        Polynomial.evalRingHom_apply, eval_X, eval_C, Int.cast_mul, Int.cast_pow, Int.cast_neg,
-        Int.cast_one, Int.cast_natCast]
+      simp only [D, DenEven, ev, map_mul, map_pow, map_add, map_one, evZ_X, evZ_C,
+        Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one, Int.cast_natCast]
       have hpow1 : s ^ (2 * j) = s * s ^ (2 * j - 1) := by
         rw [← pow_succ', show 2 * j - 1 + 1 = 2 * j by omega]
       have hpow2 : (s ^ 2 + 1) ^ expEven m = (s ^ 2 + 1) ^ (2 * r - 2 - 2 * j) * (s ^ 2 + 1) ^ (2 * j - 1) := by
@@ -1225,39 +1224,39 @@ theorem even_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       rw [hpow1, hpow2]
       have hne1 : (s ^ 2 + 1) ^ (2 * r - 2 - 2 * j) ≠ 0 := pow_ne_zero _ hs2
       have hne2 : (s ^ 2 + 1) ^ (2 * j - 1) ≠ 0 := pow_ne_zero _ hs2
-      field_simp [hs0, hne1, hne2]
+      field_simp [hs0, hne1, hne2] <;> ring
   -- Let `dv = du.comp (X - 1)` and `Av = Au.comp (X - 1)`. Notice `dv ≡ d0v (mod X^r)`!
   let ctop : F := D⁻¹ * ev (DenEven m - (d0uEvenZ m).coeff 0)
   let dv : F[X] := d0v + C ctop * X ^ r
   let Av : F[X] := C γ * (X - 1 : F[X]) ^ m + dv
   have hdu_eq : du = dv.comp (1 + X) := by
-    simp only [du, dv, d0v, duEvenZ, d0uEvenZ, ctop, Polynomial.map_add, Polynomial.map_mul,
+    simp only [du, dv, d0v, duEvenZ, d0uEvenZ, ctop, r, Polynomial.map_add, Polynomial.map_mul,
       Polynomial.map_C, Polynomial.map_pow, Polynomial.map_one, Polynomial.map_X,
       Polynomial.map_comp, Polynomial.add_comp, Polynomial.mul_comp, Polynomial.C_comp,
-      Polynomial.pow_comp, Polynomial.X_comp]
+      Polynomial.pow_comp, Polynomial.X_comp, Polynomial.one_comp, map_mul]
     ring
   have hAu_eq : Au = Av.comp (1 + X) := by
+    have hcoeff : D⁻¹ * ev ((X ^ 2 - 1) * (X ^ 2 + 1) ^ expEven m) = γ := by
+      simp only [D, DenEven, γ, ev, map_mul, map_add, map_sub, map_pow, map_one, evZ_X]
+      have hpow_ne : (s ^ 2 + 1) ^ expEven m ≠ 0 := pow_ne_zero _ hs2
+      field_simp [hs0, hpow_ne] <;> ring
     simp only [Au, Av, AuEvenZ, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C,
       Polynomial.map_pow, Polynomial.map_X, Polynomial.add_comp, Polynomial.mul_comp,
       Polynomial.C_comp, Polynomial.pow_comp, Polynomial.X_comp, Polynomial.sub_comp,
       Polynomial.one_comp, add_sub_cancel_left]
-    rw [← hdu_eq]
-    have hcoeff : D⁻¹ * ev ((X ^ 2 - 1) * (X ^ 2 + 1) ^ expEven m) = γ := by
-      simp only [D, DenEven, γ, ev, map_mul, map_add, map_sub, map_pow, map_one,
-        Polynomial.evalRingHom_apply, eval_X]
-      have hpow_ne : (s ^ 2 + 1) ^ expEven m ≠ 0 := pow_ne_zero _ hs2
-      field_simp [hs0, hpow_ne]
-    simp only [mul_add, ← mul_assoc, ← map_mul, hcoeff]
+    rw [← hdu_eq, mul_add, ← mul_assoc, ← map_mul, hcoeff]
+    rfl
   have hdv_mod : ∀ d < r, dv.coeff d =
       (C ((-1 : F) ^ m) * (1 - X : F[X]) ^ m * (C s0 * Sv - C (γ * (2 : F)⁻¹))).coeff d := by
     intro d hd
-    simp only [dv, coeff_add, coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero, add_zero]
+    simp only [dv, coeff_add, coeff_C_mul, coeff_X_pow]
+    rw [if_neg (by omega), mul_zero, add_zero]
     exact hd0v_mod d hd
   have hAv_mod : ∀ d < r, Av.coeff d =
       (C ((-1 : F) ^ m) * (1 - X : F[X]) ^ m * (C s0 * Sv + C (γ * (2 : F)⁻¹))).coeff d := by
     intro d hd
     have hsign_pow : (X - 1 : F[X]) ^ m = C ((-1 : F) ^ m) * (1 - X : F[X]) ^ m := by
-      have : (X - 1 : F[X]) = C (-1 : F) * (1 - X : F[X]) := by simp; ring
+      have : (X - 1 : F[X]) = C (-1 : F) * (1 - X : F[X]) := by rw [map_neg, map_one]; ring
       rw [this, mul_pow, ← map_pow]
     have hγ2 : C γ = C (γ * (2 : F)⁻¹) + C (γ * (2 : F)⁻¹) := by
       rw [← map_add]; congr 1; field_simp [h2]; ring
@@ -1298,14 +1297,16 @@ theorem even_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
     apply mul_coeff_congr_mod (fun _ _ => rfl) _ d hd
     intro i hi
     rw [coeff_sub, coeff_C_mul, hSv_sq i hi, ← coeff_C_mul, ← coeff_sub]
-    congr 1
+    apply congrArg (fun p : F[X] => p.coeff i)
     have h4 : -(C (s0 ^ 2) * (4 * Yv)) = (QevenV m).map (Int.castRingHom F) := by
-      simp only [Yv, s0]
       have h1 : -(s0 ^ 2 * 4 * -(s ^ 2 * ((s ^ 2 + 1) ^ 2)⁻¹)) = 1 := by
-        simp only [s0]; field_simp [h2, hs0, hs2]
-      calc -(C (s0 ^ 2) * (4 * (C (-(s ^ 2 * ((s ^ 2 + 1) ^ 2)⁻¹)) * (QevenV m).map (Int.castRingHom F))))
-          = C (-(s0 ^ 2 * 4 * -(s ^ 2 * ((s ^ 2 + 1) ^ 2)⁻¹))) * (QevenV m).map (Int.castRingHom F) := by
-            simp only [map_neg, map_mul, map_ofNat]; ring
+        simp only [s0]; field_simp [h2, hs0, hs2]; norm_num
+      calc -(C (s0 ^ 2) * (4 * Yv))
+          = -(C (s0 ^ 2) * (C (4 : F) * (C (-(s ^ 2 * ((s ^ 2 + 1) ^ 2)⁻¹)) *
+              (QevenV m).map (Int.castRingHom F)))) := by
+            simp only [Yv, map_ofNat]
+        _ = C (-(s0 ^ 2 * 4 * -(s ^ 2 * ((s ^ 2 + 1) ^ 2)⁻¹))) * (QevenV m).map (Int.castRingHom F) := by
+            simp only [map_neg, map_mul]; ring
         _ = (QevenV m).map (Int.castRingHom F) := by rw [h1, map_one, one_mul]
     calc C (s0 ^ 2) * (1 - 4 * Yv) - C ((γ * (2 : F)⁻¹) ^ 2)
         = C (s0 ^ 2 - (γ * (2 : F)⁻¹) ^ 2) + -(C (s0 ^ 2) * (4 * Yv)) := by rw [map_sub]; ring
@@ -1313,10 +1314,8 @@ theorem even_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
   have hdvd_v : (X : F[X]) ^ r ∣ dv * Av - 1 := by
     rw [Polynomial.X_pow_dvd_iff]
     intro d hd
-    rw [coeff_sub, hprod_mod d hd, coeff_map, QevenV_inv_mod m hm d hd]
-    cases d with
-    | zero => simp
-    | succ d' => simp
+    rw [coeff_sub, hprod_mod d hd, coeff_map, QevenV_inv_mod m hm d hd, coeff_one, coeff_one]
+    split_ifs <;> simp
   rcases hdvd_v with ⟨q, hq⟩
   have hdvd_u : (1 + X : F[X]) ^ r ∣ du * Au - 1 := by
     refine ⟨q.comp (1 + X), ?_⟩
@@ -1325,22 +1324,17 @@ theorem even_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       Polynomial.X_comp] at hc
     rw [← hdu_eq, ← hAu_eq] at hc
     exact hc
-  -- Since `du(0) = 1` and `Au(0) = 1`, `X ∣ du * Au - 1` too! And `X` and `(1 + X)^r` are coprime,
-  -- so `X * (1 + X)^r ∣ du * Au - 1`; finally compose with `X^2`!
+  -- Since `du(0) = 1` and `Au(0) = 1`, `q₁.coeff 0 = 0`, so `X ∣ q₁`; finally compose with `X^2`!
   have hdu0 : du.coeff 0 = 1 := by
     simp only [du, coeff_C_mul, coeff_map, duEvenZ_coeff_zero]; exact inv_mul_cancel₀ hD_ne
   have hAu0 : Au.coeff 0 = 1 := by
     simp only [Au, coeff_C_mul, coeff_map, AuEvenZ_coeff_zero m hm]; exact inv_mul_cancel₀ hD_ne
-  have hX_dvd : (X : F[X]) ∣ du * Au - 1 := by
-    rw [Polynomial.X_dvd_iff, coeff_sub, coeff_mul_zero, hdu0, hAu0, coeff_one_zero]; ring
   rcases hdvd_u with ⟨q₁, hq₁⟩
-  -- Since `(1 + X)^r` has constant term `1`, `q₁.coeff 0 = 0`, so `X ∣ q₁`!
   have hq1_0 : q₁.coeff 0 = 0 := by
-    have hc0 := congrArg (fun p => p.coeff 0) hq₁
-    rw [coeff_sub, coeff_mul_zero, hdu0, hAu0, coeff_one_zero, coeff_mul_zero] at hc0
-    have h1r : ((1 + X : F[X]) ^ r).coeff 0 = 1 := by rw [coeff_zero_eq_eval_zero]; simp
-    rw [h1r, one_mul, mul_one, sub_self] at hc0
-    exact hc0.symm
+    have hc0 := congrArg (Polynomial.eval 0) hq₁
+    simp only [eval_sub, eval_mul, eval_one, eval_pow, eval_add, eval_X, add_zero, one_pow,
+      one_mul, ← coeff_zero_eq_eval_zero, hdu0, hAu0] at hc0
+    linear_combination -hc0
   rcases Polynomial.X_dvd_iff.mpr hq1_0 with ⟨q₂, hq₂⟩
   -- Now compose `du * Au - 1 = (1 + X)^r * (X * q₂)` with `X^2`!
   refine ⟨X * q₂.comp (X ^ 2), ?_⟩
@@ -1361,26 +1355,26 @@ section MainTheorem1
 lemma exists_eval_ne_zero_of_natDegree_lt {F : Type*} [Field F] [Fintype F]
     {P : F[X]} (hP : P ≠ 0) (hlt : P.natDegree < Fintype.card F) :
     ∃ s : F, P.eval s ≠ 0 := by
+  classical
   by_contra hall
   push_neg at hall
-  have hcard : Fintype.card F ≤ P.roots.card := by
-    have hsub : (Finset.univ : Finset F).val ≤ P.roots := by
-      rw [Multiset.le_iff_count]
-      intro a
-      rw [Finset.count_val, if_pos (Finset.mem_univ a)]
-      exact Multiset.one_le_count_iff_mem.mpr ((Polynomial.mem_roots hP).mpr (hall a))
-    exact (Multiset.card_le_card hsub)
+  have hsub : (Finset.univ : Finset F) ⊆ P.roots.toFinset := by
+    intro a _
+    exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hP).mpr (hall a))
+  have hcard1 : Fintype.card F ≤ P.roots.toFinset.card := Finset.card_le_card hsub
+  have hcard2 : P.roots.toFinset.card ≤ P.roots.card := Multiset.toFinset_card_le P.roots
   have hle := Polynomial.card_roots' P
   omega
 
 lemma exists_eval_ne_zero_infinite {F : Type*} [Field F] [Infinite F]
     {P : F[X]} (hP : P ≠ 0) :
     ∃ s : F, P.eval s ≠ 0 := by
+  classical
   by_contra hall
   push_neg at hall
   have hsub : (Set.univ : Set F) ⊆ (P.roots.toFinset : Set F) := by
     intro a _
-    simp [(Polynomial.mem_roots hP).mpr (hall a)]
+    exact Finset.mem_coe.mpr (Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hP).mpr (hall a)))
   exact Set.infinite_univ (Set.Finite.subset (Finset.finite_toSet _) hsub)
 
 /-- Master Theorem 1 (Odd `n = 2m + 1`): works simultaneously for `CharZero F` and finite fields
@@ -1410,15 +1404,15 @@ theorem odd_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 1 ≤
     intro k hk1 hkm
     have hM := det_poly_top_coeff (D := D) (hankelMat h_t 1 k) (fun i j d hd => hht.1 _ d hd)
     refine ⟨hM.1, ?_⟩
-    rw [hM.2]; unfold hankelDet hankelMat; congr 1; ext i j
-    simp [hht.2]
+    dsimp only [H1]; unfold hankelDet; rw [hM.2]; congr 1; ext i j
+    simp [hankelMat, h_t, Q_b, D, hht.2]
   have hH2_top : ∀ k, 1 ≤ k → k ≤ m - 1 →
       (∀ d > k * D, (H2 k).coeff d = 0) ∧ (H2 k).coeff (k * D) = hankelDet (binomNegSeq m) 2 k := by
     intro k hk1 hkm
     have hM := det_poly_top_coeff (D := D) (hankelMat h_t 2 k) (fun i j d hd => hht.1 _ d hd)
     refine ⟨hM.1, ?_⟩
-    rw [hM.2]; unfold hankelDet hankelMat; congr 1; ext i j
-    simp [hht.2]
+    dsimp only [H2]; unfold hankelDet; rw [hM.2]; congr 1; ext i j
+    simp [hankelMat, h_t, Q_b, D, hht.2]
   -- Map every factor into `F[s]` and prove each is NONZERO with exact `natDegree`!
   let iF : ℤ →+* F := Int.castRingHom F
   let P1F : F[X] := ∏ k ∈ Finset.Icc 1 m, (H1 k).map iF
@@ -1465,14 +1459,16 @@ theorem odd_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 1 ≤
       refine Polynomial.natDegree_mul_le.trans ?_
       have hb1 : (X * ((X : F[X]) ^ 2 - 1)).natDegree ≤ 3 :=
         Polynomial.natDegree_mul_le.trans (Nat.add_le_add Polynomial.natDegree_X_le
-          ((Polynomial.natDegree_sub_le _ _).trans (max_le Polynomial.natDegree_X_pow_le (by simp))))
+          ((Polynomial.natDegree_sub_le _ _).trans
+            (max_le (Polynomial.natDegree_X_pow_le 2) (by rw [Polynomial.natDegree_one]; omega))))
       have hb2 : ((X : F[X]) ^ 2 + 1).natDegree ≤ 2 :=
-        (Polynomial.natDegree_add_le _ _).trans (max_le Polynomial.natDegree_X_pow_le (by simp))
+        (Polynomial.natDegree_add_le _ _).trans
+          (max_le (Polynomial.natDegree_X_pow_le 2) (by rw [Polynomial.natDegree_one]; omega))
       omega
     have hdeg_P1 : P1F.natDegree ≤ ∑ k ∈ Finset.Icc 1 m, k * D :=
-      Polynomial.natDegree_prod_le.trans (Finset.sum_le_sum (fun k hk => (hH1F_ne k hk).2))
+      (natDegree_finset_prod_le _ _).trans (Finset.sum_le_sum (fun k hk => (hH1F_ne k hk).2))
     have hdeg_P2 : P2F.natDegree ≤ ∑ k ∈ Finset.Icc 1 (m - 1), k * D :=
-      Polynomial.natDegree_prod_le.trans (Finset.sum_le_sum (fun k hk => (hH2F_ne k hk).2))
+      (natDegree_finset_prod_le _ _).trans (Finset.sum_le_sum (fun k hk => (hH2F_ne k hk).2))
     have hsum_k : (∑ k ∈ Finset.Icc 1 m, k) + (∑ k ∈ Finset.Icc 1 (m - 1), k) = m ^ 2 := by
       clear * - hm
       induction m with
@@ -1485,9 +1481,10 @@ theorem odd_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 1 ≤
             ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
           have h2 : Finset.Icc 1 m' = insert m' (Finset.Icc 1 (m' - 1)) := by
             ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-          rw [h1, Finset.sum_insert (by simp), Nat.add_sub_cancel, h2, Finset.sum_insert (by simp)]
+          rw [h1, Finset.sum_insert (by simp only [Finset.mem_Icc]; omega), Nat.add_sub_cancel,
+              h2, Finset.sum_insert (by simp only [Finset.mem_Icc]; omega)]
           have : ∑ k ∈ Finset.Icc 1 m', k = m' + ∑ k ∈ Finset.Icc 1 (m' - 1), k := by
-            rw [h2, Finset.sum_insert (by simp)]
+            rw [h2, Finset.sum_insert (by simp only [Finset.mem_Icc]; omega)]
           nlinarith
     have hsum_D : (∑ k ∈ Finset.Icc 1 m, k * D) + (∑ k ∈ Finset.Icc 1 (m - 1), k * D) = m ^ 2 * D := by
       rw [← Finset.sum_mul, ← Finset.sum_mul, ← add_mul, hsum_k]
@@ -1515,10 +1512,10 @@ theorem odd_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 1 ≤
     eval_prod, mul_ne_zero_iff, Finset.prod_ne_zero_iff] at hs_ne
   obtain ⟨⟨⟨⟨hs0, hs2m1⟩, hs2p1⟩, hH1s⟩, hH2s⟩ := hs_ne
   -- Instantiate `Au`, `du`, `Bu = (1 + u)^m` at `s`!
-  let ev : ℤ[X] →+* F := Polynomial.evalRingHom s
+  let ev : ℤ[X] →+* F := Polynomial.eval₂RingHom (Int.castRingHom F) s
   let Dval : F := ev (DenOdd m)
   have hDval_ne : Dval ≠ 0 := by
-    simp only [Dval, DenOdd, ev, map_mul, map_pow, map_sub, map_one, Polynomial.evalRingHom_apply, eval_X]
+    simp only [Dval, DenOdd, ev, map_mul, map_pow, map_sub, map_one, evZ_X]
     exact mul_ne_zero hs0 (pow_ne_zero _ hs2m1)
   let du : F[X] := C Dval⁻¹ * (duOddZ m).map ev
   let Au : F[X] := C Dval⁻¹ * (AuOddZ m).map ev
@@ -1536,7 +1533,7 @@ theorem odd_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 1 ≤
   have hser_eq : seriesDivUnit (revPoly m Au) (revPoly m Bu) = fun j => Dval⁻¹ * ev (h_t j) := by
     have hrev_eq : revPoly m Au = C Dval⁻¹ * P_t.map ev := by
       ext j
-      rw [revPoly_coeff, coeff_C_mul, coeff_map, revPolyR_coeff]
+      simp only [P_t, revPoly_coeff, coeff_C_mul, coeff_map, revPolyR_coeff]
       split_ifs with hjm
       · simp [Au, coeff_C_mul, coeff_map]
       · simp
@@ -1556,40 +1553,33 @@ theorem odd_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 1 ≤
   -- Apply `stieltjes_hankel_odd`!
   have hBu_deg : ∀ j > m, Bu.coeff j = 0 := by
     intro j hj
-    apply Polynomial.coeff_eq_zero_of_natDegree_lt
-    calc Bu.natDegree ≤ m * (1 + X : F[X]).natDegree := Polynomial.natDegree_pow_le
-      _ ≤ m * 1 := Nat.mul_le_mul_left _ (by rw [add_comm]; exact Polynomial.natDegree_X_add_C_le 1)
-      _ < j := by omega
+    exact Polynomial.coeff_eq_zero_of_natDegree_lt
+      (lt_of_le_of_lt (natDegree_one_add_X_pow_le m) hj)
   have hBu_lc : Bu.coeff m = 1 := by
-    have hmon : Bu.Monic := by
-      unfold Bu; rw [add_comm]; exact (Polynomial.monic_X_add_C (1 : F)).pow m
-    have hdeg : Bu.natDegree = m := by
-      unfold Bu; rw [add_comm, Polynomial.Monic.natDegree_pow (Polynomial.monic_X_add_C 1),
-        Polynomial.natDegree_X_add_C, mul_one]
-    rw [← hdeg]; exact hmon.leadingCoeff
+    simp [Bu, coeff_one_add_X_pow]
   have hBu_0 : Bu.coeff 0 = 1 := by rw [coeff_zero_eq_eval_zero]; simp [Bu]
   have hAu_deg : ∀ j > m, Au.coeff j = 0 := by
     intro j hj; simp [Au, coeff_C_mul, coeff_map, AuOddZ_u_deg m j hj]
   have hh0_ne : seriesDivUnit (revPoly m Au) (revPoly m Bu) 0 ≠ 0 := by
-    rw [hser_eq]
     have h0 : h_t 0 = (X ^ 2 + 1) * (X ^ 2 - 1) ^ expOdd m := by
-      simp [h_t, seriesDivUnit, P_t, revPolyR_coeff, AuOddZ, duOddZ_u_deg m m le_rfl]
-    rw [h0]
-    simp only [ev, map_mul, map_add, map_sub, map_pow, map_one, Polynomial.evalRingHom_apply, eval_X]
+      dsimp only [h_t, seriesDivUnit, P_t]
+      rw [revPolyR_coeff, if_pos (Nat.zero_le m), Nat.sub_zero]
+      unfold AuOddZ
+      rw [coeff_sub, coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one, duOddZ_u_deg m m le_rfl, sub_zero]
+    rw [hser_eq]; dsimp only; rw [h0]
+    simp only [ev, map_mul, map_add, map_sub, map_pow, map_one, evZ_X]
     exact mul_ne_zero (inv_ne_zero hDval_ne) (mul_ne_zero hs2p1 (pow_ne_zero _ hs2m1))
   have hH1_ne : ∀ k, 1 ≤ k → k ≤ m →
       hankelDet (seriesDivUnit (revPoly m Au) (revPoly m Bu)) 1 k ≠ 0 := by
     intro k hk1 hkm
     rw [hser_eq, hankelDet_smul, ← map_hankelDet ev h_t 1 k]
-    have heval : ev (H1 k) = ((H1 k).map iF).eval s := by
-      simp [ev, iF, Polynomial.eval_map]
+    have heval : ev (H1 k) = ((H1 k).map iF).eval s := evZ_eq_eval_map s (H1 k)
     exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hDval_ne)) (by rw [heval]; exact hH1s k (Finset.mem_Icc.mpr ⟨hk1, hkm⟩))
   have hH2_ne : ∀ k, 1 ≤ k → k ≤ m - 1 →
       hankelDet (seriesDivUnit (revPoly m Au) (revPoly m Bu)) 2 k ≠ 0 := by
     intro k hk1 hkm
     rw [hser_eq, hankelDet_smul, ← map_hankelDet ev h_t 2 k]
-    have heval : ev (H2 k) = ((H2 k).map iF).eval s := by
-      simp [ev, iF, Polynomial.eval_map]
+    have heval : ev (H2 k) = ((H2 k).map iF).eval s := evZ_eq_eval_map s (H2 k)
     exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hDval_ne)) (by rw [heval]; exact hH2s k (Finset.mem_Icc.mpr ⟨hk1, hkm⟩))
   obtain ⟨β, hlen, hne, hA_eq, hB_eq⟩ :=
     stieltjes_hankel_odd hm Au Bu hAu_deg hBu_deg hBu_lc hBu_0 hh0_ne hH1_ne hH2_ne
@@ -1599,13 +1589,12 @@ theorem odd_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 1 ≤
   have hA_form : prodM β 0 0 = C γ * X ^ (2 * m + 1) - d_t := by
     rw [← hA_eq]
     have hAu_form : Au = C γ * X ^ m - du := by
+      have hcoeff : Dval⁻¹ * ev ((X ^ 2 + 1) * (X ^ 2 - 1) ^ expOdd m) = γ := by
+        simp only [Dval, DenOdd, γ, ev, map_mul, map_add, map_sub, map_pow, map_one, evZ_X]
+        have hne_p : (s ^ 2 - 1) ^ expOdd m ≠ 0 := pow_ne_zero _ hs2m1
+        field_simp [hs0, hne_p] <;> ring
       simp only [Au, du, AuOddZ, Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C,
-        Polynomial.map_pow, Polynomial.map_X, mul_sub, ← mul_assoc, ← map_mul]
-      congr 2
-      simp only [Dval, DenOdd, γ, ev, map_mul, map_add, map_sub, map_pow, map_one,
-        Polynomial.evalRingHom_apply, eval_X]
-      have hne_p : (s ^ 2 - 1) ^ expOdd m ≠ 0 := pow_ne_zero _ hs2m1
-      field_simp [hs0, hne_p]
+        Polynomial.map_pow, Polynomial.map_X, mul_sub, ← mul_assoc, ← map_mul, hcoeff]
     rw [hAu_form]
     simp only [d_t, expandEvenOdd, pow_one, Polynomial.sub_comp, Polynomial.mul_comp,
       Polynomial.C_comp, Polynomial.pow_comp, Polynomial.X_comp, ← pow_mul]
@@ -1632,10 +1621,11 @@ theorem odd_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 1 ≤
   have hdvd : prodM β 1 0 ∣ 1 + d_t * prodM β 0 0 := by
     rw [← hB_eq, ← hA_eq]
     rcases odd_taylor_hensel_dvd h2 m hm s hs0 hs2m1 with ⟨q, hq⟩
+    change 1 + X * du * Au = Bu * q at hq
     refine ⟨q.comp (X ^ 2), ?_⟩
     have hc := congrArg (Polynomial.comp · (X ^ 2)) hq
     simp only [Polynomial.add_comp, Polynomial.one_comp, Polynomial.mul_comp, Polynomial.X_comp] at hc
-    simp only [d_t, expandEvenOdd, pow_zero, pow_one, one_mul, Bu]
+    simp only [d_t, expandEvenOdd, pow_zero, pow_one, one_mul]
     linear_combination hc
   exact continuant_converse_odd hm β hlen hne γ d_t hB_deg.1 hB_deg.2 hd_deg hA_form hdvd
 
@@ -1666,13 +1656,15 @@ theorem even_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 2 �
     intro k hk1 hkr
     have hM := det_poly_top_coeff (D := D) (hankelMat h_t 1 k) (fun i j d hd => hht.1 _ d hd)
     refine ⟨hM.1, ?_⟩
-    rw [hM.2]; unfold hankelDet hankelMat; congr 1; ext i j; simp [hht.2]
+    dsimp only [H1]; unfold hankelDet; rw [hM.2]; congr 1; ext i j
+    simp [hankelMat, h_t, Q_b, D, hht.2]
   have hH2_top : ∀ k, 1 ≤ k → k ≤ r →
       (∀ d > k * D, (H2 k).coeff d = 0) ∧ (H2 k).coeff (k * D) = hankelDet (binomNegSeq r) 2 k := by
     intro k hk1 hkr
     have hM := det_poly_top_coeff (D := D) (hankelMat h_t 2 k) (fun i j d hd => hht.1 _ d hd)
     refine ⟨hM.1, ?_⟩
-    rw [hM.2]; unfold hankelDet hankelMat; congr 1; ext i j; simp [hht.2]
+    dsimp only [H2]; unfold hankelDet; rw [hM.2]; congr 1; ext i j
+    simp [hankelMat, h_t, Q_b, D, hht.2]
   let iF : ℤ →+* F := Int.castRingHom F
   let P1F : F[X] := ∏ k ∈ Finset.Icc 1 r, (H1 k).map iF
   let P2F : F[X] := ∏ k ∈ Finset.Icc 1 r, (H2 k).map iF
@@ -1715,14 +1707,16 @@ theorem even_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 2 �
       refine Polynomial.natDegree_mul_le.trans ?_
       have hb1 : (X * ((X : F[X]) ^ 2 + 1)).natDegree ≤ 3 :=
         Polynomial.natDegree_mul_le.trans (Nat.add_le_add Polynomial.natDegree_X_le
-          ((Polynomial.natDegree_add_le _ _).trans (max_le Polynomial.natDegree_X_pow_le (by simp))))
+          ((Polynomial.natDegree_add_le _ _).trans
+            (max_le (Polynomial.natDegree_X_pow_le 2) (by rw [Polynomial.natDegree_one]; omega))))
       have hb2 : ((X : F[X]) ^ 2 - 1).natDegree ≤ 2 :=
-        (Polynomial.natDegree_sub_le _ _).trans (max_le Polynomial.natDegree_X_pow_le (by simp))
+        (Polynomial.natDegree_sub_le _ _).trans
+          (max_le (Polynomial.natDegree_X_pow_le 2) (by rw [Polynomial.natDegree_one]; omega))
       omega
     have hdeg_P1 : P1F.natDegree ≤ ∑ k ∈ Finset.Icc 1 r, k * D :=
-      Polynomial.natDegree_prod_le.trans (Finset.sum_le_sum (fun k hk => (hH1F_ne k hk).2))
+      (natDegree_finset_prod_le _ _).trans (Finset.sum_le_sum (fun k hk => (hH1F_ne k hk).2))
     have hdeg_P2 : P2F.natDegree ≤ ∑ k ∈ Finset.Icc 1 r, k * D :=
-      Polynomial.natDegree_prod_le.trans (Finset.sum_le_sum (fun k hk => (hH2F_ne k hk).2))
+      (natDegree_finset_prod_le _ _).trans (Finset.sum_le_sum (fun k hk => (hH2F_ne k hk).2))
     have hsum_r : 2 * (∑ k ∈ Finset.Icc 1 r, k) = r * (r + 1) := by
       clear * -
       induction r with
@@ -1730,7 +1724,7 @@ theorem even_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 2 �
       | succ r' ihr =>
         have h1 : Finset.Icc 1 (r' + 1) = insert (r' + 1) (Finset.Icc 1 r') := by
           ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-        rw [h1, Finset.sum_insert (by simp)]
+        rw [h1, Finset.sum_insert (by simp only [Finset.mem_Icc]; omega)]
         linarith
     have hsum_D : (∑ k ∈ Finset.Icc 1 r, k * D) + (∑ k ∈ Finset.Icc 1 r, k * D) = m * (m - 1) * D := by
       rw [← Finset.sum_mul, ← two_mul, ← mul_assoc, hsum_r]
@@ -1760,10 +1754,10 @@ theorem even_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 2 �
   simp only [MasterF, baseF, P1F, P2F, eval_mul, eval_X, eval_sub, eval_add, eval_pow, eval_one,
     eval_prod, mul_ne_zero_iff, Finset.prod_ne_zero_iff] at hs_ne
   obtain ⟨⟨⟨⟨hs0, hs2p1⟩, hs2m1⟩, hH1s⟩, hH2s⟩ := hs_ne
-  let ev : ℤ[X] →+* F := Polynomial.evalRingHom s
+  let ev : ℤ[X] →+* F := Polynomial.eval₂RingHom (Int.castRingHom F) s
   let Dval : F := ev (DenEven m)
   have hDval_ne : Dval ≠ 0 := by
-    simp only [Dval, DenEven, ev, map_mul, map_pow, map_add, map_one, Polynomial.evalRingHom_apply, eval_X]
+    simp only [Dval, DenEven, ev, map_mul, map_pow, map_add, map_one, evZ_X]
     exact mul_ne_zero hs0 (pow_ne_zero _ hs2p1)
   let du : F[X] := C Dval⁻¹ * (duEvenZ m).map ev
   let Au : F[X] := C Dval⁻¹ * (AuEvenZ m).map ev
@@ -1780,7 +1774,7 @@ theorem even_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 2 �
   have hser_eq : seriesDivUnit (revPoly m Au) (revPoly r Bu) = fun j => Dval⁻¹ * ev (h_t j) := by
     have hrev_eq : revPoly m Au = C Dval⁻¹ * P_t.map ev := by
       ext j
-      rw [revPoly_coeff, coeff_C_mul, coeff_map, revPolyR_coeff]
+      simp only [P_t, revPoly_coeff, coeff_C_mul, coeff_map, revPolyR_coeff]
       split_ifs with hjm
       · simp [Au, coeff_C_mul, coeff_map]
       · simp
@@ -1798,39 +1792,34 @@ theorem even_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 2 �
     rw [coeff_map, map_mul]; ring
   have hBu_deg : ∀ j > r, Bu.coeff j = 0 := by
     intro j hj
-    apply Polynomial.coeff_eq_zero_of_natDegree_lt
-    calc Bu.natDegree ≤ r * (1 + X : F[X]).natDegree := Polynomial.natDegree_pow_le
-      _ ≤ r * 1 := Nat.mul_le_mul_left _ (by rw [add_comm]; exact Polynomial.natDegree_X_add_C_le 1)
-      _ < j := by omega
+    exact Polynomial.coeff_eq_zero_of_natDegree_lt
+      (lt_of_le_of_lt (natDegree_one_add_X_pow_le r) hj)
   have hBu_lc : Bu.coeff r = 1 := by
-    have hmon : Bu.Monic := by
-      unfold Bu; rw [add_comm]; exact (Polynomial.monic_X_add_C (1 : F)).pow r
-    have hdeg : Bu.natDegree = r := by
-      unfold Bu; rw [add_comm, Polynomial.Monic.natDegree_pow (Polynomial.monic_X_add_C 1),
-        Polynomial.natDegree_X_add_C, mul_one]
-    rw [← hdeg]; exact hmon.leadingCoeff
+    simp [Bu, coeff_one_add_X_pow]
   have hAu_0 : Au.coeff 0 = 1 := by
     simp only [Au, coeff_C_mul, coeff_map, AuEvenZ_coeff_zero m hm]; exact inv_mul_cancel₀ hDval_ne
   have hAu_deg : ∀ j > m, Au.coeff j = 0 := by
     intro j hj; simp [Au, coeff_C_mul, coeff_map, AuEvenZ_u_deg m hm j hj]
   have hh0_ne : seriesDivUnit (revPoly m Au) (revPoly r Bu) 0 ≠ 0 := by
-    rw [hser_eq]
     have h0 : h_t 0 = (X ^ 2 - 1) * (X ^ 2 + 1) ^ expEven m := by
-      simp [h_t, seriesDivUnit, P_t, revPolyR_coeff, AuEvenZ, duEvenZ_u_deg m hm m le_rfl]
-    rw [h0]
-    simp only [ev, map_mul, map_add, map_sub, map_pow, map_one, Polynomial.evalRingHom_apply, eval_X]
+      dsimp only [h_t, seriesDivUnit, P_t]
+      rw [revPolyR_coeff, if_pos (Nat.zero_le m), Nat.sub_zero]
+      unfold AuEvenZ
+      rw [coeff_add, coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one, duEvenZ_u_deg m hm m le_rfl, add_zero]
+    rw [hser_eq]; dsimp only; rw [h0]
+    simp only [ev, map_mul, map_add, map_sub, map_pow, map_one, evZ_X]
     exact mul_ne_zero (inv_ne_zero hDval_ne) (mul_ne_zero hs2m1 (pow_ne_zero _ hs2p1))
   have hH1_ne : ∀ k, 1 ≤ k → k ≤ r →
       hankelDet (seriesDivUnit (revPoly m Au) (revPoly r Bu)) 1 k ≠ 0 := by
     intro k hk1 hkr
     rw [hser_eq, hankelDet_smul, ← map_hankelDet ev h_t 1 k]
-    have heval : ev (H1 k) = ((H1 k).map iF).eval s := by simp [ev, iF, Polynomial.eval_map]
+    have heval : ev (H1 k) = ((H1 k).map iF).eval s := evZ_eq_eval_map s (H1 k)
     exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hDval_ne)) (by rw [heval]; exact hH1s k (Finset.mem_Icc.mpr ⟨hk1, hkr⟩))
   have hH2_ne : ∀ k, 1 ≤ k → k ≤ r →
       hankelDet (seriesDivUnit (revPoly m Au) (revPoly r Bu)) 2 k ≠ 0 := by
     intro k hk1 hkr
     rw [hser_eq, hankelDet_smul, ← map_hankelDet ev h_t 2 k]
-    have heval : ev (H2 k) = ((H2 k).map iF).eval s := by simp [ev, iF, Polynomial.eval_map]
+    have heval : ev (H2 k) = ((H2 k).map iF).eval s := evZ_eq_eval_map s (H2 k)
     exact mul_ne_zero (pow_ne_zero _ (inv_ne_zero hDval_ne)) (by rw [heval]; exact hH2s k (Finset.mem_Icc.mpr ⟨hk1, hkr⟩))
   obtain ⟨β, hlen, hne, hA_eq, hB_eq⟩ :=
     stieltjes_hankel_even hm Au Bu hAu_deg hBu_deg hBu_lc hAu_0 hh0_ne hH1_ne hH2_ne
@@ -1839,13 +1828,12 @@ theorem even_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 2 �
   have hA_form : prodM β 0 0 = C γ * X ^ (2 * m) + d_t := by
     rw [← hA_eq]
     have hAu_form : Au = C γ * X ^ m + du := by
+      have hcoeff : Dval⁻¹ * ev ((X ^ 2 - 1) * (X ^ 2 + 1) ^ expEven m) = γ := by
+        simp only [Dval, DenEven, γ, ev, map_mul, map_add, map_sub, map_pow, map_one, evZ_X]
+        have hne_p : (s ^ 2 + 1) ^ expEven m ≠ 0 := pow_ne_zero _ hs2p1
+        field_simp [hs0, hne_p] <;> ring
       simp only [Au, du, AuEvenZ, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C,
-        Polynomial.map_pow, Polynomial.map_X, mul_add, ← mul_assoc, ← map_mul]
-      congr 2
-      simp only [Dval, DenEven, γ, ev, map_mul, map_add, map_sub, map_pow, map_one,
-        Polynomial.evalRingHom_apply, eval_X]
-      have hne_p : (s ^ 2 + 1) ^ expEven m ≠ 0 := pow_ne_zero _ hs2p1
-      field_simp [hs0, hne_p]
+        Polynomial.map_pow, Polynomial.map_X, mul_add, ← mul_assoc, ← map_mul, hcoeff]
     rw [hAu_form]
     simp only [d_t, expandEvenOdd, pow_zero, one_mul, Polynomial.add_comp, Polynomial.mul_comp,
       Polynomial.C_comp, Polynomial.pow_comp, Polynomial.X_comp, ← pow_mul]
@@ -1878,6 +1866,7 @@ it admits a backtrackless circuit of length `g_k`, and every backtrackless circu
 theorem theorem1_charZero {F : Type*} [Field F] [CharZero F] {k : ℕ} (hk : 2 ≤ k) :
     Nonempty (BacktracklessCircuit F k (gk k / 2)) ∧
     (∀ s, BacktracklessCircuit F k s → gk k ≤ 2 * s) := by
+  haveI : Infinite F := Infinite.of_injective (Nat.cast : ℕ → F) Nat.cast_injective
   refine ⟨?_, fun s C => girth_lower_bound hk C⟩
   let n := gk k / 2
   have hn3 : 3 ≤ n := gk_div_two_ge_three hk
@@ -1891,7 +1880,7 @@ theorem theorem1_charZero {F : Type*} [Field F] [CharZero F] {k : ℕ} (hk : 2 �
       rw [hne]
       exact even_circuit_of_taylor_hensel (by omega) (Or.inl inferInstance) (Or.inl inferInstance)
   obtain ⟨C⟩ := hcirc
-  exact ⟨C.proj hk hkn⟩
+  exact ⟨BacktracklessCircuit.proj hk hkn C⟩
 
 /-- **THEOREM 1 (Finite Fields — Explicit Polynomial Threshold)**:
 For every integer `k ≥ 2`, every prime `p ≥ g_k / 2`, and every finite field `F` of
@@ -1906,6 +1895,7 @@ theorem theorem1_finite_field {F : Type*} [Field F] [Fintype F] {p k : ℕ}
   let n := gk k / 2
   have hn3 : 3 ≤ n := gk_div_two_ge_three hk
   have hkn : k ≤ 2 * n - 4 := le_two_mul_gk_div_two_sub_four k
+  have hp_n : n ≤ p := hp_ge
   have hq_n : n ^ 3 < 2 * Fintype.card F := by
     have hgk2 : gk k = 2 * n := gk_eq_two_mul k
     rw [hgk2] at hq
@@ -1914,15 +1904,15 @@ theorem theorem1_finite_field {F : Type*} [Field F] [Fintype F] {p k : ℕ}
   have hcirc : Nonempty (BacktracklessCircuit F (2 * n - 4) n) := by
     by_cases hpar : n % 2 = 1
     · have hne : n = 2 * (n / 2) + 1 := by omega
-      rw [hne] at hp_ge hq_n ⊢
+      rw [hne] at hp_n hq_n ⊢
       exact odd_circuit_of_taylor_hensel (by omega)
-        (Or.inr ⟨p, hp, hcp, hp_ge⟩) (Or.inr ⟨inferInstance, hq_n⟩)
+        (Or.inr ⟨p, hp, hcp, hp_n⟩) (Or.inr ⟨inferInstance, hq_n⟩)
     · have hne : n = 2 * (n / 2) := by omega
-      rw [hne] at hp_ge hq_n ⊢
+      rw [hne] at hp_n hq_n ⊢
       exact even_circuit_of_taylor_hensel (by omega)
-        (Or.inr ⟨p, hp, hcp, hp_ge⟩) (Or.inr ⟨inferInstance, hq_n⟩)
+        (Or.inr ⟨p, hp, hcp, hp_n⟩) (Or.inr ⟨inferInstance, hq_n⟩)
   obtain ⟨C⟩ := hcirc
-  exact ⟨C.proj hk hkn⟩
+  exact ⟨BacktracklessCircuit.proj hk hkn C⟩
 
 end MainTheorem1
 

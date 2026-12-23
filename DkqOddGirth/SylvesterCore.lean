@@ -60,9 +60,10 @@ def sylvesterJacEven (m : ℕ) (b : ℕ → R) : Matrix (Fin (2 * m - 1)) (Fin (
 For every polynomial `b` with `b 0 = 1`, `det(J_odd(b)) = (-1)^m` in EVERY ring `R`! -/
 theorem sylvester_jacobian_odd_det (m : ℕ) (b : ℕ → R) (hb0 : b 0 = 1) :
     (sylvesterJacOdd m b).det = (-1 : R) ^ m := by
-  have hlt : (sylvesterJacOdd m b).BlockTriangular id := by
+  have hlt : (sylvesterJacOdd m b).IsLowerTriangular := by
     intro r c hrc
-    have hlt_val : r.1 < c.1 := hrc
+    have hrc' : r < c := by simpa using hrc
+    have hlt_val : r.1 < c.1 := hrc'
     simp only [sylvesterJacOdd, Matrix.of_apply]
     split_ifs with hc1 hc2 hc3
     · omega
@@ -90,9 +91,10 @@ theorem sylvester_jacobian_odd_det (m : ℕ) (b : ℕ → R) (hb0 : b 0 = 1) :
 For every `m ≥ 1` and every `b` with `b 0 = 1`, `det(J_even(b)) = (-1)^{m-1}` in EVERY ring `R`! -/
 theorem sylvester_jacobian_even_det (m : ℕ) (hm : 1 ≤ m) (b : ℕ → R) (hb0 : b 0 = 1) :
     (sylvesterJacEven m b).det = (-1 : R) ^ (m - 1) := by
-  have hlt : (sylvesterJacEven m b).BlockTriangular id := by
+  have hlt : (sylvesterJacEven m b).IsLowerTriangular := by
     intro r c hrc
-    have hlt_val : r.1 < c.1 := hrc
+    have hrc' : r < c := by simpa using hrc
+    have hlt_val : r.1 < c.1 := hrc'
     simp only [sylvesterJacEven, Matrix.of_apply]
     split_ifs with hc1 hc2 hc3
     · omega
@@ -131,7 +133,8 @@ lemma seriesDivUnit_geomSkip {k : ℕ} (hk : 1 ≤ k) (a : R) :
     seriesDivUnit (1 : R[X]) (1 + C a * X ^ k) = geomSkipSeq k a := by
   symm
   have hQ0 : (1 + C a * X ^ k : R[X]).coeff 0 = 1 := by
-    rw [coeff_add, coeff_one_zero, coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero, add_zero]
+    rw [coeff_add, coeff_one, if_pos rfl, coeff_C_mul, coeff_X_pow,
+      if_neg (show (0 : ℕ) ≠ k by omega), mul_zero, add_zero]
   apply eq_seriesDivUnit_of_conv hQ0
   intro j
   have hQc : ∀ i, (1 + C a * X ^ k : R[X]).coeff i =
@@ -165,12 +168,12 @@ lemma seriesDivUnit_geomSkip {k : ℕ} (hk : 1 ≤ k) (a : R) :
     · rw [if_pos hkj]
       unfold geomSkipSeq
       by_cases hdvd : k ∣ j
-      · have hdvd' : k ∣ j - k := (Nat.dvd_sub_self_right (k := k)).mpr hdvd |>.mp hdvd |> fun _ => by
+      · have hdvd' : k ∣ j - k := by
           rcases hdvd with ⟨q, hq⟩
-          exact ⟨q - 1, by
-            have hq1 : 1 ≤ q := by nlinarith
-            have : j - k = k * q - k * 1 := by rw [hq, mul_one]
-            rw [this, ← Nat.mul_sub]⟩
+          refine ⟨q - 1, ?_⟩
+          have hq1 : 1 ≤ q := by nlinarith
+          have : j - k = k * q - k * 1 := by rw [hq, mul_one]
+          rw [this, ← Nat.mul_sub]
         rw [if_pos hdvd, if_pos hdvd']
         have hdiv : j / k = (j - k) / k + 1 := by
           rcases hdvd with ⟨q, rfl⟩
@@ -182,7 +185,7 @@ lemma seriesDivUnit_geomSkip {k : ℕ} (hk : 1 ≤ k) (a : R) :
         rw [hdiv, pow_succ']; ring
       · have hndvd' : ¬(k ∣ j - k) := by
           intro h; rcases h with ⟨q, hq⟩
-          exact hdvd ⟨q + 1, by omega⟩
+          exact hdvd ⟨q + 1, by rw [mul_add, mul_one, ← hq]; omega⟩
         rw [if_neg hdvd, if_neg hndvd', mul_zero, add_zero]
     · rw [if_neg hkj, add_zero]
       unfold geomSkipSeq
@@ -319,8 +322,8 @@ theorem variety_point_gives_circuit_odd {m : ℕ} (hm : 1 ≤ m)
   let Au : F[X] := C γ * X ^ m - d
   have hAu_deg : ∀ j > m, Au.coeff j = 0 := by
     intro j hj
-    simp only [Au, coeff_sub, coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero,
-      hdegD j (by omega), sub_zero]
+    simp only [Au, coeff_sub, coeff_C_mul, coeff_X_pow, hdegD j (by omega), sub_zero]
+    rw [if_neg (by omega), mul_zero]
   have hh0 : seriesDivUnit (revPoly m Au) (revPoly m b) 0 ≠ 0 := by
     simp only [seriesDivUnit, revPoly_coeff, Nat.zero_le, ↓reduceIte, Nat.sub_zero,
       Au, coeff_sub, coeff_C_mul, coeff_X_pow, mul_one, hdegD m le_rfl, sub_zero]
@@ -379,10 +382,11 @@ theorem variety_point_gives_circuit_even {m : ℕ} (hm : 2 ≤ m)
   let Au : F[X] := C γ * X ^ m + d
   have hAu_deg : ∀ j > m, Au.coeff j = 0 := by
     intro j hj
-    simp only [Au, coeff_add, coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero,
-      hdegD j (by omega), add_zero]
+    simp only [Au, coeff_add, coeff_C_mul, coeff_X_pow, hdegD j (by omega), add_zero]
+    rw [if_neg (by omega), mul_zero]
   have hAu_0 : Au.coeff 0 = 1 := by
-    simp only [Au, coeff_add, coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero, zero_add, hD0]
+    simp only [Au, coeff_add, coeff_C_mul, coeff_X_pow, hD0]
+    rw [if_neg (by omega), mul_zero, zero_add]
   have hh0 : seriesDivUnit (revPoly m Au) (revPoly (m - 1) b) 0 ≠ 0 := by
     simp only [seriesDivUnit, revPoly_coeff, Nat.zero_le, ↓reduceIte, Nat.sub_zero,
       Au, coeff_add, coeff_C_mul, coeff_X_pow, mul_one, hdegD m le_rfl, add_zero]
@@ -416,11 +420,10 @@ theorem variety_point_gives_circuit_even {m : ℕ} (hm : 2 ≤ m)
     rw [← hB_eq, ← hA_eq]
     rcases hdvd with ⟨q, hq⟩
     have hq0 : q.coeff 0 = 0 := by
-      have hc0 := congrArg (fun p => p.coeff 0) hq
-      rw [coeff_sub, coeff_mul_zero, coeff_mul_zero, hB0, one_mul, hD0,
-          show (C γ * X ^ m + d).coeff 0 = 1 by simp [hD0, show m ≠ 0 by omega],
-          mul_one, coeff_one_zero, sub_self] at hc0
-      exact hc0.symm
+      have hc0 := congrArg (Polynomial.eval 0) hq
+      simp only [eval_sub, eval_mul, eval_one, eval_add, eval_C, eval_pow, eval_X,
+        zero_pow (by omega : m ≠ 0), mul_zero, zero_add, ← coeff_zero_eq_eval_zero, hB0, hD0] at hc0
+      linear_combination -hc0
     rcases Polynomial.X_dvd_iff.mpr hq0 with ⟨q₂, hq₂⟩
     refine ⟨X * q₂.comp (X ^ 2), ?_⟩
     have hc := congrArg (Polynomial.comp · (X ^ 2)) hq
