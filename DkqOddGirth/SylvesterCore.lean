@@ -179,7 +179,7 @@ lemma seriesDivUnit_geomSkip {k : ℕ} (hk : 1 ≤ k) (a : R) :
           rcases hdvd with ⟨q, rfl⟩
           have hq1 : 1 ≤ q := by nlinarith
           have hsub : k * q - k = k * (q - 1) := by
-            conv_lhs => rw [show k = k * 1 by ring, ← Nat.mul_sub]
+            rw [show k * q - k = k * q - k * 1 by rw [mul_one], ← Nat.mul_sub]
           rw [hsub, Nat.mul_div_cancel_left _ (by omega), Nat.mul_div_cancel_left _ (by omega)]
           omega
         rw [hdiv, pow_succ']; ring

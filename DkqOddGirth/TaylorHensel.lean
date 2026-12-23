@@ -88,7 +88,8 @@ private lemma evZ_X {F : Type*} [Field F] (s : F) :
 private lemma evZ_C {F : Type*} [Field F] (s : F) (z : ℤ) :
     Polynomial.eval₂RingHom (Int.castRingHom F) s (C z) = (z : F) := by
   change Polynomial.eval₂ (Int.castRingHom F) s (C z) = (z : F)
-  simp
+  rw [Polynomial.eval₂_C]
+  rfl
 
 private lemma evZ_eq_eval_map {F : Type*} [Field F] (s : F) (p : ℤ[X]) :
     Polynomial.eval₂RingHom (Int.castRingHom F) s p = (p.map (Int.castRingHom F)).eval s := by
@@ -200,7 +201,7 @@ lemma poly_mul_bound_and_top {R : Type*} [CommRing R] {p q : R[X]} {a b : ℕ}
       · have h2 : x.2 > b := by
           by_contra hle; apply hne; ext <;> dsimp <;> omega
         rw [hq x.2 h2, mul_zero]
-    · intro h; exact h (Finset.mem_antidiagonal.mpr rfl)
+    · intro h; exact False.elim (h (Finset.mem_antidiagonal.mpr rfl))
 
 /-- Polynomial finite product top coefficient. -/
 lemma poly_finset_prod_bound_and_top {R : Type*} [CommRing R] {ι : Type*} (s : Finset ι)
@@ -625,7 +626,6 @@ theorem odd_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       Polynomial.C_comp, Polynomial.pow_comp, Polynomial.X_comp, Polynomial.one_comp,
       add_sub_cancel_left]
     rw [← hdu_eq, mul_sub, ← mul_assoc, ← map_mul, hcoeff]
-    rfl
   -- Define `Y_v = C (s^2 / (s^2 - 1)^2) * Q_odd_v` in `F[v]` and `S_v = (1 - 2 X T_{m-1}(X)).comp Y_v`!
   let Yv : F[X] := C (s ^ 2 * ((s ^ 2 - 1) ^ 2)⁻¹) * (QoddV m).map (Int.castRingHom F)
   have hYv0 : Yv.coeff 0 = 0 := by
@@ -671,13 +671,13 @@ theorem odd_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       simp only [Yv, mul_pow, ← map_pow, ← mul_assoc, ← map_mul]
       congr 2
       simp only [s0]
-      have hpow1 : s ^ (2 * j) = s * s ^ (2 * j - 1) := by
-        rw [← pow_succ', show 2 * j - 1 + 1 = 2 * j by omega]
+      have hpow1 : (s ^ 2) ^ j = s * s ^ (2 * j - 1) := by
+        rw [← pow_mul, ← pow_succ', show 2 * j - 1 + 1 = 2 * j by omega]
       have hpow2 : ((s ^ 2 - 1) ^ 2) ^ j = (s ^ 2 - 1) * (s ^ 2 - 1) ^ (2 * j - 1) := by
         rw [← pow_mul, ← pow_succ', show 2 * j - 1 + 1 = 2 * j by omega]
       rw [inv_pow, hpow1, hpow2]
       have hne_p : (s ^ 2 - 1) ^ (2 * j - 1) ≠ 0 := pow_ne_zero _ hs2
-      field_simp [h2, hs0, hs2, hne_p]
+      field_simp [h2, hs0, hs2, hne_p] <;> ring
     -- Compare `dv = C D⁻¹ * (dvOddZ m).map ev` with `truncPoly m (C ((-1)^m) * (1 - X)^m * (C (γ/2) - C s0 * Sv))`!
     intro d hd
     have hmap_trunc : (dvOddZ m).map ev =
@@ -1245,7 +1245,6 @@ theorem even_taylor_hensel_dvd {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       Polynomial.C_comp, Polynomial.pow_comp, Polynomial.X_comp, Polynomial.sub_comp,
       Polynomial.one_comp, add_sub_cancel_left]
     rw [← hdu_eq, mul_add, ← mul_assoc, ← map_mul, hcoeff]
-    rfl
   have hdv_mod : ∀ d < r, dv.coeff d =
       (C ((-1 : F) ^ m) * (1 - X : F[X]) ^ m * (C s0 * Sv - C (γ * (2 : F)⁻¹))).coeff d := by
     intro d hd
@@ -1562,7 +1561,7 @@ theorem odd_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 1 ≤
     intro j hj; simp [Au, coeff_C_mul, coeff_map, AuOddZ_u_deg m j hj]
   have hh0_ne : seriesDivUnit (revPoly m Au) (revPoly m Bu) 0 ≠ 0 := by
     have h0 : h_t 0 = (X ^ 2 + 1) * (X ^ 2 - 1) ^ expOdd m := by
-      dsimp only [h_t, seriesDivUnit, P_t]
+      change (revPolyR m (AuOddZ m)).coeff 0 = _
       rw [revPolyR_coeff, if_pos (Nat.zero_le m), Nat.sub_zero]
       unfold AuOddZ
       rw [coeff_sub, coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one, duOddZ_u_deg m m le_rfl, sub_zero]
@@ -1746,9 +1745,11 @@ theorem even_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 2 �
         · have hm3 : 3 ≤ m := by omega
           have hD : D = 4 * m - 8 := by unfold D sDegEven expEven; omega
           rw [hD]
-          have hsub1 : m - 1 + 1 = m := by omega
-          have hsub2 : 4 * m - 8 + 8 = 4 * m := by omega
-          nlinarith
+          obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hm3
+          rw [show 3 + k - 1 = k + 2 by omega, show 4 * (3 + k) - 8 = 4 * k + 4 by omega]
+          have hgap : 2 * (5 + (3 + k) * (k + 2) * (4 * k + 4)) + (24 * k ^ 2 + 128 * k + 158) =
+              (2 * (3 + k)) ^ 3 := by ring
+          omega
       omega
   obtain ⟨s, hs_ne⟩ := hs_ex
   simp only [MasterF, baseF, P1F, P2F, eval_mul, eval_X, eval_sub, eval_add, eval_pow, eval_one,
@@ -1802,7 +1803,7 @@ theorem even_circuit_of_taylor_hensel {F : Type*} [Field F] {m : ℕ} (hm : 2 �
     intro j hj; simp [Au, coeff_C_mul, coeff_map, AuEvenZ_u_deg m hm j hj]
   have hh0_ne : seriesDivUnit (revPoly m Au) (revPoly r Bu) 0 ≠ 0 := by
     have h0 : h_t 0 = (X ^ 2 - 1) * (X ^ 2 + 1) ^ expEven m := by
-      dsimp only [h_t, seriesDivUnit, P_t]
+      change (revPolyR m (AuEvenZ m)).coeff 0 = _
       rw [revPolyR_coeff, if_pos (Nat.zero_le m), Nat.sub_zero]
       unfold AuEvenZ
       rw [coeff_add, coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one, duEvenZ_u_deg m hm m le_rfl, add_zero]
