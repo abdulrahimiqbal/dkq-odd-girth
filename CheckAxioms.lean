@@ -1,4 +1,6 @@
-import DkqOddGirth
+module
+
+public import DkqOddGirth
 
 /-!
 # Axiom Audit for `DkqOddGirth`

@@ -1,11 +1,12 @@
 # Asymptotic Resolution and Transfer Duality for the Girth Conjecture of Lazebnik–Ustimenko Graphs $D(k, q)$ in Odd Characteristic
 
 [![Lean Build & Axiom Audit](https://github.com/abdulrahimiqbal/dkq-odd-girth/actions/workflows/build.yml/badge.svg)](https://github.com/abdulrahimiqbal/dkq-odd-girth/actions/workflows/build.yml)
+[![Palomar Mechanical Preflight](https://github.com/abdulrahimiqbal/dkq-odd-girth/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/abdulrahimiqbal/dkq-odd-girth/actions/workflows/palomar-preflight.yml)
 [![Build Paper PDF](https://github.com/abdulrahimiqbal/dkq-odd-girth/actions/workflows/paper.yml/badge.svg)](https://github.com/abdulrahimiqbal/dkq-odd-girth/actions/workflows/paper.yml)
 
 **Author:** Abdul Rahim Iqbal  
-**Paper:** [`paper/dkq_odd_girth.tex`](paper/dkq_odd_girth.tex)  
-**Formalization:** Lean 4 (`v4.36.0`) + Mathlib (`v4.36.0`), zero `sorry`, zero `native_decide`, zero custom axioms.
+**Preprint:** [Zenodo (`doi:10.5281/zenodo.25576879`)](https://zenodo.org/records/25576879) · [`paper/dkq_odd_girth.tex`](paper/dkq_odd_girth.tex)  
+**Formalization:** Lean 4 (`v4.36.0`) + Mathlib (`v4.36.0`), zero `sorry`, zero `native_decide`, zero custom axioms (`Challenge.lean` / `Solution.lean` / `comparator.json` / `formalization.yaml`).
 
 ---
 
@@ -44,6 +45,8 @@ This repository contains the complete LaTeX manuscript, machine-checked Lean 4 f
 | `DkqOddGirth/SylvesterCore.lean` | **Theorem 2 algebraic core**: Sylvester Jacobian $\det = (-1)^m, (-1)^{m-1}$, Hankel specializations $\pm a_k^k, \pm a_k^{k+1}$, point-to-circuit theorem |
 | `DkqOddGirth/TransferDuality.lean` | **Theorem 3 algebraic core**: $\widetilde{U}$-conjugation, absorption, forward & pole-free converse Transfer Duality, Palindromic Annihilation & $G=3,4$ Completeness |
 | `DkqOddGirth/CurvesAndFamilies.lean` | Curves $E_3$ & $\widetilde{C}_4$, smoothness Bézout identities, Bai's degree-8 discriminant, elementary zero-Hasse theorem ($q \equiv 3 \pmod 4, q \ge 11$), bi-elliptic morphism, witnesses $q \in \{13, 17, 25, 29\}$ |
+| `Challenge.lean` / `Solution.lean` | Self-contained Palomar Registry challenge specification (29 headline theorems, 10 headline definitions) and solution export |
+| `comparator.json` / `formalization.yaml` | Palomar Registry comparator configuration and `v0.4` formalization provenance metadata |
 | `CheckAxioms.lean` | Axiom audit (`#print axioms` on 49 headline theorems) |
 | `scripts/verify_all.py` | Zero-dependency Python verification suite (run locally and in CI) |
 | `paper/dkq_odd_girth.tex` | Publication-grade LaTeX manuscript |

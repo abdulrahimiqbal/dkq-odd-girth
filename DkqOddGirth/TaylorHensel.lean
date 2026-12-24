@@ -1,7 +1,9 @@
-import DkqOddGirth.HankelCatalan
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Data.Fintype.Card
-import Mathlib.FieldTheory.Finite.Basic
+module
+
+public import DkqOddGirth.HankelCatalan
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.FieldTheory.Finite.Basic
 
 /-!
 # Breakthrough A1: Explicit Catalan Taylor–Hensel Resolution (Characteristic `0` and Polynomial Threshold)
@@ -20,6 +22,8 @@ This module proves **Theorem 1** completely end-to-end in Lean 4:
      `p ≥ g_k / 2` and `16 * |F| > g_k^3` (equivalently `|F| > n^3 / 2`), `Λ_{k, F}` has a
      backtrackless circuit of length `g_k` and no shorter circuit!
 -/
+
+@[expose] public section
 
 noncomputable section
 

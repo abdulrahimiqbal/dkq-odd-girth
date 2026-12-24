@@ -1,6 +1,8 @@
-import DkqOddGirth.Continuant
-import Mathlib.Algebra.CharP.Basic
-import Mathlib.Data.Nat.Choose.Dvd
+module
+
+public import DkqOddGirth.Continuant
+public import Mathlib.Algebra.CharP.Basic
+public import Mathlib.Data.Nat.Choose.Dvd
 
 /-!
 # Breakthrough B: Diagonal-Flip Transfer Duality, Palindromic Annihilation & Completeness
@@ -26,6 +28,8 @@ This module formalizes the full algebraic core of **Theorem 3**:
 5. **Palindromic Annihilation Theorem (`palindromic_annihilation`)** for ALL `G ≥ 1`, and
    **Exact Completeness (`completeness_G3`, `completeness_G4`)** for `G = 3, 4`!
 -/
+
+@[expose] public section
 
 noncomputable section
 

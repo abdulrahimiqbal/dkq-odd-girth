@@ -1,7 +1,9 @@
-import DkqOddGirth.Continuant
-import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.LinearAlgebra.Vandermonde
-import Mathlib.Data.Rat.Cast.CharZero
+module
+
+public import DkqOddGirth.Continuant
+public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.LinearAlgebra.Vandermonde
+public import Mathlib.Data.Rat.Cast.CharZero
 
 /-!
 # Stieltjes–Hankel Equivalence, Exact Binomial Hankel Product Formula, and Catalan Identity
@@ -21,6 +23,8 @@ This module supplies the three algebraic pillars for Breakthrough A1 (and A2):
 3. **Pure-Integer Catalan Square Identity (`catalan_poly_sq_mod`)**:
    In `ℤ[X]`, `(1 - 2 X ∑_{j=0}^{m-1} C_j X^j)² ≡ 1 - 4 X (mod X^{m+1})`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -1,4 +1,6 @@
-import DkqOddGirth.HankelCatalan
+module
+
+public import DkqOddGirth.HankelCatalan
 
 /-!
 # Breakthrough A2 Algebraic Core: Sylvester Jacobian Smoothness, Exact Hankel Specializations,
@@ -21,6 +23,8 @@ This module formalizes the complete algebraic and combinatorial core of **Theore
    Any rational point `(b, d, γ) ∈ U(F)` on the smooth open locus over ANY field `F`
    produces a backtrackless `2n`-circuit in `Λ_{2n - 4, F}` (and `Λ_{2n - 5, F}` when `n ≥ 4`).
 -/
+
+@[expose] public section
 
 noncomputable section
 

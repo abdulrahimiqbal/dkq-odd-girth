@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "Girth of Lazebnik–Ustimenko Graphs Λ_{k,F} and D(k,q): Characteristic-0 & Cubic Finite-Field Thresholds, Sylvester–Hankel Algebraic Core, and Diagonal-Flip Transfer Duality"
+message: "If you use this formalization, please cite it as below."
+type: software
+authors:
+  - family-names: Iqbal
+    given-names: Abdul Rahim
+repository-code: "https://github.com/abdulrahimiqbal/dkq-odd-girth"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-23"
+preferred-citation:
+  type: article
+  title: "Asymptotic Resolution and Transfer Duality for the Girth Conjecture of Lazebnik–Ustimenko Graphs D(k, q) in Odd Characteristic"
+  authors:
+    - family-names: Iqbal
+      given-names: Abdul Rahim
+  doi: "10.5281/zenodo.25576879"
+  url: "https://zenodo.org/records/25576879"
+  year: 2026

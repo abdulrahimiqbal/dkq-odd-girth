@@ -1,0 +1,391 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Girth of Lazebnik–Ustimenko Graphs Λ_{k,F} and D(k,q): Characteristic-0 & Cubic Finite-Field Thresholds, Sylvester–Hankel Algebraic Core, and Diagonal-Flip Transfer Duality"
+  description: >-
+    Sorry-free Lean 4 + Mathlib formalization of the formally verified theorems in the
+    companion Zenodo preprint "Asymptotic Resolution and Transfer Duality for the Girth
+    Conjecture of Lazebnik–Ustimenko Graphs D(k, q) in Odd Characteristic"
+    (Abdul Rahim Iqbal, doi:10.5281/zenodo.25576879), working directly in the Xu–Cheng–Tang
+    algebraic bipartite graph model Λ_{k, F} (isomorphic to Lazebnik–Ustimenko's D(k, q)
+    over F = F_q; that classical isomorphism is background and not re-proved here):
+    (1) Preprint Theorem 1.2 & Proposition 4.1 (proved unconditionally end-to-end):
+    universal girth lower bound g(Λ_{k, F}) >= g_k over every field F (girth_lower_bound),
+    exact binomial Hankel determinant product formula for (1 + w)^{-N} (binomial_hankel_det),
+    exact characteristic-0 girth g(Λ_{k, F}) = g_k over every characteristic-0 field F
+    including Q and R (theorem1_charZero), and explicit cubic finite-field threshold
+    g(Λ_{k, F}) = g_k whenever char(F) = p >= g_k / 2 and 16 |F| > g_k^3
+    (theorem1_finite_field);
+    (2) Preprint Theorem 1.4 algebraic and combinatorial core (Lemmas 5.1, 5.3 &
+    point-to-circuit bridge): exact Sylvester Jacobian smoothness det(J) = (-1)^m / (-1)^{m-1}
+    over every commutative ring R (sylvester_jacobian_odd_det, sylvester_jacobian_even_det),
+    characteristic-free exact Hankel specializations H_k^{(1)} = ±a^k and H_k^{(2)} = ±a^{k+1}
+    (hankel_special_1, hankel_special_2), and the point-to-circuit bridge on the Sylvester–Hankel
+    open locus (variety_point_gives_circuit_odd, variety_point_gives_circuit_even);
+    (3) Preprint Theorem 1.5 algebraic core, curve geometry, elementary zero-Hasse theorem, and
+    small-field witnesses (Theorems 6.3–6.5, Propositions 6.6–6.8): Forward Diagonal-Flip
+    Transfer Duality for N = p^t(p^r + G), N = p^t(G p^r + 1), and N = p^t(G p^{m_A} + p^{m_B})
+    (forward_transfer_duality_pr_plus_G, forward_transfer_duality_Gpr_plus_1,
+    forward_transfer_duality_general), Pole-Free Converse Transfer Duality in post-Ũ-conjugation
+    matP_AGB coordinates (converse_transfer_duality_pole_free), Palindromic Annihilation for all
+    G >= 1 and exact completeness for G in {3, 4} (palindromic_annihilation, completeness_G3,
+    completeness_G4), smoothness of E_3 for p >= 5 and dual circuits from admissible E_3(F)
+    points (E3_smooth_ge_five, E3_gives_dual_circuits), smoothness of Bai's genus-2 curve C̃_4
+    and bi-elliptic quotient E_+ in all odd characteristics, the exact bi-elliptic morphism
+    C̃_4 -> E_+, exact reproduction of Bai's degree-8 discriminant factor (C4_smooth_all_odd,
+    Eplus_smooth_all_odd, C4_to_Eplus_morphism, C4_bai_discriminant_match), unconditional
+    elementary zero-Hasse existence and dual circuits for all finite fields with q = 3 (mod 4),
+    q >= 11 (C4_valid_point_exists_mod4_eq3, C4_circuits_all_q_mod4_eq3), and certified dual
+    circuits for q in {13, 17, 25, 29} (C4_circuits_q13, C4_circuits_q17, C4_circuits_q25,
+    C4_circuits_q29).
+    Explicitly outside Challenge.lean (proved in the companion preprint): the final Lang–Weil
+    point-counting invocation combining our formally verified Sylvester Jacobian smoothness and
+    Hankel specializations into the general-characteristic asymptotic bound q >= q_0(k) of
+    Preprint Theorem 1.4 (together with the characteristic-2 theorem of Zhang–Meng–Cheng–Tang–Ji
+    2026), as well as the Hasse–Weil point-count bounds for E_3(F_q) (q not in {3, 5, 7, 11})
+    and for E_+(F_q) covering q = 1 (mod 4) with q >= 37 in Preprint Theorem 1.5.
+  authors:
+    - "Abdul Rahim Iqbal"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Abdul Rahim Iqbal"
+
+classification:
+  arxiv: ["math.CO", "math.NT", "math.AG"]
+  msc2020: ["05C35", "05C38", "05C25", "11T06", "14G15"]
+
+sources:
+  - title: "Asymptotic Resolution and Transfer Duality for the Girth Conjecture of Lazebnik–Ustimenko Graphs D(k, q) in Odd Characteristic"
+    authors:
+      - "Abdul Rahim Iqbal"
+    id: "doi:10.5281/zenodo.25576879"
+    type: "preprint"
+    location: "https://zenodo.org/records/25576879"
+    relationship: "formalizes"
+    note: >-
+      Formalizes Preprint Theorem 1.2 (all parts: universal lower bound, characteristic-0
+      resolution, explicit cubic finite-field threshold) and Proposition 4.1 unconditionally;
+      formalizes the complete algebraic and combinatorial core of Preprint Theorem 1.4
+      (Lemmas 5.1 and 5.3 plus the point-to-circuit bridge); and formalizes the algebraic core,
+      curve smoothness/morphisms/discriminant, elementary zero-Hasse q = 3 (mod 4) theorem, and
+      q in {13, 17, 25, 29} witnesses of Preprint Theorem 1.5 (Theorems 6.3–6.5, Propositions
+      6.6–6.8). The final Lang–Weil point-counting step of Theorem 1.4 (for small odd primes
+      3 <= p < g_k/2, combined with characteristic 2 from ZMCTJ 2026) and the Hasse–Weil bounds
+      for E_3 and E_+ (q = 1 mod 4, q >= 37) in Theorem 1.5 remain in the companion preprint
+      outside Challenge.lean.
+  - title: "Graphs of prescribed girth and bi-degree"
+    authors:
+      - "Zoltán Füredi"
+      - "Felix Lazebnik"
+      - "Ákos Seress"
+      - "Vasiliy A. Ustimenko"
+      - "Andrew J. Woldar"
+    type: "article"
+    location: "J. Combin. Theory Ser. B 64 (1995), 228–239"
+    relationship: "background"
+    note: >-
+      Formulates the girth conjecture g(D(k, q)) = g_k for all k >= 2 and prime powers q >= 4,
+      and resolves the case where g_k / 2 divides q - 1 (as well as algebraically closed fields
+      of characteristic 0 containing primitive roots of unity).
+  - title: "Explicit construction of graphs with an arbitrary large girth and of large size"
+    authors:
+      - "Felix Lazebnik"
+      - "Vasiliy A. Ustimenko"
+    type: "article"
+    location: "Discrete Appl. Math. 60 (1995), 275–284"
+    relationship: "background"
+    note: >-
+      Introduces the algebraic bipartite graphs D(k, q).
+  - title: "Girth of the algebraic bipartite graph D(k, q)"
+    authors:
+      - "Meng Xu"
+      - "Xiaoyan Cheng"
+      - "Yuansheng Tang"
+    type: "article"
+    location: "Finite Fields Appl. 92 (2023), 102296 (see also Discrete Math. 346 (2023), 113500)"
+    relationship: "background"
+    note: >-
+      Introduces the isomorphic algebraic bipartite model Λ_{k, q} and walk-coordinate
+      formulation used throughout this formalization.
+  - title: "Proof of the girth conjecture for D(k, q) in characteristic 2"
+    authors:
+      - "Chao Zhang"
+      - "Lihua Meng"
+      - "Xiaoyan Cheng"
+      - "Yuansheng Tang"
+      - "Zhiyuan Ji"
+    id: "arXiv:2612.15984"
+    type: "preprint"
+    location: "https://arxiv.org/abs/2612.15984"
+    relationship: "background"
+    note: >-
+      Settles the characteristic-2 case of the FLSUW girth conjecture for all k >= 2 and
+      q = 2^e >= 4 (cited in the companion preprint for Theorem 1.4; not formalized here).
+  - title: "Frobenius insertions and the girth of the graphs D(k, q) in odd characteristic"
+    authors:
+      - "Xiaoxiao Bai"
+    id: "doi:10.5281/zenodo.25225664"
+    type: "preprint"
+    location: "https://zenodo.org/records/25225664"
+    relationship: "background"
+    note: >-
+      Develops Frobenius insertions for N = p^t(p^r + 2), p^t(2p^r + 1), and p^t(p^r + 3), and
+      poses the open G = 4 insert variety C_4 (Table 1 and degree-8 discriminant factor), which
+      is determined here via the smooth genus-2 hyperelliptic curve C̃_4.
+  - title: "Number of points of varieties in finite fields"
+    authors:
+      - "Serge Lang"
+      - "André Weil"
+    type: "article"
+    location: "Amer. J. Math. 76 (1954), 819–827"
+    relationship: "background"
+    note: >-
+      Invoked in the companion preprint (outside Challenge.lean) to deduce finite-field point
+      existence for small odd primes 3 <= p < g_k / 2 from our formally verified Sylvester
+      Jacobian smoothness and Hankel specializations.
+
+status:
+  scope: >-
+    Sorry-free with standard axioms only (29 compared headline theorems in Challenge.lean;
+    49 total audited theorems in CheckAxioms.lean). Formally proved unconditionally in
+    Challenge.lean:
+    (1) Preprint Theorem 1.2 in full (universal lower bound girth_lower_bound over all fields,
+    characteristic-0 exact girth theorem1_charZero, explicit cubic finite-field threshold
+    theorem1_finite_field for p >= g_k/2 and 16|F| > g_k^3) and Proposition 4.1
+    (binomial_hankel_det);
+    (2) the complete algebraic and combinatorial core of Preprint Theorem 1.4
+    (sylvester_jacobian_odd_det, sylvester_jacobian_even_det, hankel_special_1,
+    hankel_special_2, variety_point_gives_circuit_odd, variety_point_gives_circuit_even);
+    (3) the algebraic core, curve geometry, elementary zero-Hasse existence, and small-field
+    witnesses of Preprint Theorem 1.5 (forward_transfer_duality_pr_plus_G,
+    forward_transfer_duality_Gpr_plus_1, forward_transfer_duality_general,
+    converse_transfer_duality_pole_free, palindromic_annihilation, completeness_G3,
+    completeness_G4, E3_smooth_ge_five, E3_gives_dual_circuits, C4_smooth_all_odd,
+    Eplus_smooth_all_odd, C4_to_Eplus_morphism, C4_bai_discriminant_match,
+    C4_valid_point_exists_mod4_eq3, C4_circuits_all_q_mod4_eq3, C4_circuits_q13,
+    C4_circuits_q17, C4_circuits_q29, C4_circuits_q25).
+    Explicitly outside the formally proved theorems in Challenge.lean (handled in the companion
+    Zenodo preprint doi:10.5281/zenodo.25576879): the Lang–Weil point-counting invocation
+    combining the Sylvester–Hankel core into the general-characteristic asymptotic bound
+    q >= q_0(k) of Theorem 1.4 (and characteristic 2 from ZMCTJ 2026), the Hasse–Weil
+    point-count bounds on E_3(F_q) (q not in {3, 5, 7, 11}) and on E_+(F_q) covering
+    q = 1 (mod 4) with q >= 37 in Theorem 1.5, Table 1's mod-8 excluded-point counts
+    (checked computationally in scripts/verify_all.py), and the classical isomorphism
+    Λ_{k, F_q} ≅ D(k, q).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini (Google DeepMind)"]
+      framework: "Antigravity"
+      tool_setup: >-
+        AI-assisted mathematical research and Lean 4 formalization under the author's
+        direction: the author directed problem selection, mathematical architecture, verification
+        criteria, and audits; AI agents assisted with algebraic derivations, Lean 4 + Mathlib
+        formalization, and independent Python verification, checked end-to-end by the Lean 4
+        kernel and Palomar's independent kernels.
+      cost:
+        wall_time: "about two days total"
+        spend_usd: "under $2 cloud compute plus subscription"
+        hardware: "local laptop + GitHub Actions cloud build runner"
+      prompting_notes: "n/a"
+  spend_usd: "under $2 cloud compute plus subscription"
+  notes: >-
+    All proofs verified end-to-end by Lean 4.36.0 and Palomar mechanical preflight with zero
+    sorry, zero native_decide, and standard axioms only.
+
+fidelity:
+  divergences: >-
+    (1) Graph model: Challenge.lean formalizes the Xu–Cheng–Tang algebraic bipartite model
+    Λ_{k, F} (LeftVertex, RightVertex, Adj) rather than Lazebnik–Ustimenko's original
+    coordinate indexing for D(k, q); the isomorphism Λ_{k, F_q} ≅ D(k, q) is classical
+    background (XCT 2023) and is not re-proved in Lean.
+    (2) Girth formulation: Girth is expressed via BacktracklessCircuit F k s (closed
+    backtrackless walks of length 2s, s >= 2), since a shortest closed backtrackless walk in a
+    graph is automatically a simple cycle. Theorem 1.2 theorems (theorem1_charZero,
+    theorem1_finite_field) state both existence at s = gk k / 2 and the universal lower bound
+    ∀ s, BacktracklessCircuit F k s → gk k ≤ 2 * s; the Sylvester point-to-circuit and Transfer
+    Duality / curve theorems state circuit existence Nonempty (BacktracklessCircuit F (2*N-4) N),
+    which combines with girth_lower_bound (and BacktracklessCircuit.proj in Basic.lean for
+    k = 2*N - 5) to yield exact girth 2*N.
+    (3) Preprint Theorem 1.4: The Lang–Weil point-counting theorem (invoked for the finitely
+    many odd primes 3 <= p < g_k / 2) and the characteristic-2 theorem (ZMCTJ 2026) are not
+    formalized in Challenge.lean; Challenge.lean proves the complete algebraic and combinatorial
+    core (Sylvester Jacobian determinants, Hankel specializations, point-to-circuit bridge).
+    (4) Preprint Theorem 1.5: Hasse–Weil point-count bounds for E_3(F_q) (q not in {3,5,7,11})
+    and for E_+(F_q) (covering q = 1 mod 4, q >= 37), as well as the mod-8 excluded-point counts
+    of Table 1, are proved in the companion preprint outside Challenge.lean (whereas q = 3 mod 4,
+    q >= 11 is proved unconditionally and elementarily inside Challenge.lean, and q in
+    {13, 17, 25, 29} are formally certified in Challenge.lean).
+    (5) Pole-free converse transfer duality: converse_transfer_duality_pole_free is stated on
+    the post-Ũ-conjugation recursive coordinates (rs, rLast, lam) and matP_AGB equations; the
+    underlying Ũ-conjugation and absorption identities (U_tilde_conj_A, U_tilde_conj_block,
+    T_absorption, U_tilde_conj_diag_lam) are proved in DkqOddGirth/TransferDuality.lean.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Gemini (Google DeepMind), independent adversarial audit pass"
+  notes: >-
+    Checked end-to-end by Lean 4.36.0 kernel, Palomar Comparator, con-ron, and independent
+    Python verification (scripts/verify_all.py) with zero sorry, zero native_decide, and only
+    [propext, Classical.choice, Quot.sound].
+
+alignment:
+  namespace: "DkqOddGirth"
+  statements:
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 1.2(a): Universal girth lower bound g(Λ_{k,F}) >= g_k"
+      lean: "DkqOddGirth.girth_lower_bound"
+      module: "Challenge"
+      status: "proved"
+      note: "Self-contained 5-line proof over every field F via edge-transitivity, XCT walk formula, and det P_ω(t) = 1."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 4.1: Exact binomial Hankel determinant product formula"
+      lean: "DkqOddGirth.binomial_hankel_det"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact closed-form product formula for H_k^{(r)}((1 + w)^{-N}) for all 1 <= k <= N."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 1.2(b): Exact girth g(Λ_{k,F}) = g_k in characteristic 0"
+      lean: "DkqOddGirth.theorem1_charZero"
+      module: "Challenge"
+      status: "proved"
+      note: "Holds over every characteristic-0 field F (including non-algebraically-closed fields Q and R)."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 1.2(c): Explicit cubic finite-field threshold"
+      lean: "DkqOddGirth.theorem1_finite_field"
+      module: "Challenge"
+      status: "proved"
+      note: "Proves exact girth g(Λ_{k, F}) = g_k whenever char(F) = p >= g_k/2 and 16|F| > g_k^3."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Lemma 5.1 (odd): Sylvester Jacobian smoothness"
+      lean: "DkqOddGirth.sylvester_jacobian_odd_det"
+      module: "Challenge"
+      status: "proved"
+      note: "Proves det J_odd(b) = (-1)^m in every commutative ring R when b(0) = 1."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Lemma 5.1 (even): Sylvester Jacobian smoothness"
+      lean: "DkqOddGirth.sylvester_jacobian_even_det"
+      module: "Challenge"
+      status: "proved"
+      note: "Proves det J_even(b) = (-1)^{m-1} in every commutative ring R when b(0) = 1."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Lemma 5.3 (r = 1): Characteristic-free Hankel specialization"
+      lean: "DkqOddGirth.hankel_special_1"
+      module: "Challenge"
+      status: "proved"
+      note: "Proves H_k^{(1)}((1 + a w^k)^{-1}) = (-1)^{k(k+1)/2} a^k over every commutative ring R."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Lemma 5.3 (r = 2): Characteristic-free Hankel specialization"
+      lean: "DkqOddGirth.hankel_special_2"
+      module: "Challenge"
+      status: "proved"
+      note: "Proves H_k^{(2)}((1 + a w^k)^{-1}) = (-1)^{k(k-1)/2} a^{k+1} over every commutative ring R."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 1.4 algebraic core (odd): Point-to-circuit bridge"
+      lean: "DkqOddGirth.variety_point_gives_circuit_odd"
+      module: "Challenge"
+      status: "proved"
+      note: "Maps any point of the open Sylvester–Hankel locus U_{2m+1}(F) to a backtrackless (4m+2)-circuit in Λ_{4m-2, F}; Lang–Weil point existence for 3 <= p < g_k/2 is in the companion preprint."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 1.4 algebraic core (even): Point-to-circuit bridge"
+      lean: "DkqOddGirth.variety_point_gives_circuit_even"
+      module: "Challenge"
+      status: "proved"
+      note: "Maps any point of the open Sylvester–Hankel locus U_{2m}(F) to a backtrackless 4m-circuit in Λ_{4m-4, F}; Lang–Weil point existence for 3 <= p < g_k/2 is in the companion preprint."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 6.3 / Theorem 1.5(a): Forward Transfer Duality for N = p^t(p^r + G)"
+      lean: "DkqOddGirth.forward_transfer_duality_pr_plus_G"
+      module: "Challenge"
+      status: "proved"
+      note: "Produces a backtrackless 2N-circuit in Λ_{2N-4, F} from any ValidAGBSol over odd characteristic p."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 6.3 / Theorem 1.5(a): Forward Transfer Duality for N = p^t(G p^r + 1)"
+      lean: "DkqOddGirth.forward_transfer_duality_Gpr_plus_1"
+      module: "Challenge"
+      status: "proved"
+      note: "Produces the dual backtrackless 2N-circuit in Λ_{2N-4, F} from the same ValidAGBSol."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 6.3 / Theorem 1.5(a): General Forward Transfer Duality"
+      lean: "DkqOddGirth.forward_transfer_duality_general"
+      module: "Challenge"
+      status: "proved"
+      note: "Produces a backtrackless 2N-circuit in Λ_{2N-4, F} for N = p^t(G p^{m_A} + p^{m_B}) with m_A, m_B >= 1."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 6.4 / Theorem 1.5(a): Pole-Free Converse Transfer Duality"
+      lean: "DkqOddGirth.converse_transfer_duality_pole_free"
+      module: "Challenge"
+      status: "proved"
+      note: "Proves lam = 1, rLast = -r0, and the A^G B trace system from the two post-Ũ-conjugation polynomial equations."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 6.5 / Theorem 1.5(b): Palindromic Annihilation Theorem"
+      lean: "DkqOddGirth.palindromic_annihilation"
+      module: "Challenge"
+      status: "proved"
+      note: "Proves P_{01}(y) + P_{10}(y) = 0 identically for every G >= 1 and every palindromic middle tuple."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 6.5 / Theorem 1.5(b): Exact completeness for G = 3"
+      lean: "DkqOddGirth.completeness_G3"
+      module: "Challenge"
+      status: "proved"
+      note: "Every solution (r0, s1, s2, -r0) with r0 != 0 to P_{01} + P_{10} = 0 satisfies s1 = s2."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 6.5 / Theorem 1.5(b): Exact completeness for G = 4"
+      lean: "DkqOddGirth.completeness_G4"
+      module: "Challenge"
+      status: "proved"
+      note: "Every solution (r0, s1, s2, s3, -r0) with r0 != 0 and 1 + s2 != 0 to P_{01} + P_{10} = 0 satisfies s1 = s3."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 1.5(c): Smoothness of elliptic curve E_3 for p >= 5"
+      lean: "DkqOddGirth.E3_smooth_ge_five"
+      module: "Challenge"
+      status: "proved"
+      note: "Explicit Bézout identity proving smoothness of y^2 = s(s+2)(2s+1) whenever char(F) not in {2, 3}."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 1.5(c): Dual circuits from admissible E_3(F) points"
+      lean: "DkqOddGirth.E3_gives_dual_circuits"
+      module: "Challenge"
+      status: "proved"
+      note: "Produces dual backtrackless circuits for N = p^t(p^r + 3) and N = p^t(3 p^r + 1); Hasse–Weil existence for all odd q not in {3,5,7,11} is in the companion preprint."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.6 / Theorem 1.5(d): Smoothness of C̃_4 in all odd characteristics"
+      lean: "DkqOddGirth.C4_smooth_all_odd"
+      module: "Challenge"
+      status: "proved"
+      note: "Power-of-2 Bézout identity proving smoothness of v^2 = -u(u^4 - 6u^2 + 1) whenever 2 != 0."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8: Smoothness of bi-elliptic quotient E_+ in all odd characteristics"
+      lean: "DkqOddGirth.Eplus_smooth_all_odd"
+      module: "Challenge"
+      status: "proved"
+      note: "Power-of-2 Bézout identity proving smoothness of Y^2 = -(w + 2)(w^2 - 8) whenever 2 != 0."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8: Exact bi-elliptic morphism C̃_4 -> E_+"
+      lean: "DkqOddGirth.C4_to_Eplus_morphism"
+      module: "Challenge"
+      status: "proved"
+      note: "Algebraic morphism w = u + u^{-1}, Y = v(u + 1)/u^2 from C̃_4 to E_+."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.6: Exact match with Bai (2026) degree-8 discriminant factor"
+      lean: "DkqOddGirth.C4_bai_discriminant_match"
+      module: "Challenge"
+      status: "proved"
+      note: "Exact polynomial identity in Z[a] reproducing -16(a^8 + 76 a^6 - 282 a^4 + 76 a^2 + 1)."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.7: Elementary zero-Hasse point existence for q = 3 (mod 4), q >= 11"
+      lean: "DkqOddGirth.C4_valid_point_exists_mod4_eq3"
+      module: "Challenge"
+      status: "proved"
+      note: "Unconditional elementary existence of an admissible point on C̃_4(F) without Hasse–Weil."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.7 / Theorem 1.5(d): Unconditional dual circuits for all q = 3 (mod 4), q >= 11"
+      lean: "DkqOddGirth.C4_circuits_all_q_mod4_eq3"
+      module: "Challenge"
+      status: "proved"
+      note: "Proves dual circuits for N = p^t(p^r + 4) and N = p^t(4 p^r + 1) over every finite field with |F| = 3 (mod 4), |F| >= 11."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8: Certified dual circuits over F_13"
+      lean: "DkqOddGirth.C4_circuits_q13"
+      module: "Challenge"
+      status: "proved"
+      note: "Explicit witness (u, v) = (2, 1) on C̃_4(F_13); Hasse–Weil bound for q = 1 (mod 4), q >= 37 is in the companion preprint."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8: Certified dual circuits over F_17"
+      lean: "DkqOddGirth.C4_circuits_q17"
+      module: "Challenge"
+      status: "proved"
+      note: "Explicit witness (u, v) = (3, 1) on C̃_4(F_17)."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8: Certified dual circuits over F_29"
+      lean: "DkqOddGirth.C4_circuits_q29"
+      module: "Challenge"
+      status: "proved"
+      note: "Explicit witness (u, v) = (4, 9) on C̃_4(F_29)."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8: Certified dual circuits over F_25"
+      lean: "DkqOddGirth.C4_circuits_q25"
+      module: "Challenge"
+      status: "proved"
+      note: "Explicit witness (u, v) = (1 + 2α, 1 + α) (α^2 = 2) over any finite field of order 25."
+
+acknowledgements: >-
+  Mathlib; Zoltán Füredi, Felix Lazebnik, Ákos Seress, Vasiliy A. Ustimenko, and Andrew J.
+  Woldar (1995); Meng Xu, Xiaoyan Cheng, and Yuansheng Tang (2023); Chao Zhang, Lihua Meng,
+  Xiaoyan Cheng, Yuansheng Tang, and Zhiyuan Ji (arXiv:2612.15984); Xiaoxiao Bai
+  (doi:10.5281/zenodo.25225664); and Serge Lang and André Weil (1954).

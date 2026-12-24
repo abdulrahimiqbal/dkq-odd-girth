@@ -1,7 +1,9 @@
-import DkqOddGirth.TransferDuality
-import Mathlib.Data.ZMod.Basic
-import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.Algebra.Polynomial.Roots
+module
+
+public import DkqOddGirth.TransferDuality
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.Algebra.Polynomial.Roots
 
 /-!
 # Curves `E₃`, Genus-2 Hyperelliptic Curve `C̃₄`, Elementary Zero-Hasse Theorem, and Certified Families
@@ -28,6 +30,8 @@ This module completes **Theorem 3 (Breakthrough B)**:
    - **Certified Witnesses for `q ∈ {13, 17, 25, 29}`** (`C4_circuits_q13`, `C4_circuits_q17`,
      `C4_circuits_q25`, `C4_circuits_q29`), closing ALL `q ≡ 1 (mod 4)` with `11 ≤ q < 37`!
 -/
+
+@[expose] public section
 
 noncomputable section
 

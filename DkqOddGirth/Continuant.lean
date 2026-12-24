@@ -1,5 +1,7 @@
-import DkqOddGirth.Basic
-import Mathlib.LinearAlgebra.Matrix.Trace
+module
+
+public import DkqOddGirth.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Transfer Matrices `Q_w(x)`, Good Words, and the Continuant Converse
@@ -17,6 +19,8 @@ backtrackless circuits in `Λ_{2n-4, F}`:
    then `tr P_β(t) = γ t^n` (odd) or `tr (P_β(t) E) = γ t^n` (even), immediately yielding a
    backtrackless `2n`-circuit in `Λ_{2n-4, F}`!
 -/
+
+@[expose] public section
 
 noncomputable section
 

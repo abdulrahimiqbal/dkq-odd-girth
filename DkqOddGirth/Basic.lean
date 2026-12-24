@@ -1,9 +1,11 @@
-import Mathlib.Algebra.Polynomial.Basic
-import Mathlib.Algebra.Polynomial.Degree.Lemmas
-import Mathlib.Algebra.Polynomial.Eval.Defs
-import Mathlib.Data.Matrix.Basic
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.Algebra.Polynomial.Degree.Lemmas
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.Tactic
 
 /-!
 # The Lazebnik–Ustimenko Graph Model `Λ_{k, F}`, Edge-Transitivity, XCT Walk Formula,
@@ -24,6 +26,8 @@ Over an arbitrary field `F` and integer `k ≥ 2`, we define the algebraic bipar
    If `ω ∈ (F^*)^{2n}` (`n ≥ 3`) satisfies `P_ω(t) ≡ I (mod t^n)`, then `Λ_{2n-4, F}`
    admits a backtrackless circuit of length `2n` (and `Λ_{k, F}` does for all `2 ≤ k ≤ 2n-4`).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -635,7 +639,7 @@ def psiMMapR {k : ℕ} (m : ℕ) (hm : 2 ≤ m) (u : F) (r : RightVertex F k) : 
     unfold psiMCoordR
     split_ifs <;> first | exact r.get_one_eq_zero h1 | contradiction | omega)
 
-private lemma psiM_map_adj {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F)
+lemma psiM_map_adj {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u : F)
     {l : LeftVertex F k} {r : RightVertex F k} (hadj : Adj l r) :
     Adj (psiMMapL m hm u l) (psiMMapR m hm u r) := by
     intro i hi2 hik
@@ -926,7 +930,7 @@ private lemma psiM_map_adj {k : ℕ} (hk : 2 ≤ k) (m : ℕ) (hm : 2 ≤ m) (u 
               · have hcond' : ¬((i - m - 3) % 4 = 2 ∨ (i - m - 3) % 4 = 3) := mt hmod_eq.mpr hcond
                 simp only [hcond, hcond', ↓reduceIte] at ei e_shift ⊢
                 linear_combination ei + u * e_shift
-private lemma psiM_injL {k : ℕ} (m : ℕ) (hm : 2 ≤ m) (u : F) :
+lemma psiM_injL {k : ℕ} (m : ℕ) (hm : 2 ≤ m) (u : F) :
     Function.Injective (psiMMapL (k := k) m hm u) := by
     intro l₁ l₂ h
     apply LeftVertex.ext_get
@@ -959,7 +963,7 @@ private lemma psiM_injL {k : ℕ} (m : ℕ) (hm : 2 ≤ m) (u : F) :
           · have hsub := ih (i - m - 3) (by omega) (by omega); rw [hsub] at hi; linear_combination hi
           · exact hi
 
-private lemma psiM_injR {k : ℕ} (m : ℕ) (hm : 2 ≤ m) (u : F) :
+lemma psiM_injR {k : ℕ} (m : ℕ) (hm : 2 ≤ m) (u : F) :
     Function.Injective (psiMMapR (k := k) m hm u) := by
     intro r₁ r₂ h
     apply RightVertex.ext_get
