@@ -515,9 +515,12 @@ theorem C4_circuits_all_q_mod4_eq3 {F : Type*} [Field F] [Fintype F] [DecidableE
 
 /-! ### Certified Witnesses Closing ALL Remaining Small `q ≡ 1 (mod 4)` (`q ∈ {13, 17, 25, 29}`) -/
 
-instance instFactPrime13 : Fact (Nat.Prime 13) := ⟨by decide⟩
-instance instFactPrime17 : Fact (Nat.Prime 17) := ⟨by decide⟩
-instance instFactPrime29 : Fact (Nat.Prime 29) := ⟨by decide⟩
+instance instFactPrime13 : Fact (Nat.Prime 13) :=
+  ⟨@of_decide_eq_true (Nat.Prime 13) (Nat.decidablePrime 13) rfl⟩
+instance instFactPrime17 : Fact (Nat.Prime 17) :=
+  ⟨@of_decide_eq_true (Nat.Prime 17) (Nat.decidablePrime 17) rfl⟩
+instance instFactPrime29 : Fact (Nat.Prime 29) :=
+  ⟨@of_decide_eq_true (Nat.Prime 29) (Nat.decidablePrime 29) rfl⟩
 
 /-- Certified dual circuits over `𝔽₁₃` (`q = 13`), witness `(u, v) = (2, 1)` on `C̃₄(𝔽₁₃)`. -/
 theorem C4_circuits_q13 {r : ℕ} (hr : 1 ≤ r) (t : ℕ) :

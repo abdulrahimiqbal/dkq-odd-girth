@@ -88,13 +88,15 @@ variable {F : Type*} [Field F]
 @[ext]
 structure LeftVertex (F : Type*) (k : ℕ) where
   coord : Fin (k + 1) → F
-  h12 : ∀ h2 : 2 ≤ k, coord ⟨1, by omega⟩ = coord ⟨2, by omega⟩
+  h12 : ∀ h2 : 2 ≤ k,
+    coord ⟨1, Nat.lt_succ_of_le (Nat.le_trans (Nat.le_succ 1) h2)⟩ =
+    coord ⟨2, Nat.lt_succ_of_le h2⟩
 
 /-- Right vertex `⟨r⟩ = (r_0, r_1, ..., r_k) ∈ F^{k+1}` with `r_1 = 0` (when `k ≥ 1`). -/
 @[ext]
 structure RightVertex (F : Type*) [Zero F] (k : ℕ) where
   coord : Fin (k + 1) → F
-  h1 : ∀ h1 : 1 ≤ k, coord ⟨1, by omega⟩ = 0
+  h1 : ∀ h1 : 1 ≤ k, coord ⟨1, Nat.lt_succ_of_le h1⟩ = 0
 
 /-- Safe coordinate accessor returning `0` beyond `k`. -/
 def LeftVertex.get {k : ℕ} (l : LeftVertex F k) (i : ℕ) : F :=
@@ -116,9 +118,12 @@ structure BacktracklessCircuit (F : Type*) [Field F] (k s : ℕ) where
   L : Fin s → LeftVertex F k
   R : Fin s → RightVertex F k
   adj_LR : ∀ j : Fin s, Adj (L j) (R j)
-  adj_RL : ∀ j : Fin s, Adj (L ⟨(j.1 + 1) % s, Nat.mod_lt _ (by omega)⟩) (R j)
-  ne_L : ∀ j : Fin s, L j ≠ L ⟨(j.1 + 1) % s, Nat.mod_lt _ (by omega)⟩
-  ne_R : ∀ j : Fin s, R j ≠ R ⟨(j.1 + 1) % s, Nat.mod_lt _ (by omega)⟩
+  adj_RL : ∀ j : Fin s,
+    Adj (L ⟨(j.1 + 1) % s, Nat.mod_lt _ (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hs)⟩) (R j)
+  ne_L : ∀ j : Fin s,
+    L j ≠ L ⟨(j.1 + 1) % s, Nat.mod_lt _ (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hs)⟩
+  ne_R : ∀ j : Fin s,
+    R j ≠ R ⟨(j.1 + 1) % s, Nat.mod_lt _ (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 1) hs)⟩
 
 /-- **Universal Girth Lower Bound (Preprint Theorem 1.2(a)):**
 Over every field `F` and every `k ≥ 2`, every backtrackless circuit of length `2s` in `Λ_{k, F}`
@@ -487,9 +492,12 @@ theorem C4_circuits_all_q_mod4_eq3 {F : Type*} [Field F] [Fintype F] [DecidableE
     Nonempty (BacktracklessCircuit F (2 * N2 - 4) N2) := by
   sorry
 
-instance instFactPrime13 : Fact (Nat.Prime 13) := ⟨by decide⟩
-instance instFactPrime17 : Fact (Nat.Prime 17) := ⟨by decide⟩
-instance instFactPrime29 : Fact (Nat.Prime 29) := ⟨by decide⟩
+instance instFactPrime13 : Fact (Nat.Prime 13) :=
+  ⟨@of_decide_eq_true (Nat.Prime 13) (Nat.decidablePrime 13) rfl⟩
+instance instFactPrime17 : Fact (Nat.Prime 17) :=
+  ⟨@of_decide_eq_true (Nat.Prime 17) (Nat.decidablePrime 17) rfl⟩
+instance instFactPrime29 : Fact (Nat.Prime 29) :=
+  ⟨@of_decide_eq_true (Nat.Prime 29) (Nat.decidablePrime 29) rfl⟩
 
 /-- **Certified Dual Circuits over `𝔽₁₃` (Preprint Proposition 6.8).** -/
 theorem C4_circuits_q13 {r : ℕ} (hr : 1 ≤ r) (t : ℕ) :
