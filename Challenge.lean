@@ -29,18 +29,18 @@ circuit in a graph is automatically a simple cycle).
    - `DkqOddGirth.theorem1_finite_field`: for every `k ≥ 2`, prime `p ≥ g_k / 2`, and finite field
      `F` of characteristic `p` with `16 * |F| > g_k ^ 3`, `Λ_{k, F}` admits a backtrackless
      `g_k`-circuit and no shorter backtrackless circuit.
-3. **Sylvester–Hankel Algebraic & Combinatorial Core for Small Odd Primes (Preprint Theorem 1.4
-   algebraic core — Lemmas 5.1, 5.3 & point-to-circuit bridge):**
+3. **Selected Algebraic & Combinatorial Components Supporting Preprint Theorem 1.4
+   (Lemmas 5.1, 5.3 & conditional point-to-circuit bridge):**
    - `DkqOddGirth.sylvester_jacobian_odd_det` & `DkqOddGirth.sylvester_jacobian_even_det`:
      exact Sylvester Jacobian determinant `(-1)^m` / `(-1)^{m-1}` in every commutative ring `R`.
    - `DkqOddGirth.hankel_special_1` & `DkqOddGirth.hankel_special_2`: characteristic-free exact
-     Hankel specializations `± a^k` and `± a^{k+1}` for `(1 + a w^k)^{-1}`.
+     Hankel specializations `± a^k` and `± a^{k+1}` for the auxiliary series `(1 + a w^k)^{-1}`.
    - `DkqOddGirth.variety_point_gives_circuit_odd` & `DkqOddGirth.variety_point_gives_circuit_even`:
-     any rational point on the Sylvester–Hankel open locus produces a backtrackless `2n`-circuit
-     in `Λ_{2n - 4, F}`.
-4. **Diagonal-Flip Transfer Duality, Palindromic Annihilation, Curve `E₃`, Bai's Genus-2 Curve
-   `C̃₄`, Elementary Zero-Hasse `q ≡ 3 (mod 4)` Theorem, and Small-Field Witnesses (Preprint
-   Theorem 1.5 algebraic core, Propositions 6.6–6.8):**
+     conditional circuit construction producing a backtrackless `2n`-circuit in `Λ_{2n - 4, F}`
+     from any rational point satisfying the Sylvester–Hankel open-locus conditions.
+4. **Diagonal-Flip Transfer Duality, Palindromic Annihilation, Checked Affine Curve/Discriminant
+   Identities, Elementary Zero-Hasse `q ≡ 3 (mod 4)` Existence, and Small-Field Witnesses
+   (Preprint Theorem 1.5 — Theorems 6.3–6.5 & affine/circuit parts of Propositions 6.6–6.8):**
    - `DkqOddGirth.forward_transfer_duality_pr_plus_G`, `forward_transfer_duality_Gpr_plus_1`,
      `forward_transfer_duality_general`: forward transfer duality for `N = p^t (p^r + G)`,
      `N = p^t (G p^r + 1)`, and `N = p^t (G p^{m_A} + p^{m_B})`.
@@ -49,23 +49,32 @@ circuit in a graph is automatically a simple cycle).
      `A^G B` trace system).
    - `DkqOddGirth.palindromic_annihilation`, `completeness_G3`, `completeness_G4`: palindromic
      annihilation for all `G ≥ 1` and exact completeness for `G ∈ {3, 4}`.
-   - `DkqOddGirth.E3_smooth_ge_five`, `E3_gives_dual_circuits`: smoothness of `E₃` for `p ≥ 5`
-     and dual circuits from any admissible `E₃(F)`-point.
+   - `DkqOddGirth.E3_smooth_ge_five`, `E3_gives_dual_circuits`: affine common-root exclusion for
+     the defining cubic of `E₃` when `2, 3 ≠ 0`, and dual circuits (`p^t(p^r + 3)` and
+     `p^t(3 p^r + 1)`) from any admissible affine `E₃(F)` point.
    - `DkqOddGirth.C4_smooth_all_odd`, `Eplus_smooth_all_odd`, `C4_to_Eplus_morphism`,
-     `C4_bai_discriminant_match`: smoothness of `C̃₄` and `E₊` in all odd characteristics, exact
-     bi-elliptic morphism `C̃₄ → E₊`, and exact reproduction of Bai's degree-8 discriminant factor.
+     `C4_bai_discriminant_match`: affine common-root exclusion for the defining quintic of `C̃₄`
+     and cubic of `E₊` when `2 ≠ 0`, the affine coordinate identity on `u ≠ 0` sending an affine
+     `C̃₄` solution to an affine `E₊` solution, and the integer cubic discriminant polynomial
+     identity reproducing Bai's degree-8 discriminant factor.
    - `DkqOddGirth.C4_valid_point_exists_mod4_eq3`, `C4_circuits_all_q_mod4_eq3`: elementary
-     zero-Hasse existence and dual circuits for all finite fields with `|F| ≡ 3 (mod 4)`, `|F| ≥ 11`.
+     zero-Hasse existence of an admissible affine `C̃₄` point and dual circuits for all finite
+     fields with `|F| ≡ 3 (mod 4)`, `|F| ≥ 11`.
    - `DkqOddGirth.C4_circuits_q13`, `C4_circuits_q17`, `C4_circuits_q25`, `C4_circuits_q29`:
-     certified dual circuits closing all `q ≡ 1 (mod 4)` with `11 ≤ q < 37`.
+     certified dual circuits from explicit affine witnesses for `q ∈ {13, 17, 25, 29}`.
 
 ### Explicitly Outside `Challenge.lean` (Handled in Companion Preprint)
-The final Lang–Weil point-counting invocation combining our formally verified Sylvester Jacobian
-smoothness and Hankel specializations into the general-characteristic asymptotic bound `q ≥ q₀(k)`
-of Preprint Theorem 1.4 (together with the characteristic-2 theorem of Zhang–Meng–Cheng–Tang–Ji
-2026), as well as the Hasse–Weil point-count bounds for `E₃(𝔽_q)` (`q ∉ {3, 5, 7, 11}`) and for
-the bi-elliptic quotient `E₊(𝔽_q)` covering `q ≡ 1 (mod 4)` with `q ≥ 37` in Preprint Theorem 1.5,
-are proved in the companion Zenodo preprint and are outside the formally proved theorems here.
+- **Preprint Theorem 1.4:** existence and descent of a smooth geometrically irreducible component
+  of the Sylvester variety to `𝔽_p` (Proposition 5.2), generic nonvanishing of the required Hankel
+  determinants in the constrained monic polynomial family (Corollary 5.4), the Lang–Weil
+  point-counting bound for small odd primes `3 ≤ p < g_k / 2`, and the characteristic-2 theorem of
+  Zhang–Meng–Cheng–Tang–Ji (2026).
+- **Preprint Theorem 1.5:** the inverse rational map from Bai's `G = 4` insert variety `C₄` to
+  the affine curve `C̃₄` and its birational inverse identities; the smooth projective models and
+  genus identifications for `C̃₄` (genus 2), `E₊`, and `E₃`; the projective extension, degree-2
+  claim, bi-elliptic quotient identification, and Jacobian isogeny of `C̃₄ → E₊`; Table 1's mod-8
+  excluded-point counts; and the Hasse–Weil point-count bounds for `E₃(𝔽_q)` (`q ∉ {3, 5, 7, 11}`)
+  and `E₊(𝔽_q)` (`q ≡ 1 (mod 4)`, `q ≥ 37`).
 -/
 
 @[expose] public section
@@ -402,7 +411,7 @@ section CurveE3
 
 variable {F : Type*} [Field F]
 
-/-- **Smoothness of `E₃ : y² = s(s + 2)(2s + 1)` for `p ≥ 5` (Preprint Theorem 1.5(c)).** -/
+/-- **Affine Common-Root Exclusion for the Defining Cubic of `E₃` when `2, 3 ≠ 0` (Preprint Theorem 1.5(c)).** -/
 theorem E3_smooth_ge_five (s : F) (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) :
     let f := s * (s + 2) * (2 * s + 1)
     let df := 2 + 10 * s + 6 * s ^ 2
@@ -431,22 +440,24 @@ section CurveC4
 
 variable {F : Type*} [Field F]
 
-/-- **Smoothness of `C̃₄ : v² = -u(u⁴ - 6u² + 1)` in All Odd Characteristics (Preprint Proposition 6.6).** -/
+/-- **Affine Common-Root Exclusion for the Defining Quintic of `C̃₄` in Odd Characteristic (Preprint Proposition 6.6(a)).** -/
 theorem C4_smooth_all_odd (u : F) (h2 : (2 : F) ≠ 0) :
     let f := -u * (u ^ 4 - 6 * u ^ 2 + 1)
     let df := -1 + 18 * u ^ 2 - 5 * u ^ 4
     ¬(f = 0 ∧ df = 0) := by
   sorry
 
-/-- **Smoothness of the Bi-Elliptic Quotient `E₊ : Y² = -(w + 2)(w² - 8)` in All Odd Characteristics
-(Preprint Proposition 6.8).** -/
+/-- **Affine Common-Root Exclusion for the Defining Cubic of `E₊` in Odd Characteristic
+(Preprint Proposition 6.8(a)).** -/
 theorem Eplus_smooth_all_odd (w : F) (h2 : (2 : F) ≠ 0) :
     let g := -(w + 2) * (w ^ 2 - 8)
     let dg := 8 - 4 * w - 3 * w ^ 2
     ¬(g = 0 ∧ dg = 0) := by
   sorry
 
-/-- **Exact Bi-Elliptic Morphism `C̃₄ → E₊` (Preprint Proposition 6.8).** -/
+/-- **Affine Coordinate Identity on `u ≠ 0` from `C̃₄` to `E₊` (Preprint Proposition 6.8(a)).**
+Verifies that `(u, v) ↦ (u + u⁻¹, v (u + 1) / u²)` maps an affine solution of
+`v² = -u(u⁴ - 6u² + 1)` with `u ≠ 0` to a solution of `Y² = -(w + 2)(w² - 8)`. -/
 theorem C4_to_Eplus_morphism {u v : F} (hu : u ≠ 0)
     (hcurve : v ^ 2 = -u * (u ^ 4 - 6 * u ^ 2 + 1)) :
     let w := u + u⁻¹
@@ -454,7 +465,7 @@ theorem C4_to_Eplus_morphism {u v : F} (hu : u ≠ 0)
     Y ^ 2 = -(w + 2) * (w ^ 2 - 8) := by
   sorry
 
-/-- **Exact Reproduction of Bai's Degree-8 Discriminant Factor (Preprint Proposition 6.6).** -/
+/-- **Integer Cubic Discriminant Identity Matching Bai's Degree-8 Factor (Preprint Proposition 6.6(b)).** -/
 theorem C4_bai_discriminant_match (a : ℤ) :
     let c3 := (1 + a) ^ 2
     let c2 := -2 * (1 + a) ^ 2 + (1 - a) ^ 2

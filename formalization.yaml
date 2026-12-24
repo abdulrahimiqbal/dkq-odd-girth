@@ -2,7 +2,7 @@
 version: "v0.4"
 
 project:
-  name: "Girth of Lazebnik–Ustimenko Graphs Λ_{k,F} and D(k,q): Characteristic-0 & Cubic Finite-Field Thresholds, Sylvester–Hankel Algebraic Core, and Diagonal-Flip Transfer Duality"
+  name: "Girth of Lazebnik–Ustimenko Graphs Λ_{k,F} and D(k,q): Characteristic-0 & Cubic Finite-Field Thresholds, Sylvester–Hankel Algebraic Lemmas, and Diagonal-Flip Transfer Duality"
   description: >-
     Sorry-free Lean 4 + Mathlib formalization of the formally verified theorems in the
     companion Zenodo preprint "Asymptotic Resolution and Transfer Duality for the Girth
@@ -17,34 +17,47 @@ project:
     including Q and R (theorem1_charZero), and explicit cubic finite-field threshold
     g(Λ_{k, F}) = g_k whenever char(F) = p >= g_k / 2 and 16 |F| > g_k^3
     (theorem1_finite_field);
-    (2) Preprint Theorem 1.4 algebraic and combinatorial core (Lemmas 5.1, 5.3 &
-    point-to-circuit bridge): exact Sylvester Jacobian smoothness det(J) = (-1)^m / (-1)^{m-1}
-    over every commutative ring R (sylvester_jacobian_odd_det, sylvester_jacobian_even_det),
-    characteristic-free exact Hankel specializations H_k^{(1)} = ±a^k and H_k^{(2)} = ±a^{k+1}
-    (hankel_special_1, hankel_special_2), and the point-to-circuit bridge on the Sylvester–Hankel
-    open locus (variety_point_gives_circuit_odd, variety_point_gives_circuit_even);
-    (3) Preprint Theorem 1.5 algebraic core, curve geometry, elementary zero-Hasse theorem, and
-    small-field witnesses (Theorems 6.3–6.5, Propositions 6.6–6.8): Forward Diagonal-Flip
-    Transfer Duality for N = p^t(p^r + G), N = p^t(G p^r + 1), and N = p^t(G p^{m_A} + p^{m_B})
+    (2) Selected algebraic and combinatorial components supporting Preprint Theorem 1.4
+    (Lemmas 5.1, 5.3 & conditional point-to-circuit bridge): exact Sylvester Jacobian
+    determinants det(J) = (-1)^m / (-1)^{m-1} over every commutative ring R
+    (sylvester_jacobian_odd_det, sylvester_jacobian_even_det), characteristic-free exact
+    Hankel specializations H_k^{(1)} = ±a^k and H_k^{(2)} = ±a^{k+1} for the auxiliary
+    series (1 + a w^k)^{-1} (hankel_special_1, hankel_special_2), and conditional circuit
+    existence given a rational point satisfying the Sylvester–Hankel open-locus conditions
+    (variety_point_gives_circuit_odd, variety_point_gives_circuit_even);
+    (3) Selected algebraic, affine-equation, elementary zero-Hasse, and small-field results
+    supporting Preprint Theorem 1.5 (Theorems 6.3–6.5, and checked affine/circuit parts of
+    Propositions 6.6–6.8): Forward Diagonal-Flip Transfer Duality for N = p^t(p^r + G),
+    N = p^t(G p^r + 1), and N = p^t(G p^{m_A} + p^{m_B})
     (forward_transfer_duality_pr_plus_G, forward_transfer_duality_Gpr_plus_1,
     forward_transfer_duality_general), Pole-Free Converse Transfer Duality in post-Ũ-conjugation
     matP_AGB coordinates (converse_transfer_duality_pole_free), Palindromic Annihilation for all
     G >= 1 and exact completeness for G in {3, 4} (palindromic_annihilation, completeness_G3,
-    completeness_G4), smoothness of E_3 for p >= 5 and dual circuits from admissible E_3(F)
-    points (E3_smooth_ge_five, E3_gives_dual_circuits), smoothness of Bai's genus-2 curve C̃_4
-    and bi-elliptic quotient E_+ in all odd characteristics, the exact bi-elliptic morphism
-    C̃_4 -> E_+, exact reproduction of Bai's degree-8 discriminant factor (C4_smooth_all_odd,
-    Eplus_smooth_all_odd, C4_to_Eplus_morphism, C4_bai_discriminant_match), unconditional
-    elementary zero-Hasse existence and dual circuits for all finite fields with q = 3 (mod 4),
-    q >= 11 (C4_valid_point_exists_mod4_eq3, C4_circuits_all_q_mod4_eq3), and certified dual
-    circuits for q in {13, 17, 25, 29} (C4_circuits_q13, C4_circuits_q17, C4_circuits_q25,
-    C4_circuits_q29).
-    Explicitly outside Challenge.lean (proved in the companion preprint): the final Lang–Weil
-    point-counting invocation combining our formally verified Sylvester Jacobian smoothness and
-    Hankel specializations into the general-characteristic asymptotic bound q >= q_0(k) of
-    Preprint Theorem 1.4 (together with the characteristic-2 theorem of Zhang–Meng–Cheng–Tang–Ji
-    2026), as well as the Hasse–Weil point-count bounds for E_3(F_q) (q not in {3, 5, 7, 11})
-    and for E_+(F_q) covering q = 1 (mod 4) with q >= 37 in Preprint Theorem 1.5.
+    completeness_G4), common-root exclusion for the defining cubic of E_3 when char(F) not in
+    {2, 3} and dual circuits from admissible affine E_3(F) points (E3_smooth_ge_five,
+    E3_gives_dual_circuits), common-root exclusion for the defining quintic of C̃_4 and cubic of
+    E_+ in all odd characteristics (C4_smooth_all_odd, Eplus_smooth_all_odd), the affine
+    coordinate identity on u != 0 sending an affine solution of C̃_4 to a solution of the affine
+    E_+ equation (C4_to_Eplus_morphism), the integer cubic discriminant polynomial identity
+    reproducing Bai's degree-8 discriminant factor (C4_bai_discriminant_match), unconditional
+    elementary zero-Hasse existence of an admissible affine point on C̃_4 and resulting dual
+    circuits for all finite fields with q = 3 (mod 4), q >= 11
+    (C4_valid_point_exists_mod4_eq3, C4_circuits_all_q_mod4_eq3), and certified dual circuits
+    from explicit affine witnesses for q in {13, 17, 25, 29} (C4_circuits_q13, C4_circuits_q17,
+    C4_circuits_q25, C4_circuits_q29).
+    Explicitly outside Challenge.lean (proved in the companion preprint):
+    (i) for Preprint Theorem 1.4: existence and descent of a smooth geometrically irreducible
+    component of the Sylvester variety to the prime field F_p (Proposition 5.2), generic
+    nonvanishing of the required Hankel determinants in the constrained monic polynomial family
+    (Corollary 5.4), the Lang–Weil point-counting bound for small odd primes 3 <= p < g_k / 2,
+    and the characteristic-2 theorem of Zhang–Meng–Cheng–Tang–Ji (2026);
+    (ii) for Preprint Theorem 1.5: the inverse rational map from Bai's G = 4 insert variety C_4
+    to the affine curve C̃_4 and its birational inverse identities, the smooth projective models
+    and genus identifications for C̃_4 (genus 2), E_+, and E_3, the extension of
+    C4_to_Eplus_morphism to smooth projective curves together with its degree-two morphism,
+    bi-elliptic quotient, and Jacobian isogeny claims, Table 1's mod-8 excluded-point counts,
+    and the Hasse–Weil point-count bounds for E_3(F_q) (q not in {3, 5, 7, 11}) and E_+(F_q)
+    (q = 1 mod 4, q >= 37).
   authors:
     - "Abdul Rahim Iqbal"
   license: "Apache-2.0"
@@ -66,14 +79,20 @@ sources:
     note: >-
       Formalizes Preprint Theorem 1.2 (all parts: universal lower bound, characteristic-0
       resolution, explicit cubic finite-field threshold) and Proposition 4.1 unconditionally;
-      formalizes the complete algebraic and combinatorial core of Preprint Theorem 1.4
-      (Lemmas 5.1 and 5.3 plus the point-to-circuit bridge); and formalizes the algebraic core,
-      curve smoothness/morphisms/discriminant, elementary zero-Hasse q = 3 (mod 4) theorem, and
-      q in {13, 17, 25, 29} witnesses of Preprint Theorem 1.5 (Theorems 6.3–6.5, Propositions
-      6.6–6.8). The final Lang–Weil point-counting step of Theorem 1.4 (for small odd primes
-      3 <= p < g_k/2, combined with characteristic 2 from ZMCTJ 2026) and the Hasse–Weil bounds
-      for E_3 and E_+ (q = 1 mod 4, q >= 37) in Theorem 1.5 remain in the companion preprint
-      outside Challenge.lean.
+      formalizes selected algebraic and combinatorial components supporting Preprint Theorem 1.4
+      (Sylvester Jacobian determinants of Lemma 5.1, auxiliary (1 + a w^k)^{-1} Hankel
+      specializations of Lemma 5.3, and conditional circuit construction from an open-locus
+      point); and formalizes the Transfer Duality, Palindromic Annihilation / G in {3, 4}
+      completeness, checked affine equation/discriminant identities, elementary zero-Hasse
+      q = 3 (mod 4) existence and dual-circuit construction, and q in {13, 17, 25, 29} witness
+      parts of Preprint Theorem 1.5 (Theorems 6.3–6.5 and affine/circuit portions of
+      Propositions 6.6–6.8). Descent of a geometrically irreducible component to F_p
+      (Proposition 5.2), generic Hankel nonvanishing in the constrained monic family
+      (Corollary 5.4), and the Lang–Weil point count (together with characteristic 2 from ZMCTJ
+      2026) in Theorem 1.4, as well as the birational inverse map/identities, smooth projective
+      curve models and genus identifications, global degree-two bi-elliptic quotient / Jacobian
+      isogeny, mod-8 excluded-point counts, and Hasse–Weil point-count bounds in Theorem 1.5,
+      are results of the companion manuscript outside Challenge.lean.
   - title: "Graphs of prescribed girth and bi-degree"
     authors:
       - "Zoltán Füredi"
@@ -104,10 +123,12 @@ sources:
       - "Yuansheng Tang"
     type: "article"
     location: "Finite Fields Appl. 92 (2023), 102296 (see also Discrete Math. 346 (2023), 113500)"
-    relationship: "background"
+    relationship: "adapts"
     note: >-
-      Introduces the isomorphic algebraic bipartite model Λ_{k, q} and walk-coordinate
-      formulation used throughout this formalization.
+      Introduces the algebraic bipartite model Λ_{k, F} adapted directly in Challenge.lean
+      (LeftVertex, RightVertex, Adj) and the matrix walk-coordinate formulation formalized
+      internally in DkqOddGirth/Basic.lean; the classical isomorphism Λ_{k, F_q} ≅ D(k, q) is
+      background and is not re-proved in Lean.
   - title: "Proof of the girth conjecture for D(k, q) in characteristic 2"
     authors:
       - "Chao Zhang"
@@ -128,11 +149,24 @@ sources:
     id: "doi:10.5281/zenodo.25225664"
     type: "preprint"
     location: "https://zenodo.org/records/25225664"
-    relationship: "background"
+    relationship: "adapts"
     note: >-
-      Develops Frobenius insertions for N = p^t(p^r + 2), p^t(2p^r + 1), and p^t(p^r + 3), and
-      poses the open G = 4 insert variety C_4 (Table 1 and degree-8 discriminant factor), which
-      is determined here via the smooth genus-2 hyperelliptic curve C̃_4.
+      Adapts Bai's Frobenius-insertion framework and reproduces/adapts three specific results
+      in Challenge.lean: (a) Bai's G = 3 circuit family N = p^t(p^r + 3) appears as one of the
+      two circuit families in E3_gives_dual_circuits (via the birationally equivalent curve E_3);
+      (b) C4_bai_discriminant_match reproduces Bai's degree-8 discriminant factor
+      a^8 + 76 a^6 - 282 a^4 + 76 a^2 + 1 as an exact integer polynomial identity; and (c)
+      C4_circuits_q13, C4_circuits_q17, and C4_circuits_q29 give certified witnesses on the
+      affine C̃_4 equation for the prime fields q in {13, 17, 29} where Bai's Table 1 search
+      already found valid G = 4 inserts. This formalization extends Bai's work with Forward and
+      Pole-Free Converse Diagonal-Flip Transfer Duality (yielding dual lengths N = p^t(G p^r + 1)
+      and N = p^t(G p^{m_A} + p^{m_B}) alongside p^t(p^r + G)), universal Palindromic
+      Annihilation and G in {3, 4} completeness, the dual G = 3 family N = p^t(3 p^r + 1), the
+      explicit affine equation v^2 = -u(u^4 - 6 u^2 + 1) and forward insert map for G = 4,
+      unconditional elementary zero-Hasse existence and dual circuits for all finite fields with
+      q = 3 (mod 4), q >= 11 (C4_valid_point_exists_mod4_eq3, C4_circuits_all_q_mod4_eq3), the
+      certified non-prime witness over F_25 (C4_circuits_q25), and dual N = p^t(4 p^r + 1)
+      circuits across all certified fields.
   - title: "Number of points of varieties in finite fields"
     authors:
       - "Serge Lang"
@@ -142,8 +176,7 @@ sources:
     relationship: "background"
     note: >-
       Invoked in the companion preprint (outside Challenge.lean) to deduce finite-field point
-      existence for small odd primes 3 <= p < g_k / 2 from our formally verified Sylvester
-      Jacobian smoothness and Hankel specializations.
+      existence for small odd primes 3 <= p < g_k / 2.
 
 status:
   scope: >-
@@ -154,25 +187,41 @@ status:
     characteristic-0 exact girth theorem1_charZero, explicit cubic finite-field threshold
     theorem1_finite_field for p >= g_k/2 and 16|F| > g_k^3) and Proposition 4.1
     (binomial_hankel_det);
-    (2) the complete algebraic and combinatorial core of Preprint Theorem 1.4
-    (sylvester_jacobian_odd_det, sylvester_jacobian_even_det, hankel_special_1,
-    hankel_special_2, variety_point_gives_circuit_odd, variety_point_gives_circuit_even);
-    (3) the algebraic core, curve geometry, elementary zero-Hasse existence, and small-field
-    witnesses of Preprint Theorem 1.5 (forward_transfer_duality_pr_plus_G,
-    forward_transfer_duality_Gpr_plus_1, forward_transfer_duality_general,
-    converse_transfer_duality_pole_free, palindromic_annihilation, completeness_G3,
-    completeness_G4, E3_smooth_ge_five, E3_gives_dual_circuits, C4_smooth_all_odd,
-    Eplus_smooth_all_odd, C4_to_Eplus_morphism, C4_bai_discriminant_match,
-    C4_valid_point_exists_mod4_eq3, C4_circuits_all_q_mod4_eq3, C4_circuits_q13,
-    C4_circuits_q17, C4_circuits_q29, C4_circuits_q25).
-    Explicitly outside the formally proved theorems in Challenge.lean (handled in the companion
-    Zenodo preprint doi:10.5281/zenodo.25576879): the Lang–Weil point-counting invocation
-    combining the Sylvester–Hankel core into the general-characteristic asymptotic bound
-    q >= q_0(k) of Theorem 1.4 (and characteristic 2 from ZMCTJ 2026), the Hasse–Weil
-    point-count bounds on E_3(F_q) (q not in {3, 5, 7, 11}) and on E_+(F_q) covering
-    q = 1 (mod 4) with q >= 37 in Theorem 1.5, Table 1's mod-8 excluded-point counts
-    (checked computationally in scripts/verify_all.py), and the classical isomorphism
-    Λ_{k, F_q} ≅ D(k, q).
+    (2) selected algebraic and combinatorial lemmas supporting Preprint Theorem 1.4: exact
+    Sylvester Jacobian determinants (sylvester_jacobian_odd_det, sylvester_jacobian_even_det),
+    exact Hankel specializations for the auxiliary series (1 + a w^k)^{-1} (hankel_special_1,
+    hankel_special_2), and conditional circuit construction from any rational point satisfying
+    the Sylvester–Hankel open-locus hypotheses (variety_point_gives_circuit_odd,
+    variety_point_gives_circuit_even);
+    (3) selected algebraic, affine-equation, elementary zero-Hasse, and small-field results
+    supporting Preprint Theorem 1.5: forward and pole-free converse Transfer Duality
+    (forward_transfer_duality_pr_plus_G, forward_transfer_duality_Gpr_plus_1,
+    forward_transfer_duality_general, converse_transfer_duality_pole_free), Palindromic
+    Annihilation and G in {3, 4} completeness (palindromic_annihilation, completeness_G3,
+    completeness_G4), common-root exclusion for the defining polynomials of E_3, C̃_4, and E_+
+    (E3_smooth_ge_five, C4_smooth_all_odd, Eplus_smooth_all_odd), dual circuits from admissible
+    affine E_3(F) points (E3_gives_dual_circuits), the affine coordinate identity on u != 0
+    mapping an affine C̃_4 point to an affine E_+ point (C4_to_Eplus_morphism), the integer
+    cubic discriminant identity matching Bai's degree-8 factor (C4_bai_discriminant_match),
+    elementary zero-Hasse existence of an admissible affine C̃_4 point and resulting dual
+    circuits for all finite fields with q = 3 (mod 4), q >= 11 (C4_valid_point_exists_mod4_eq3,
+    C4_circuits_all_q_mod4_eq3), and certified dual circuits from explicit affine witnesses for
+    q in {13, 17, 25, 29} (C4_circuits_q13, C4_circuits_q17, C4_circuits_q29, C4_circuits_q25).
+    Explicitly outside Challenge.lean (handled in the companion Zenodo preprint
+    doi:10.5281/zenodo.25576879):
+    (a) for Preprint Theorem 1.4: existence and descent of a smooth geometrically irreducible
+    component of the Sylvester variety to the prime field F_p (Proposition 5.2), generic
+    nonvanishing of the required Hankel determinants in the constrained monic polynomial family
+    (Corollary 5.4), the Lang–Weil point-counting bound for 3 <= p < g_k / 2, and the
+    characteristic-2 theorem of ZMCTJ 2026;
+    (b) for Preprint Theorem 1.5: the inverse rational map from Bai's G = 4 insert variety C_4
+    to the affine curve C̃_4 and its birational inverse identities, the smooth projective curve
+    models and genus identifications for C̃_4 (genus 2), E_+, and E_3, the extension of
+    C4_to_Eplus_morphism to smooth projective curves together with its degree-two claim,
+    bi-elliptic quotient identification, and Jacobian isogeny, Table 1's mod-8 excluded-point
+    counts, and the Hasse–Weil point-count bounds on E_3(F_q) (q not in {3, 5, 7, 11}) and on
+    E_+(F_q) (q = 1 mod 4, q >= 37);
+    (c) the classical graph isomorphism Λ_{k, F_q} ≅ D(k, q).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -185,9 +234,11 @@ automation:
       tool_setup: >-
         AI-assisted mathematical research and Lean 4 formalization under the author's
         direction: the author directed problem selection, mathematical architecture, verification
-        criteria, and audits; AI agents assisted with algebraic derivations, Lean 4 + Mathlib
-        formalization, and independent Python verification, checked end-to-end by the Lean 4
-        kernel and Palomar's independent kernels.
+        criteria, and audits; AI agents assisted with algebraic derivations and Lean 4 + Mathlib
+        formalization. All formal theorems in Challenge.lean are checked end-to-end by the
+        Lean 4 kernel and Palomar's independent kernels. Separately from the Lean proof check,
+        a standalone Python sanity script (scripts/verify_all.py) checks finite-field examples
+        and table counts from the companion manuscript.
       cost:
         wall_time: "about two days total"
         spend_usd: "under $2 cloud compute plus subscription"
@@ -195,8 +246,9 @@ automation:
       prompting_notes: "n/a"
   spend_usd: "under $2 cloud compute plus subscription"
   notes: >-
-    All proofs verified end-to-end by Lean 4.36.0 and Palomar mechanical preflight with zero
-    sorry, zero native_decide, and standard axioms only.
+    All formal proofs in Challenge.lean and Solution.lean are verified end-to-end by Lean
+    4.36.0 and Palomar mechanical preflight with zero sorry, zero native_decide, and standard
+    axioms only.
 
 fidelity:
   divergences: >-
@@ -212,15 +264,30 @@ fidelity:
     Duality / curve theorems state circuit existence Nonempty (BacktracklessCircuit F (2*N-4) N),
     which combines with girth_lower_bound (and BacktracklessCircuit.proj in Basic.lean for
     k = 2*N - 5) to yield exact girth 2*N.
-    (3) Preprint Theorem 1.4: The Lang–Weil point-counting theorem (invoked for the finitely
-    many odd primes 3 <= p < g_k / 2) and the characteristic-2 theorem (ZMCTJ 2026) are not
-    formalized in Challenge.lean; Challenge.lean proves the complete algebraic and combinatorial
-    core (Sylvester Jacobian determinants, Hankel specializations, point-to-circuit bridge).
-    (4) Preprint Theorem 1.5: Hasse–Weil point-count bounds for E_3(F_q) (q not in {3,5,7,11})
-    and for E_+(F_q) (covering q = 1 mod 4, q >= 37), as well as the mod-8 excluded-point counts
-    of Table 1, are proved in the companion preprint outside Challenge.lean (whereas q = 3 mod 4,
-    q >= 11 is proved unconditionally and elementarily inside Challenge.lean, and q in
-    {13, 17, 25, 29} are formally certified in Challenge.lean).
+    (3) Preprint Theorem 1.4: Challenge.lean verifies the Sylvester Jacobian determinants
+    (sylvester_jacobian_odd_det, sylvester_jacobian_even_det), exact Hankel specializations for
+    the auxiliary series (1 + a w^k)^{-1} (hankel_special_1, hankel_special_2), and conditional
+    circuit existence given a rational point satisfying the Sylvester–Hankel open-locus
+    conditions (variety_point_gives_circuit_odd, variety_point_gives_circuit_even). Three
+    manuscript steps for small odd primes 3 <= p < g_k / 2 remain outside Challenge.lean:
+    descent of a smooth geometrically irreducible component of the Sylvester variety to F_p
+    (Proposition 5.2), generic nonvanishing of the required Hankel determinants in the
+    constrained monic polynomial family (Corollary 5.4), and the Lang–Weil point count
+    (alongside characteristic 2 from ZMCTJ 2026).
+    (4) Preprint Theorem 1.5 — curve geometry and point counts: E3_smooth_ge_five,
+    C4_smooth_all_odd, and Eplus_smooth_all_odd verify that the defining polynomials and their
+    formal derivatives have no common affine root (in characteristic not in {2, 3}, or not 2);
+    C4_bai_discriminant_match verifies the integer cubic discriminant formula;
+    C4_to_Eplus_morphism verifies the affine coordinate identity on u != 0 sending an affine
+    solution of v^2 = -u(u^4 - 6 u^2 + 1) to a solution of Y^2 = -(w + 2)(w^2 - 8); and
+    C4_valid_point_exists_mod4_eq3 / C4_circuits_* construct admissible affine points and map
+    them forward to admissible A^4 B inserts and dual circuits. Outside Challenge.lean (proved
+    in the companion manuscript): the inverse rational map from Bai's G = 4 insert variety C_4
+    to the affine curve C̃_4 and its inverse birational identities; the smooth projective curve
+    models and genus identifications for C̃_4 (genus 2), E_+, and E_3; the projective extension,
+    degree-two claim, bi-elliptic quotient identification, and Jacobian isogeny of C̃_4 -> E_+;
+    Table 1's mod-8 excluded-point counts; and the Hasse–Weil point-count bounds for E_3(F_q)
+    (q not in {3, 5, 7, 11}) and E_+(F_q) (q = 1 mod 4, q >= 37).
     (5) Pole-free converse transfer duality: converse_transfer_duality_pole_free is stated on
     the post-Ũ-conjugation recursive coordinates (rs, rLast, lam) and matP_AGB equations; the
     underlying Ũ-conjugation and absorption identities (U_tilde_conj_A, U_tilde_conj_block,
@@ -231,9 +298,11 @@ review:
   reviewers:
     - "Gemini (Google DeepMind), independent adversarial audit pass"
   notes: >-
-    Checked end-to-end by Lean 4.36.0 kernel, Palomar Comparator, con-ron, and independent
-    Python verification (scripts/verify_all.py) with zero sorry, zero native_decide, and only
-    [propext, Classical.choice, Quot.sound].
+    Formal proofs in Challenge.lean and Solution.lean are checked end-to-end by the Lean 4.36.0
+    kernel, Palomar Comparator, con-ron, and nanoda with zero sorry, zero native_decide, and
+    only [propext, Classical.choice, Quot.sound]. Separately from Lean proof verification,
+    scripts/verify_all.py performs standalone Python sanity checks on finite-field walk examples
+    and manuscript table counts.
 
 alignment:
   namespace: "DkqOddGirth"
@@ -258,36 +327,36 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Proves exact girth g(Λ_{k, F}) = g_k whenever char(F) = p >= g_k/2 and 16|F| > g_k^3."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Lemma 5.1 (odd): Sylvester Jacobian smoothness"
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Lemma 5.1 (odd): Sylvester Jacobian determinant"
       lean: "DkqOddGirth.sylvester_jacobian_odd_det"
       module: "Challenge"
       status: "proved"
-      note: "Proves det J_odd(b) = (-1)^m in every commutative ring R when b(0) = 1."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Lemma 5.1 (even): Sylvester Jacobian smoothness"
+      note: "Proves det J_odd(b) = (-1)^m in every commutative ring R when b(0) = 1; geometric irreducibility and descent to F_p (Proposition 5.2) are in the companion manuscript."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Lemma 5.1 (even): Sylvester Jacobian determinant"
       lean: "DkqOddGirth.sylvester_jacobian_even_det"
       module: "Challenge"
       status: "proved"
-      note: "Proves det J_even(b) = (-1)^{m-1} in every commutative ring R when b(0) = 1."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Lemma 5.3 (r = 1): Characteristic-free Hankel specialization"
+      note: "Proves det J_even(b) = (-1)^{m-1} in every commutative ring R when b(0) = 1; geometric irreducibility and descent to F_p (Proposition 5.2) are in the companion manuscript."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Lemma 5.3 (r = 1): Characteristic-free Hankel specialization for (1 + a w^k)^{-1}"
       lean: "DkqOddGirth.hankel_special_1"
       module: "Challenge"
       status: "proved"
-      note: "Proves H_k^{(1)}((1 + a w^k)^{-1}) = (-1)^{k(k+1)/2} a^k over every commutative ring R."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Lemma 5.3 (r = 2): Characteristic-free Hankel specialization"
+      note: "Proves H_k^{(1)}((1 + a w^k)^{-1}) = (-1)^{k(k+1)/2} a^k over every commutative ring R; generic nonvanishing for the constrained monic family 1 / B̃(w) (Corollary 5.4) is in the companion manuscript."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Lemma 5.3 (r = 2): Characteristic-free Hankel specialization for (1 + a w^k)^{-1}"
       lean: "DkqOddGirth.hankel_special_2"
       module: "Challenge"
       status: "proved"
-      note: "Proves H_k^{(2)}((1 + a w^k)^{-1}) = (-1)^{k(k-1)/2} a^{k+1} over every commutative ring R."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 1.4 algebraic core (odd): Point-to-circuit bridge"
+      note: "Proves H_k^{(2)}((1 + a w^k)^{-1}) = (-1)^{k(k-1)/2} a^{k+1} over every commutative ring R; generic nonvanishing for the constrained monic family 1 / B̃(w) (Corollary 5.4) is in the companion manuscript."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 1.4 conditional point-to-circuit bridge (odd)"
       lean: "DkqOddGirth.variety_point_gives_circuit_odd"
       module: "Challenge"
       status: "proved"
-      note: "Maps any point of the open Sylvester–Hankel locus U_{2m+1}(F) to a backtrackless (4m+2)-circuit in Λ_{4m-2, F}; Lang–Weil point existence for 3 <= p < g_k/2 is in the companion preprint."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 1.4 algebraic core (even): Point-to-circuit bridge"
+      note: "Conditional circuit construction: given a rational point (b, d, γ) satisfying the Sylvester–Hankel open-locus hypotheses, produces a backtrackless (4m+2)-circuit in Λ_{4m-2, F}. Existence of such a point for 3 <= p < g_k/2 (Proposition 5.2, Corollary 5.4, and Lang–Weil) is proved in the companion manuscript."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 1.4 conditional point-to-circuit bridge (even)"
       lean: "DkqOddGirth.variety_point_gives_circuit_even"
       module: "Challenge"
       status: "proved"
-      note: "Maps any point of the open Sylvester–Hankel locus U_{2m}(F) to a backtrackless 4m-circuit in Λ_{4m-4, F}; Lang–Weil point existence for 3 <= p < g_k/2 is in the companion preprint."
+      note: "Conditional circuit construction: given a rational point (b, d, γ) satisfying the Sylvester–Hankel open-locus hypotheses, produces a backtrackless 4m-circuit in Λ_{4m-4, F}. Existence of such a point for 3 <= p < g_k/2 (Proposition 5.2, Corollary 5.4, and Lang–Weil) is proved in the companion manuscript."
     - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 6.3 / Theorem 1.5(a): Forward Transfer Duality for N = p^t(p^r + G)"
       lean: "DkqOddGirth.forward_transfer_duality_pr_plus_G"
       module: "Challenge"
@@ -323,66 +392,66 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Every solution (r0, s1, s2, s3, -r0) with r0 != 0 and 1 + s2 != 0 to P_{01} + P_{10} = 0 satisfies s1 = s3."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 1.5(c): Smoothness of elliptic curve E_3 for p >= 5"
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 1.5(c): Affine common-root exclusion for the defining cubic of E_3 when char(F) not in {2, 3}"
       lean: "DkqOddGirth.E3_smooth_ge_five"
       module: "Challenge"
       status: "proved"
-      note: "Explicit Bézout identity proving smoothness of y^2 = s(s+2)(2s+1) whenever char(F) not in {2, 3}."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 1.5(c): Dual circuits from admissible E_3(F) points"
+      note: "Rules out a common root of f(s) = s(s+2)(2s+1) and its formal derivative whenever 2 != 0 and 3 != 0 (via explicit Bézout identity); the projective elliptic curve model and birational isomorphism with Bai's curve are in the companion manuscript."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Theorem 1.5(c): Dual circuits from admissible affine E_3(F) points"
       lean: "DkqOddGirth.E3_gives_dual_circuits"
       module: "Challenge"
       status: "proved"
-      note: "Produces dual backtrackless circuits for N = p^t(p^r + 3) and N = p^t(3 p^r + 1); Hasse–Weil existence for all odd q not in {3,5,7,11} is in the companion preprint."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.6 / Theorem 1.5(d): Smoothness of C̃_4 in all odd characteristics"
+      note: "Produces dual backtrackless circuits for N = p^t(p^r + 3) (Bai 2026) and N = p^t(3 p^r + 1) from any admissible affine point on y^2 = s(s+2)(2s+1); Hasse–Weil point existence for all odd q not in {3,5,7,11} is in the companion manuscript."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.6(a): Affine common-root exclusion for the defining quintic of C̃_4 in odd characteristic"
       lean: "DkqOddGirth.C4_smooth_all_odd"
       module: "Challenge"
       status: "proved"
-      note: "Power-of-2 Bézout identity proving smoothness of v^2 = -u(u^4 - 6u^2 + 1) whenever 2 != 0."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8: Smoothness of bi-elliptic quotient E_+ in all odd characteristics"
+      note: "Rules out a common root of f(u) = -u(u^4 - 6u^2 + 1) and its formal derivative whenever 2 != 0 (via explicit power-of-2 Bézout identity); the smooth projective genus-2 curve model and birational inverse map/identities with Bai's G = 4 insert variety C_4 are in the companion manuscript."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8(a): Affine common-root exclusion for the defining cubic of E_+ in odd characteristic"
       lean: "DkqOddGirth.Eplus_smooth_all_odd"
       module: "Challenge"
       status: "proved"
-      note: "Power-of-2 Bézout identity proving smoothness of Y^2 = -(w + 2)(w^2 - 8) whenever 2 != 0."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8: Exact bi-elliptic morphism C̃_4 -> E_+"
+      note: "Rules out a common root of g(w) = -(w + 2)(w^2 - 8) and its formal derivative whenever 2 != 0 (via explicit power-of-2 Bézout identity); the smooth projective elliptic curve model is in the companion manuscript."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8(a): Affine coordinate identity on u != 0 from C̃_4 to E_+"
       lean: "DkqOddGirth.C4_to_Eplus_morphism"
       module: "Challenge"
       status: "proved"
-      note: "Algebraic morphism w = u + u^{-1}, Y = v(u + 1)/u^2 from C̃_4 to E_+."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.6: Exact match with Bai (2026) degree-8 discriminant factor"
+      note: "Verifies the affine coordinate identity on u != 0: if v^2 = -u(u^4 - 6u^2 + 1) and u != 0, then w = u + u^{-1} and Y = v(u + 1)/u^2 satisfy Y^2 = -(w + 2)(w^2 - 8). Extension to smooth projective curves, the degree-two morphism claim, the bi-elliptic quotient identification, and the Jacobian isogeny are in the companion manuscript."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.6(b): Exact integer discriminant identity matching Bai (2026) degree-8 factor"
       lean: "DkqOddGirth.C4_bai_discriminant_match"
       module: "Challenge"
       status: "proved"
-      note: "Exact polynomial identity in Z[a] reproducing -16(a^8 + 76 a^6 - 282 a^4 + 76 a^2 + 1)."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.7: Elementary zero-Hasse point existence for q = 3 (mod 4), q >= 11"
+      note: "Verifies the exact integer polynomial identity in Z[a] showing that the discriminant of the cubic in u equals -16(a^8 + 76 a^6 - 282 a^4 + 76 a^2 + 1); the birational derivation of this cubic cover from Bai's insert variety C_4 is in the companion manuscript."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.7: Elementary zero-Hasse existence of an admissible affine point on C̃_4(F) for q = 3 (mod 4), q >= 11"
       lean: "DkqOddGirth.C4_valid_point_exists_mod4_eq3"
       module: "Challenge"
       status: "proved"
-      note: "Unconditional elementary existence of an admissible point on C̃_4(F) without Hasse–Weil."
+      note: "Unconditional elementary existence of an admissible affine solution (u, v) of v^2 = -u(u^4 - 6u^2 + 1) without Hasse–Weil."
     - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.7 / Theorem 1.5(d): Unconditional dual circuits for all q = 3 (mod 4), q >= 11"
       lean: "DkqOddGirth.C4_circuits_all_q_mod4_eq3"
       module: "Challenge"
       status: "proved"
-      note: "Proves dual circuits for N = p^t(p^r + 4) and N = p^t(4 p^r + 1) over every finite field with |F| = 3 (mod 4), |F| >= 11."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8: Certified dual circuits over F_13"
+      note: "Constructs an admissible A^4 B insert from the affine point of C4_valid_point_exists_mod4_eq3 and yields dual circuits for N = p^t(p^r + 4) and N = p^t(4 p^r + 1) over every finite field with |F| = 3 (mod 4), |F| >= 11."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8(c): Certified dual circuits over F_13"
       lean: "DkqOddGirth.C4_circuits_q13"
       module: "Challenge"
       status: "proved"
-      note: "Explicit witness (u, v) = (2, 1) on C̃_4(F_13); Hasse–Weil bound for q = 1 (mod 4), q >= 37 is in the companion preprint."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8: Certified dual circuits over F_17"
+      note: "Explicit admissible affine witness (u, v) = (2, 1) on v^2 = -u(u^4 - 6u^2 + 1) over F_13 (Bai's Table 1 also found valid G = 4 inserts over F_13; here dual N = 13^t(4*13^r+1) circuits are also certified). Hasse–Weil point existence for q = 1 (mod 4), q >= 37 is in the companion manuscript."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8(c): Certified dual circuits over F_17"
       lean: "DkqOddGirth.C4_circuits_q17"
       module: "Challenge"
       status: "proved"
-      note: "Explicit witness (u, v) = (3, 1) on C̃_4(F_17)."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8: Certified dual circuits over F_29"
+      note: "Explicit admissible affine witness (u, v) = (3, 1) over F_17 (producing both N = 17^t(17^r+4) and dual N = 17^t(4*17^r+1) circuits)."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8(c): Certified dual circuits over F_29"
       lean: "DkqOddGirth.C4_circuits_q29"
       module: "Challenge"
       status: "proved"
-      note: "Explicit witness (u, v) = (4, 9) on C̃_4(F_29)."
-    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8: Certified dual circuits over F_25"
+      note: "Explicit admissible affine witness (u, v) = (4, 9) over F_29 (producing both N = 29^t(29^r+4) and dual N = 29^t(4*29^r+1) circuits)."
+    - source: "Iqbal (doi:10.5281/zenodo.25576879), Proposition 6.8(c): Certified dual circuits over F_25"
       lean: "DkqOddGirth.C4_circuits_q25"
       module: "Challenge"
       status: "proved"
-      note: "Explicit witness (u, v) = (1 + 2α, 1 + α) (α^2 = 2) over any finite field of order 25."
+      note: "Explicit admissible affine witness (u, v) = (1 + 2α, 1 + α) (α^2 = 2) over any finite field of order 25 (non-prime extension outside Bai's prime-field Table 1)."
 
 acknowledgements: >-
   Mathlib; Zoltán Füredi, Felix Lazebnik, Ákos Seress, Vasiliy A. Ustimenko, and Andrew J.
