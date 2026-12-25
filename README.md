@@ -1,5 +1,7 @@
 # Asymptotic Resolution and Transfer Duality for the Girth Conjecture of Lazebnik–Ustimenko Graphs $D(k, q)$ in Odd Characteristic
 
+[![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-12-25-000127.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-25-000127)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25576879.svg)](https://doi.org/10.5281/zenodo.25576879)
 [![Lean Build & Axiom Audit](https://github.com/abdulrahimiqbal/dkq-odd-girth/actions/workflows/build.yml/badge.svg)](https://github.com/abdulrahimiqbal/dkq-odd-girth/actions/workflows/build.yml)
 [![Palomar Mechanical Preflight](https://github.com/abdulrahimiqbal/dkq-odd-girth/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/abdulrahimiqbal/dkq-odd-girth/actions/workflows/palomar-preflight.yml)
 [![Build Paper PDF](https://github.com/abdulrahimiqbal/dkq-odd-girth/actions/workflows/paper.yml/badge.svg)](https://github.com/abdulrahimiqbal/dkq-odd-girth/actions/workflows/paper.yml)
